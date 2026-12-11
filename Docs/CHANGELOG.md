@@ -1,5 +1,16 @@
 # 변경 기록
 
+## 2026-12-11 — 음성 주문 A단계: STT 모듈 설치와 테스트 화면 씬 (브랜치 `feature/voice-spell`)
+- 설계 `Docs/DESIGN_VOICE_SPELL.md`(사용자 승인 "제작 시작"), 디버그 키 목록 `Docs/DEBUG_KEYS.md` 새로 작성
+- 패키지 `com.whisper.unity` 1.4.0 추가 (`manifest.json`, `packages-lock.json`). `.gitignore`에 Whisper 모델 제외 2줄 추가
+- STT_Prototype의 `Assets/VoiceSTT/`(Runtime·Debug·Editor·Tests·문서)를 `Assets/VoiceSTT/`로 복사. 모델 `ggml-small-q5_1.bin`을 `Assets/StreamingAssets/VoiceSTT/`로 복사 (SHA-256 일치, git 제외 확인)
+- 예열 추가 (모듈): 모델을 불러온 직후 2초짜리 목소리 비슷한 합성 신호를 한 번 변환. `SttSettings.warmUpOnLoad`·`warmUpSeconds`. 약한 잡음 1초로는 whisper가 5 ms 만에 건너뛰어 효과가 없었음 → 합성 신호로 바꿈
+  - 측정 (small + GPU, 프로토타입 녹음 "빛나라" WAV): 예열 없음 첫 변환 **2886 ms** → 예열 후 첫 변환 **240 ms** (두 번째 이후 245 ms와 같음). 예열 자체는 로딩 직후 약 5.8초 걸리고 그동안 "불러오는 중"
+- 설정 에셋 `Data/Spells/VoiceSttSettings.asset` 새로 만듦, 테스트 화면 프리팹이 이 에셋을 쓰도록 연결
+- 테스트 씬 `Scenes/Tools/VoiceSttTest.unity` (Camera, Light, EventSystem(InputSystemUIInputModule), `SttTestPanel` 프리팹). 녹음 키 V
+- 확인: 컴파일 에러 0 (기존 TMP 경고 2개만), EditMode 테스트 242개 모두 통과(모듈 테스트 포함), 플레이 모드에서 모델 로딩·GPU·예열·한글 표시 확인. 실제 마이크로 말하기는 사용자 확인 필요
+- 프로젝트 설정 변경 없음
+
 ## 2026-11-27 — 퀵슬롯 아이템 이름 툴팁
 - 퀵슬롯에서 아이템이 든 칸에 마우스를 올리면 시간대 HUD와 같은 공용 툴팁(`UiTooltipView`)으로 아이템 이름을 그 칸 바로 위 **가운데**에 띄움(칸 위 끝 가운데 기준, 위로 6px, 테마 `QuickSlots › Tooltip Offset`). 처음엔 칸 왼쪽에 맞췄으나 글자 수에 따라 중심이 어긋나 가운데 맞춤으로 바꿈. 이름표 안 글자 좌우 여백을 같게: 상자 폭 = **실제 글자 도트 폭**(아틀라스에서 첫·끝 글자의 칠해진 열을 읽음) + 좌우 여백, 글자는 첫 도트가 여백 위치(정수 px)에 오게 옮기고 가운데 정렬 대신 왼쪽 정렬(홀짝 폭에 따른 0.5px 밀림 제거). 글자 간격(12px)으로 재면 마지막 글자가 좁을 때(예: `기` 10px) 오른쪽이 넓었음. 한글 글자 도트 폭은 대개 홀수라 짝수 폭 칸과 중심을 맞추려고 화면 배율이 2 이상이면 실제 화면 픽셀(0.5칸) 단위로 놓음(배율 1이면 0.5px 차이는 남음). 시간대 툴팁도 같은 방식 빈 칸은 띄우지 않고, 마우스를 떼면 사라짐. 올려 둔 칸의 내용이 바뀌면 이름도 바뀜
 - `UiTooltipView.Show`에 `above`(대상 위쪽에 띄우기, 위로 넘치면 아래로)·`centered`(가로 가운데, 짝수 폭) 추가. `QuickSlotView`가 마우스 올림·나감을 바에 알림, 툴팁은 같은 UI_Root에서 찾아 씀

@@ -25,6 +25,7 @@
 | 2026-11-05 | 2D Tilemap Editor (`com.unity.2d.tilemap`) | 1.0.0 (Unity 레지스트리, 6000.0.38f1에 맞는 유일한 버전) | 타일 에디터 테스트 씬: `Window > 2D > Tile Palette` 창으로 바닥 칠하기 (`DESIGN_TILEMAP.md`) | 사용자 승인 |
 | 2026-11-05 | 2D Tilemap Extras (`com.unity.2d.tilemap.extras`) | 4.1.2 (Unity 레지스트리 추천 버전. 최신 10.0.1은 이 에디터와 맞지 않음) | Rule Tile로 풀↔흙 경계 자동 배치 (`DESIGN_TILEMAP.md` 6장) | 사용자 승인 |
 | 2026-11-19 | 2D Sprite (`com.unity.2d.sprite`) | 1.0.0 (Unity 레지스트리) | UI 스프라이트 9-slice 경계 확인·수정(Sprite Editor), 시트 자르기 API(`ISpriteEditorDataProvider`). 브랜치 `feature/tool-UI-editor`, `UI_SPEC.md` | 사용자 승인 ("UI 제작에 필요하다면 설치") |
+| 2026-12-11 | whisper.unity (`com.whisper.unity`) | `https://github.com/Macoron/whisper.unity.git?path=/Packages/com.whisper.unity#1.4.0` (커밋 e951e4a4, MIT). 네이티브 라이브러리 약 80MB는 `Library/PackageCache`에만 깔려 저장소에 들어가지 않음 | 음성 주문의 한국어 받아쓰기(Whisper, PC 안에서 실행). STT_Prototype과 같은 버전. 브랜치 `feature/voice-spell`, `DESIGN_VOICE_SPELL.md` | 사용자 승인 ("제작 시작") |
 
 ## 에셋 가져오기
 
@@ -34,6 +35,8 @@
 | 2026-11-20 | 갈무리9·갈무리7 픽셀 폰트 (Regular, v2.40.4 배포본) + 라이선스 | `Assets/_Project/Art/Font/Galmuri9.ttf`, `Galmuri7.ttf`, `Galmuri_LICENSE.txt` | 의뢰 바 등 작은 글씨 시험 (갈무리11보다 작은 같은 가족). GitHub `quiple/galmuri` 저장소 `dist/`에서 받음. SIL OFL 1.1 (게임에 넣어 배포 가능, 폰트 단독 판매 금지) | 사용자 승인 |
 | 2026-11-20 | Silver(`Silver.ttf`), 네오둥근모 Pro(`NeoDunggeunmoPro-Regular.ttf`) | `Assets/_Project/Art/Font/` | 작은 글씨 후보 비교. 사용자가 직접 넣음. **라이선스 파일 없음 → 확인 필요** | 사용자 제공 |
 | 2026-10-30 | TMP Essential Resources | `Assets/TextMesh Pro/` (Fonts, Resources, Shaders, Sprites) | 한글 TMP 폰트 사용. uGUI 2.0에 포함된 리소스를 가져온 것이라 외부 다운로드 없음 | 사용자 승인 |
+| 2026-12-11 | 음성 인식 모듈 VoiceSTT (Runtime·Debug·Editor·Tests + 문서) | `Assets/VoiceSTT/` | STT_Prototype의 `Assets/VoiceSTT/`를 복사 (.meta 포함, GUID 유지). 게임용으로 예열 기능 추가 (모듈 `CHANGELOG.md`) | 사용자 승인 |
+| 2026-12-11 | Whisper 모델 `ggml-small-q5_1.bin` (190,085,487 B, SHA-256 `ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`, MIT) | `Assets/StreamingAssets/VoiceSTT/` | 다운로드 없이 STT_Prototype 폴더에서 복사. **git 제외** (아래 "음성 인식 모델 받기") | 사용자 승인 |
 
 ## 프로젝트 설정
 
@@ -99,6 +102,9 @@
 | VoxelMagic.Tools (2026-11-03, 11-06 `VoxelMagic.Sandbox`에서 이름 변경) | `Assets/_Project/Scripts/Tools` (애니메이션 랩, 자동 참조 끔) | Core, **Gameplay**(2026-11-06 추가: 농장과 같은 소켓·장착 부품을 랩에서 그대로 사용), Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI |
 | VoxelMagic.DebugTools (2026-11-24, 의뢰·타이머 작업) | `Assets/_Project/Scripts/Debug` (치트·디버그 표시, 자동 참조 끔. 모든 파일을 `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`로 감싸 정식 빌드에서는 빈 어셈블리. 어느 어셈블리도 참조하지 않음) | Core, Gameplay, Unity.InputSystem |
 | VoxelMagic.Tools.Editor (2026-11-03, 11-06 `VoxelMagic.Sandbox.Editor`에서 이름 변경) | `Assets/_Project/Scripts/Tools/Editor` (에디터 전용) | Tools, Core, Gameplay, Editor, TMP, UI, InputSystem, **Unity.2D.Sprite.Editor**(2026-11-19 추가: UI 시트 자르기) |
+| VoxelMagic.Voice (2026-12-11, 음성 주문) | `Assets/VoiceSTT/Runtime` (STT_Prototype에서 가져옴) | Unity.InputSystem, UnityEngine.UI, com.whisper.unity (패키지가 있을 때만 `VOICESTT_WHISPER` 정의). 게임 어셈블리를 참조하지 않음 |
+| VoxelMagic.Voice.Debug (2026-12-11) | `Assets/VoiceSTT/Debug` (테스트 화면·기록. 테스트 씬 `Scenes/Tools/VoiceSttTest`에서만 씀) | VoxelMagic.Voice, Unity.InputSystem, UnityEngine.UI |
+| VoxelMagic.Voice.Editor / VoxelMagic.Voice.Tests (2026-12-11) | `Assets/VoiceSTT/Editor`(유사도 확인 창 `Tools/VoiceSTT/Similarity Check`), `Assets/VoiceSTT/Tests`(EditMode) | Voice (+Debug, NUnit) |
 
 ## 저장 파일 (2026-11-10)
 - 위치: `Application.persistentDataPath/Saves/save_<슬롯>.json` → Windows: `C:/Users/<사용자>/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/Saves/` (회사·제품 이름은 Player Settings 값, 바꾸면 위치도 바뀜)
@@ -114,6 +120,20 @@
 - 2026-11-24 2단계: `GameBootstrap`에 `Gathering`(`Data/Config/GatheringConfig`)·`Quest`(`Data/Quest/QuestConfig`)·`Request Pool`(`Data/Quest/RequestPool`) 연결(네 씬). 뒷산 서식지 슬롯 3칸(채집 밸런스 창 '슬롯 수 적용', 서식지 프리팹 4종도 바뀜)
 - **임시**: `CalendarConfig.New Game Start Day = 2`(튜토리얼이 아직 없어 1일은 시계가 멈춘 스토리 날이라서). 튜토리얼 단계에서 1로 되돌린다
 - 시계는 진행 상태(`PlayerProgress`)에 있어 씬을 옮겨도 이어진다. 저장 파일에는 아직 안 들어감(게임을 다시 켜면 새 게임 시작 날부터) — 의뢰 단계에서 세이브 v2로 추가 예정
+
+## 음성 인식 모델 받기 (2026-12-11)
+
+모델 파일은 크기 때문에 git에 올리지 않는다 (`.gitignore`: `/[Aa]ssets/[Ss]treaming[Aa]ssets/VoiceSTT/*.bin`, `*.bin.meta`). 저장소를 새로 받으면 아래로 받는다 (Git Bash, 프로젝트 루트):
+
+```bash
+mkdir -p Assets/StreamingAssets/VoiceSTT
+curl -L -o Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin
+sha256sum Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin   # ae85e4a9…0411bb 와 같아야 함
+```
+
+- 설정 에셋: `Assets/_Project/Data/Spells/VoiceSttSettings.asset` (Whisper small-q5_1, GPU 켬, 초기 프롬프트 켬, 녹음 키 V, 주문 빛나라·느려져라·숨어라, 예열 2초)
+- 테스트 씬: `Assets/_Project/Scenes/Tools/VoiceSttTest.unity` (빌드 씬 목록에는 넣지 않음). 기록은 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/STTLogs/`
+- GPU(Vulkan)가 없으면 whisper가 조용히 CPU로 동작한다(small은 1~2초). 실제 장치는 Editor.log의 `whisper_backend_init_gpu` 줄로 확인
 
 ## 연결 메모
 - 한글 폰트: `Fonts/Pretendard SDF.asset`은 고정(Static) 아틀라스라 플레이해도 파일이 바뀌지 않는다. 문자 목록에 없는 글자를 쓰려면 `VoxelMagic/한글 폰트 다시 굽기`를 실행한다.
