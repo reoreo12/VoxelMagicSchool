@@ -24,6 +24,7 @@
 | Corridor_SideScroll | V | 캐릭터 2D/3D 보기 전환 | 〃 — **음성 주문 작업에서 삭제 예정** (V를 주문 키로 씀) |
 | Corridor_SideScroll | C | 카메라 따라가기 켜기/끄기 | 〃 |
 | Corridor_SideScroll | N | 낮/밤 전환 | 〃 |
+| Tools/SpellDrawingTest | Space · 마우스 왼쪽 · Esc · Tab(Shift+Tab) | 테스트 시작 · 그리기 · 취소 · 도안 바꾸기 | `Assets/SpellDrawing/Debug/SpellDrawingBootstrap.cs` (`Keyboard.current` 직접, 게임 입력과 무관) |
 | Tools/AnimationLab | Space · ←/→ · 1/2/3 · L · P · E | 일시정지 · 한 프레임 이동 · 대기/걷기/달리기 · 반복 · 도트 · 장착물 표시 | `Scripts/Tools/AnimationLab.cs` |
 
 뒷산 디버그 키(F1·F3~F6)와 왼쪽 아래 안내 UI는 2026-12-11에 삭제했다 (음성 주문 임시 시전 키와 겹침). 채집 자리 다시 뽑기·시각 이동은 치트 패널에 있다. 입질 즉시·마법진 성공/실패 강제는 지금 없다 (`CaptureService.ForceNext`는 코드에 남아 있어 필요하면 치트 패널에 붙일 수 있음).

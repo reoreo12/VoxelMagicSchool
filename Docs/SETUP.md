@@ -105,6 +105,9 @@
 | VoxelMagic.Voice (2026-12-11, 음성 주문) | `Assets/VoiceSTT/Runtime` (STT_Prototype에서 가져옴) | Unity.InputSystem, UnityEngine.UI, com.whisper.unity (패키지가 있을 때만 `VOICESTT_WHISPER` 정의). 게임 어셈블리를 참조하지 않음 |
 | VoxelMagic.Voice.Debug (2026-12-11) | `Assets/VoiceSTT/Debug` (테스트 화면·기록. 테스트 씬 `Scenes/Tools/VoiceSttTest`에서만 씀) | VoxelMagic.Voice, Unity.InputSystem, UnityEngine.UI |
 | VoxelMagic.Voice.Editor / VoxelMagic.Voice.Tests (2026-12-11) | `Assets/VoiceSTT/Editor`(유사도 확인 창 `Tools/VoiceSTT/Similarity Check`), `Assets/VoiceSTT/Tests`(EditMode) | Voice (+Debug, NUnit) |
+| VoxelMagic.SpellDrawing (2026-12-14, 마법진) | `Assets/SpellDrawing/Runtime` (Mahojin_Prototype에서 가져옴, 네임스페이스 `VoxelMagic.SpellDrawing`) | Unity.InputSystem. 게임 어셈블리를 참조하지 않음 |
+| VoxelMagic.SpellDrawing.Debug (2026-12-14) | `Assets/SpellDrawing/Debug` (테스트 화면·기록·씬 빌더, 네임스페이스 `…DebugUI`. 테스트 씬 `Scenes/Tools/SpellDrawingTest`에서만 씀) | SpellDrawing, Unity.InputSystem, UnityEngine.UI |
+| VoxelMagic.SpellDrawing.Editor / .Tests (2026-12-14) | `Assets/SpellDrawing/Editor`(메뉴 `Tools/SpellDrawing/…`, 도안 미리보기 인스펙터, 네임스페이스 `…EditorTools`), `Assets/SpellDrawing/Tests`(EditMode 34개) | SpellDrawing (+NUnit) |
 
 ## 저장 파일 (2026-11-10)
 - 위치: `Application.persistentDataPath/Saves/save_<슬롯>.json` → Windows: `C:/Users/<사용자>/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/Saves/` (회사·제품 이름은 Player Settings 값, 바꾸면 위치도 바뀜)
@@ -133,6 +136,13 @@ sha256sum Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin   # ae85e4a9…041
 
 - 설정 에셋: `Assets/_Project/Data/Spells/VoiceSttSettings.asset` (Whisper small-q5_1, GPU 켬, 초기 프롬프트 켬, 녹음 키 V, 주문 빛나라·느려져라·숨어라, 예열 2초)
 - 테스트 씬: `Assets/_Project/Scenes/Tools/VoiceSttTest.unity` (빌드 씬 목록에는 넣지 않음). 기록은 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/STTLogs/`
+## 마법진 모듈 (2026-12-14)
+- `Assets/SpellDrawing/` — Mahojin_Prototype(`spelldrawing-prototype`)의 같은 폴더를 .meta째 복사. 추가 패키지·프로젝트 설정 변경 없음. 모듈 문서: 같은 폴더의 `SETUP.md`·`DESIGN.md`·`TESTING.md`·`CHANGELOG.md`
+- 테스트 씬: `Assets/_Project/Scenes/Tools/SpellDrawingTest.unity` (빌드 씬 목록에 넣지 않음). 다시 만들기: `Tools/SpellDrawing/Build Test Scene`
+- 도안: `Assets/SpellDrawing/Data/Templates/` (자리표시·찾아라·하트, 목록은 `SpellTemplateLibrary.asset`). 원본 점 목록은 `Docs/SpellDrawingTemplates/*.json`
+- 기록: 에디터·개발 빌드에서만 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/DrawingLogs/{세션 시각}/` (저장소 밖). 출시 빌드는 기록하지 않음
+- 한글: 테스트 화면만 OS 맑은 고딕(레거시 Text). 게임 그리기 화면은 B단계에서 Galmuri
+
 - GPU(Vulkan)가 없으면 whisper가 조용히 CPU로 동작한다(small은 1~2초). 실제 장치는 Editor.log의 `whisper_backend_init_gpu` 줄로 확인
 
 ## 연결 메모

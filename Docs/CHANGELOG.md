@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-14 — 마법진 A단계: 모듈 이식과 테스트 씬 (브랜치 `feature/voice-spell`)
+- 설계 `Docs/DESIGN_SPELL_DRAWING.md`(사용자 승인 "제작 시작"). CLAUDE.md 폴더 규칙에 `Assets/SpellDrawing/`(마법진 모듈 자리) 추가
+- Mahojin_Prototype의 `Assets/SpellDrawing/`(Runtime·Debug·Editor·Tests·데이터·문서)를 `.meta`째 복사. 게임과 GUID·어셈블리·네임스페이스 겹침 없음
+- 도안 `FindSpell`(찾아라, 원 안의 똥)·`FireworkHeartDemo`(하트)를 `Docs/SpellDrawingTemplates/`에서 `Assets/SpellDrawing/Data/Templates/`로 복사 → 스크립트 GUID가 맞아 바로 읽힘 (.json으로 다시 만들 필요 없었음)
+- 모듈에서 바꾼 점: 테스트 화면 도안 고르기(◀ ▶·Tab), 파일 기록은 에디터·개발 빌드만, 테스트 씬을 `Scenes/Tools/SpellDrawingTest.unity`로 옮김, 제한 시간 15초와 맞지 않던 세션 테스트 1개 수정 (자세히: 모듈 `CHANGELOG.md` 0.1.1)
+- 확인: 컴파일 에러 0, EditMode 276개 통과, 플레이 모드 모의 시도 7회(자리표시 원본 1.00·원만 0.47 = 프로토타입과 같음, 찾아라 원본 0.97·흔들림 0.93·바깥 원만 0.32, 하트 1.00), 기록이 `LocalLow/…/DrawingLogs`에만 생기고 `git status`에 없음, 한글·◀▶ 표시 정상
+- 게임 코드·입력 에셋·빌드 씬 목록·프로젝트 설정·패키지 변경 없음
+
 ## 2026-12-11 — 뒷산 디버그 키·안내 UI 삭제 (브랜치 `feature/voice-spell`)
 - 이유: 뒷산 디버그 키 F1(채집 자리 다시 뽑기)·F3(방과후↔밤)이 음성 주문 임시 시전 키 F1~F3과 겹침. 사용자 결정으로 뒷산 디버그 키 전체를 없앰
 - 삭제: `Gameplay/Mountain/MountainDebugInput`(F1·F3·F4·F5·F6), `UI/Mountain/DebugKeyHintView`, BackMountain 씬의 `_Mountain`에 붙은 컴포넌트와 `HUDCanvas/DebugKeyHint (Prototype)` 오브젝트, Core `DebugCommandList`·`DebugCommandInfo`(`MountainContext.Debug`), `MountainTexts`의 디버그 문구, `BackMountainGatheringBuilder`의 디버그 키·안내 생성 코드
