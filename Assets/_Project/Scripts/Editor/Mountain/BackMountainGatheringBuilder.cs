@@ -311,8 +311,6 @@ namespace VoxelMagic.EditorTools
             bootstrapGo.transform.SetParent(proto.transform, false);
             var bootstrap = bootstrapGo.GetComponent<MountainBootstrap>();
             if (bootstrap == null) bootstrap = bootstrapGo.AddComponent<MountainBootstrap>();
-            if (bootstrapGo.GetComponent<MountainDebugInput>() == null) bootstrapGo.AddComponent<MountainDebugInput>();
-            EnsureDebugHint();
             var so = new SerializedObject(bootstrap);
             so.FindProperty("_game").objectReferenceValue = Object.FindFirstObjectByType<GameBootstrap>();
             so.FindProperty("_gathering").objectReferenceValue = config;
@@ -325,26 +323,6 @@ namespace VoxelMagic.EditorTools
             roots.GetArrayElementAtIndex(1).objectReferenceValue = GameObject.Find("UI");
             so.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(group.scene);
-        }
-
-        /// <summary>조작법 안내(ControlsHint)를 복제해 같은 글꼴로 디버그 키 안내를 그 위에 만든다.</summary>
-        private static void EnsureDebugHint()
-        {
-            var hint = Object.FindFirstObjectByType<UI.ControlsHintView>(FindObjectsInactive.Include);
-            if (hint == null || hint.transform.parent.Find("DebugKeyHint (Prototype)") != null) return;
-            var copy = Object.Instantiate(hint.gameObject, hint.transform.parent);
-            copy.name = "DebugKeyHint (Prototype)";
-            Undo.RegisterCreatedObjectUndo(copy, "디버그 키 안내");
-            Object.DestroyImmediate(copy.GetComponent<UI.ControlsHintView>());
-            var text = copy.GetComponent<TMPro.TMP_Text>();
-            var view = copy.AddComponent<UI.DebugKeyHintView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("_text").objectReferenceValue = text;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            var rect = (RectTransform)copy.transform;
-            var source = (RectTransform)hint.transform;
-            rect.anchoredPosition = source.anchoredPosition + new Vector2(0f, source.rect.height + 12f);
-            text.color = new Color(1f, 0.85f, 0.4f);
         }
 
         /// <summary>바닥 청크(MountainFloor 아래)만 맞혀 그 높이로 올린다.</summary>

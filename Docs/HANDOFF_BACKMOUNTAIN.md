@@ -31,7 +31,7 @@ _Bootstrap (GameBootstrap) · Player · Main Camera(QuarterViewCamera) · UI · 
 - 박스 콜라이더 크기·센터는 사용자가 조정함: `Zone`(z 약 59.9~79.7), `NearPath`(스케일 1.5×1×2). **다시 만들기 메뉴를 돌리면 이 조정이 사라진다** (아래 3장)
 - 플레이어 시작점 T (8, 0.1, −4.5). 이동 설정은 `Data/Config/MoveConfig_BackMountain`(걷기 4·달리기 5.5). FarmPond는 `MoveConfig`(3·4.5) — 맵별 속도는 씬의 `PlayerMover`·`AvatarAnimationSpeed`에 연결한 에셋으로 나눈다
 - 해(`Directional Light`)는 FarmPond와 같은 (50, 330), Use Pipeline Settings 끔 + Depth Bias 0.1·Normal Bias 0 (복셀 그림자 구멍 방지, `Editor/VoxelShadowSettings`). 새 씬·새 조명도 같은 설정을 쓴다
-- 조작법 문구는 `ControlsHintView._sceneText`(씬별). 디버그 키 안내는 `UI/HUDCanvas/DebugKeyHint (Prototype)`, 중앙 문구는 `CenterBanner (Prototype)`
+- 조작법 문구는 `ControlsHintView._sceneText`(씬별). 중앙 문구는 `CenterBanner (Prototype)`
 
 ## 2. 코드 구조 (모두 `Scripts/*/Mountain/`)
 | 층 | 파일 | 역할 |
@@ -43,8 +43,7 @@ _Bootstrap (GameBootstrap) · Player · Main Camera(QuarterViewCamera) · UI · 
 | Gameplay | `MountainBootstrap`(실행 순서 −900) | `GameBootstrap.Context`를 받아 위 서비스 조립, `_bindRoots`([Prototype], UI) 아래 바인더 연결 |
 | Gameplay | `GatherHabitat`·`GatherPickup` | 서식지·슬롯(줍기 대상, `InteractableBase`) |
 | Gameplay | `CaptureZone`·`GrassTuft`·`MagicCircleStub` | 구역 안/밖 판정(박스 bounds), 근처 길 신호, 풀숲 흔들림(잦아들며 멈춤), 마법진 대역(성공 확률 0.85) |
-| Gameplay | `MountainDebugInput` | F1 새 하루 · F2 의뢰 교체 · F3 시간대 · F4 입질 즉시 · F5/F6 다음 마법진 성공/실패 (Inspector에서 키 변경) |
-| UI | `DebugKeyHintView`·`CenterBannerView` | 디버그 안내·중앙 문구 |
+| UI | `CenterBannerView` | 중앙 문구 (2026-12-11: 디버그 키 `MountainDebugInput`과 안내 `DebugKeyHintView`는 삭제, 치트 패널 사용) |
 | Editor | `BackMountainGatheringBuilder`·`BackMountainCaptureBuilder` | 데이터·프리팹 생성(있으면 유지) + 씬 배치 |
 - 공용 코드에 넣은 것: `Inventory.DiscardSlot`, `RequestTracker.Abandon`, `RequestBoardWindow._boardRequests`(게시판별 의뢰), `RequestEntryView`·`QuestTrackerPanel` 서식지 힌트, `InventoryBar._debugRightClickDiscard`(뒷산만 켬), `ControlsHintView._sceneText`, `GameTexts.DiscardedFormat`
 - 테스트: `Tests/GatheringTests.cs`·`CaptureTests.cs` (EditMode 전체 134개 통과)
@@ -65,7 +64,7 @@ _Bootstrap (GameBootstrap) · Player · Main Camera(QuarterViewCamera) · UI · 
 - 마법진 스텁 대기 중 이동 가능 → 실제 마법진은 화면을 막는 창(ScreenState)으로
 - `RequestTracker.Catalog`는 처음 시작한 씬의 부트스트랩 목록 → 게임 전체 의뢰 목록 정리 필요
 - 지침의 디버그 패널(시간대·구역 안/밖·다음 입질까지·흔들리는 풀숲 수)과 "인벤토리 비우기" 키는 아직 없음 (우클릭 버리기만)
-- 시간대는 뒷산 안에서만 쓰는 `TimeOfDayState` (게임 전체 시간 시스템 없음). 새 하루/시간대 전환 자동 재스폰은 디버그 키로만
+- 시간대는 뒷산 안에서만 쓰는 `TimeOfDayState` (게임 전체 시간 시스템 없음). 새 하루/시간대 전환 재스폰은 치트 패널로 (2026-12-11 뒷산 디버그 키 삭제)
 
 ## 5. Claude가 확인할 때의 요령
 - MCP `execute_code`는 C# 6(CodeDom): `Object`는 `UnityEngine.Object`로, `in` 매개변수는 `ref`로. 같은 명령이 두 번 실행될 수 있어 상태를 바꾸는 코드는 `SessionState` 표시로 막는다

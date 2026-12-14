@@ -19,10 +19,6 @@
 
 | 씬 | 키 | 기능 | 위치 |
 |---|---|---|---|
-| BackMountain | F1 | 채집 자리 다시 뽑기 (새 하루처럼) | `Scripts/Gameplay/Mountain/MountainDebugInput.cs` |
-| BackMountain | F3 | 방과후 ↔ 밤 시각 이동 | 〃 |
-| BackMountain | F4 | 입질 즉시 발생 | 〃 |
-| BackMountain | F5 / F6 | 다음 마법진(포획) 성공 / 실패 강제 | 〃 |
 | Creature_Cave | 마우스 왼쪽 클릭 (F8 자유 카메라 중) | 크리처 반응 동작 재생 | `Scripts/Gameplay/Debug/CreatureReactionClickDebug.cs` |
 | Corridor_SideScroll | P | 도트(픽셀) 렌더 켜기/끄기 | `Input/GameControls.inputactions` SideScroll 맵 → `SideScrollInputReader` |
 | Corridor_SideScroll | V | 캐릭터 2D/3D 보기 전환 | 〃 — **음성 주문 작업에서 삭제 예정** (V를 주문 키로 씀) |
@@ -30,7 +26,7 @@
 | Corridor_SideScroll | N | 낮/밤 전환 | 〃 |
 | Tools/AnimationLab | Space · ←/→ · 1/2/3 · L · P · E | 일시정지 · 한 프레임 이동 · 대기/걷기/달리기 · 반복 · 도트 · 장착물 표시 | `Scripts/Tools/AnimationLab.cs` |
 
-뒷산 디버그 키는 화면 왼쪽 아래 안내 목록(`MountainContext.Debug`)에도 표시된다.
+뒷산 디버그 키(F1·F3~F6)와 왼쪽 아래 안내 UI는 2026-12-11에 삭제했다 (음성 주문 임시 시전 키와 겹침). 채집 자리 다시 뽑기·시각 이동은 치트 패널에 있다. 입질 즉시·마법진 성공/실패 강제는 지금 없다 (`CaptureService.ForceNext`는 코드에 남아 있어 필요하면 치트 패널에 붙일 수 있음).
 
 ## 3. 치트 패널 (`` ` `` 키 또는 화면 왼쪽 `치트` 버튼)
 
@@ -54,8 +50,8 @@
 | 키 | 기능 | 상태 |
 |---|---|---|
 | V | 누르고 말하기 (음성 주문) — 3D·복도 공통 | 설계 |
-| F1 / F2 / F3 | 음성을 껐을 때 임시 시전: 빛나라 / 느려져라 / 숨어라 | 설계 — 뒷산 F1·F3과 겹침, 처리 방법 결정 필요 |
+| F1 / F2 / F3 | 음성을 껐을 때 임시 시전: 빛나라 / 느려져라 / 숨어라 | 설계 (뒷산 디버그 키 삭제로 충돌 없음) |
 | 치트 패널 | 음성 주문 모두 배우기 / 배운 주문 지우기, 이벤트 허용 목록 켜고 끄기 | 설계 |
 
 ## 6. 비어 있는 F키 (2026-12-11 기준)
-F2, F7, F10, F11, F12 (뒷산이 아닌 씬에서는 F1, F3~F6도 비어 있음)
+F1~F7, F10, F11, F12 (F1~F3은 음성 주문 임시 시전 키로 쓸 예정)

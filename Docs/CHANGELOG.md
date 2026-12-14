@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-11 — 뒷산 디버그 키·안내 UI 삭제 (브랜치 `feature/voice-spell`)
+- 이유: 뒷산 디버그 키 F1(채집 자리 다시 뽑기)·F3(방과후↔밤)이 음성 주문 임시 시전 키 F1~F3과 겹침. 사용자 결정으로 뒷산 디버그 키 전체를 없앰
+- 삭제: `Gameplay/Mountain/MountainDebugInput`(F1·F3·F4·F5·F6), `UI/Mountain/DebugKeyHintView`, BackMountain 씬의 `_Mountain`에 붙은 컴포넌트와 `HUDCanvas/DebugKeyHint (Prototype)` 오브젝트, Core `DebugCommandList`·`DebugCommandInfo`(`MountainContext.Debug`), `MountainTexts`의 디버그 문구, `BackMountainGatheringBuilder`의 디버그 키·안내 생성 코드
+- 남김: `CaptureService.ForceNext`(포획 결과 강제, 단위 테스트에서 씀). 채집 자리 다시 뽑기·시각 이동은 치트 패널에 있음. 입질 즉시·마법진 강제는 지금 쓸 방법 없음
+- 확인: 컴파일 에러 0, EditMode 테스트 201개 통과, BackMountain 플레이에서 안내 UI 사라짐·Missing Script 없음
+- 문서: `DEBUG_KEYS.md`, `HANDOFF_BACKMOUNTAIN.md`, `DESIGN_VOICE_SPELL.md` 3-8
+
 ## 2026-12-11 — 음성 주문 A단계: STT 모듈 설치와 테스트 화면 씬 (브랜치 `feature/voice-spell`)
 - 설계 `Docs/DESIGN_VOICE_SPELL.md`(사용자 승인 "제작 시작"), 디버그 키 목록 `Docs/DEBUG_KEYS.md` 새로 작성
 - 패키지 `com.whisper.unity` 1.4.0 추가 (`manifest.json`, `packages-lock.json`). `.gitignore`에 Whisper 모델 제외 2줄 추가

@@ -30,7 +30,7 @@ namespace VoxelMagic.Gameplay
             var gathering = BuildGathering(game, out var time);
             var messages = new MountainMessages();
             var capture = BuildCapture(game, messages);
-            Context = new MountainContext(game, time, gathering, capture, messages, new DebugCommandList());
+            Context = new MountainContext(game, time, gathering, capture, messages);
 
             foreach (var binder in Find<IMountainContextBinder>())
                 binder.Bind(Context);
