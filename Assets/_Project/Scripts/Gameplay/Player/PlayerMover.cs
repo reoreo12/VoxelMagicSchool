@@ -1,5 +1,5 @@
 // 텃밭·연못 플레이어 이동: 카메라 방향 기준 WASD + Shift 달리기를 복도와 같은 이동 상태 머신(Idle/Walk/Run)으로 처리하고,
-// 바닥 평면 이동기(PlanarMotor)의 속도를 CharacterController로 옮긴다. 창이 열려 있거나 물 주는 중이면 멈추고, 움직이면 낚시 취소·획득 정보 닫기.
+// 바닥 평면 이동기(PlanarMotor)의 속도를 CharacterController로 옮긴다. 창이 열려 있거나 물 주는 중·주문 시전 중이면 멈추고, 움직이면 낚시 취소·획득 정보 닫기.
 using UnityEngine;
 using VoxelMagic.Core;
 
@@ -42,8 +42,9 @@ namespace VoxelMagic.Gameplay
             if (_context == null || _locomotion == null) return;
             var config = _context.PlayerConfig;
 
-            // 창이 열려 있거나 물 주기 동작 중에는 멈춘다.
-            Vector2 input = _context.Screens.BlocksGameplay || _context.Farm.IsWatering ? Vector2.zero : _input.Move;
+            // 창이 열려 있거나 물 주기 동작·주문 시전 중에는 멈춘다.
+            bool frozen = _context.Screens.BlocksGameplay || _context.Farm.IsWatering || _context.SpellGate.IsCasting;
+            Vector2 input = frozen ? Vector2.zero : _input.Move;
             bool moving = input.sqrMagnitude > 0.01f;
             if (moving)
             {

@@ -19,6 +19,9 @@ namespace VoxelMagic.UI
         private bool _pressed;
         private bool _interactable = true;
         private Color _disabledColor;
+        private int _labelPadding;
+        private UiTextStyle _normalStyle = UiTextStyle.Body;
+        private UiTextStyle _hoverStyle = UiTextStyle.BodyBold;
 
         public RectTransform Rect => (RectTransform)transform;
         public event Action Clicked;
@@ -29,6 +32,21 @@ namespace VoxelMagic.UI
             _interactable = interactable;
             _disabledColor = disabledColor;
             if (!interactable) { _hover = false; _pressed = false; }
+            Refresh();
+        }
+
+        /// <summary>글자 칸 좌우 여백(px). 긴 글자가 버튼 끝에 닿지 않고 … 로 잘리게 할 때 (드롭다운 등).</summary>
+        public void SetLabelPadding(int padding)
+        {
+            _labelPadding = Mathf.Max(0, padding);
+            Refresh();
+        }
+
+        /// <summary>글자 크기를 바꾼다 (기본 = 보통 Body / 마우스 올림 BodyBold). 드롭다운처럼 작은 글자가 필요할 때.</summary>
+        public void SetLabelStyles(UiTextStyle normal, UiTextStyle hover)
+        {
+            _normalStyle = normal;
+            _hoverStyle = hover;
             Refresh();
         }
 
@@ -50,7 +68,7 @@ namespace VoxelMagic.UI
             _background.enabled = _background.sprite != null;
             _background.raycastTarget = true;
             PixelLayout.Stretch(_background.rectTransform);
-            _label.SetStyle(_hover ? UiTextStyle.BodyBold : UiTextStyle.Body);
+            _label.SetStyle(_hover ? _hoverStyle : _normalStyle);
             _label.SetColorOverride(!_interactable, _disabledColor);
             CenterLabel();
         }
@@ -62,7 +80,7 @@ namespace VoxelMagic.UI
             var size = _baseSize.x > 0 ? _baseSize : Vector2Int.RoundToInt(Rect.sizeDelta);
             Rect.sizeDelta = size;
             var rect = (RectTransform)_label.transform;
-            PixelLayout.PlaceTopLeft(rect, 0, 0, size.x, size.y);
+            PixelLayout.PlaceTopLeft(rect, 0, 0, size.x - _labelPadding * 2, size.y); // 여백만큼 좁혀 … 위치를 정함
             var tmp = _label.GetComponent<TMP_Text>();
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.ForceMeshUpdate();

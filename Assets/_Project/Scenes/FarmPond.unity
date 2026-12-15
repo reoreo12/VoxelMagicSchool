@@ -5490,6 +5490,7 @@ GameObject:
   - component: {fileID: 666342012}
   - component: {fileID: 666342018}
   - component: {fileID: 666342019}
+  - component: {fileID: 666342020}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -5668,6 +5669,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _catalog: {fileID: 11400000, guid: 7904d4ea03659624c8e24372da4f34c2, type: 2}
   _config: {fileID: 11400000, guid: f3166b4167a696340993e3e3f024080e, type: 2}
+--- !u!114 &666342020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666342008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0b47162848ee5944b4242e7307824ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _input: {fileID: 666342009}
+  _caster: {fileID: 666342019}
 --- !u!1 &673581847
 GameObject:
   m_ObjectHideFlags: 0
@@ -11937,6 +11952,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1622071390}
   m_CullTransparentMesh: 1
+--- !u!1 &1633071224
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1633071226}
+  - component: {fileID: 1633071225}
+  m_Layer: 0
+  m_Name: VoiceSpellService
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1633071225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633071224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8a6a2fb9017b4443b1924791c764db6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _settings: {fileID: 11400000, guid: 0614cb64e330f6345ab8ff303db9f612, type: 2}
+--- !u!4 &1633071226
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633071224}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1635433515
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16901,3 +16961,4 @@ SceneRoots:
   - {fileID: 174965927}
   - {fileID: 587678337}
   - {fileID: 1801968874}
+  - {fileID: 1633071226}

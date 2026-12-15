@@ -51,6 +51,7 @@ namespace VoxelMagic.Gameplay
         public void SetState(SpellCastState state)
         {
             if (!IsCasting) return;
+            _castTimer = 0f; // 응답 제한은 상태마다 새로 센다 (듣는 중 → 알아듣는 중)
             _context.SpellChannel.SetState(state, _context.SpellGate.CastingInput);
         }
 

@@ -132,6 +132,19 @@ namespace VoxelMagic.UI
             if (Theme != null && isActiveAndEnabled) Apply(Theme);
         }
 
+        // 책은 왼쪽 위 기준 고정 크기라 창 크기가 바뀌어도 자기 크기 변경 알림을 못 받는다 → 부모(팝업 층) 크기를 보고 다시 가운데에 놓는다.
+        private Vector2 _parentSize;
+
+        private void LateUpdate()
+        {
+            var parent = transform.parent as RectTransform;
+            if (parent == null || Theme == null) return;
+            var size = parent.rect.size;
+            if (size == _parentSize) return;
+            _parentSize = size;
+            Apply(Theme);
+        }
+
         protected override void Apply(UiTheme theme)
         {
             var values = theme.Book;

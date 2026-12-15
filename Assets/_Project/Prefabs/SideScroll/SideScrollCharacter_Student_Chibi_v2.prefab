@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 5491274836703997617}
   - component: {fileID: 8559387362503846161}
   - component: {fileID: 1024347855281486947}
-  - component: {fileID: 5107219097227943833}
   m_Layer: 0
   m_Name: SideScrollCharacter_Student_Chibi_v2
   m_TagString: Untagged
@@ -87,20 +86,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _animator: {fileID: 3418839413353858070}
   _config: {fileID: 11400000, guid: 1165885a47c2b98489818af3a64cb264, type: 2}
---- !u!114 &5107219097227943833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1271594051816042358}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dda40fbc10ede8248bbb37b880541d98, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _model: {fileID: 8275879080927315158}
-  _sprite: {fileID: 3734601389985322155}
 --- !u!1 &3734601389985322155
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,7 +103,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8314783670202551634
 Transform:
   m_ObjectHideFlags: 0

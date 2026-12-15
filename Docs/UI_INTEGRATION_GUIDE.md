@@ -81,11 +81,13 @@ GameBootstrap (씬마다, Gameplay)
 ### 2-6. 책(메뉴) 화면
 | 항목 | 내용 |
 |---|---|
+| 위치 | `BookView`가 팝업 층 가운데에 정수 px로 놓는다. 창 크기가 바뀌면(Game 창 최대화 등) `LateUpdate`에서 부모 크기 변화를 보고 다시 가운데로 (2026-12-15) |
 | 상태 | `Core/Screens/BookState`(`context.Book`): `Tab`, `LastChosenTab`, `FocusRequest`, `PrepareForIcon()`(책 아이콘 = 마지막으로 고른 탭), `PrepareForMenu()`(ESC = 메뉴 탭), `PrepareForRequest(r)`(의뢰 탭 + 그 의뢰), `ChooseTab(t)`. 여는 것은 `context.Screens.Open(GameScreen.Book)` |
 | 탭 순서 | 의뢰 목록 → 마법 스펠 → 마법진 → 환경 설정 → 나가기/종료 메뉴 (`BookTab` enum 순서 = 위→아래) |
 | 탭 전환 | 페이지 넘김 연출(9프레임, unscaled), 탭 위 휠 = 이전·다음 탭 |
 | 페이지 규칙 | **모든 탭: 왼쪽 = 고르는 곳 또는 장 표지, 오른쪽 = 내용**(사용자 결정 2026-11-23). 고를 것이 있는 탭(의뢰 목록, 앞으로 마법 스펠·마법진·환경 설정 분류)은 왼쪽에 목록, 고를 것이 없는 탭(메뉴)은 왼쪽에 장 표지 |
 | 장 표지 | `UI/Book/BookCoverView`: 탭 아이콘 정수 배(4배 = 48) + 탭 이름(굵게) + 구분선 + 한 줄 문구(Small, 옅은 색), 세로 가운데. 아이콘은 테마 탭 값에서, 문구는 Texts 키. 테마 `Book › 장 표지` |
+| 환경 설정 탭 | `UI/Book/SettingsBookPage` (2026-12-15): 왼쪽 장 표지(`환경 설정` / `내 책상에 맞게 고쳐 써요.` 임시), 오른쪽 `환경 설정` 제목 + **음성 주문 마이크 드롭다운**: 닫힌 버튼 `▼ 지금 장치` 하나, 누르면 바로 아래에 `기본 장치` + 연결된 마이크 버튼이 다른 줄 위로 덮어 펼쳐지고(`▲`), 고르면 닫힘. 버튼은 템플릿 `DeviceTemplate`을 런타임에 복제, 이름은 괄호 안만·길면 …(좌우 여백 `TextButtonPadding.x`, `BookMenuButton.SetLabelPadding`), 고른 것 앞에 `●`, 글자는 작은 글씨(`Small`, `BookMenuButton.SetLabelStyles`). 탭을 펼칠 때마다 닫고 장치 목록을 새로 읽음. Core `context.VoiceSettings`(`IVoiceSettingsPort`, `VoiceSpellService`가 구현)로만 읽고 `SetDevice` — 고른 장치는 PlayerPrefs에 저장. 음성 엔진이 없는 씬이면 안내 한 줄. 문구 키 `ui.book.settings.*`. 음성 켬/끔·누르기 방식은 B6에서 같은 페이지에 붙인다 |
 | 메뉴 탭 | `UI/Book/MenuBookPage`: 왼쪽 장 표지(`메뉴` / `잠시 책을 덮고 쉬어 가요.` 임시), 오른쪽 `나가기`(임시) 제목 + 버튼. **배치만**. `책 닫기`만 동작. `메인 화면으로`·`게임 종료`는 `MainMenuRequested`·`QuitRequested` 이벤트에 기능을 붙인다(붙이기 전에는 로그만). 실수 방지 확인 창은 [잠정] |
 | 환경 설정 탭 | 빈 페이지. 소리·화면 설정 위젯(그림 없음) + "의뢰 목록 표시" 토글(지금은 의뢰 탭에 있음). **켜짐 상태 저장**(`HudState.IsQuestBarVisible`)은 설정 저장을 만들 때 |
 | 마법 스펠·마법진 탭 | 빈 페이지. 주문 아이콘 6종·마법진 도감 그림 없음 |

@@ -1,4 +1,5 @@
-// 새 Input System 액션을 읽는 유일한 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)은 이벤트로 내보내고, 나머지 키는 Core 명령으로 바꾼다.
+// 새 Input System 액션을 읽는 유일한 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)·V(주문)는 이벤트로 내보내고, 나머지 키는 Core 명령으로 바꾼다.
+// 주문 시전 중(SpellCastGate.IsCasting)에는 퀵슬롯 키를 무시한다 (이동·E는 받는 쪽이 막음).
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,9 @@ namespace VoxelMagic.Gameplay
         private int _navigateHeld; // 화면이 열려 있을 때 위·아래 키를 한 번 누를 때 한 칸만 움직이게
 
         public event Action InteractPressed;
+        /// <summary>V(주문) 누름·뗌.</summary>
+        public event Action CastSpellPressed;
+        public event Action CastSpellReleased;
         /// <summary>마우스 스크롤 방향 (+1 = 위로 굴림 = 확대).</summary>
         public event Action<float> ZoomRequested;
 
@@ -38,9 +42,12 @@ namespace VoxelMagic.Gameplay
             {
                 int index = i;
                 _slots[i] = _map.FindAction($"Slot{i + 1}", true);
-                _slots[i].performed += _ => _context?.Inventory.Select(index);
+                _slots[i].performed += _ => { if (_context != null && !_context.SpellGate.IsCasting) _context.Inventory.Select(index); };
             }
             _map.FindAction("Interact", true).performed += _ => InteractPressed?.Invoke();
+            var cast = _map.FindAction("CastSpell", true);
+            cast.started += _ => CastSpellPressed?.Invoke();
+            cast.canceled += _ => CastSpellReleased?.Invoke();
             _map.FindAction("Scroll", true).performed += OnScroll;
             _map.FindAction("ToggleTracker", true).performed += _ => _context?.Hud.ToggleQuestList();
             _map.FindAction("Cancel", true).performed += _ => OnCancel();

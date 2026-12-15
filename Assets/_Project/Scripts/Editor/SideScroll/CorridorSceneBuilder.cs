@@ -309,7 +309,6 @@ namespace VoxelMagic.EditorTools
             state.gameObject.AddComponent<StateDebugView>().SetRef("_text", state);
 
             BuildPixelPanel(canvasGo.transform, font, pixelView);
-            BuildViewPanel(canvasGo.transform, font);
             BuildCameraPanel(canvasGo.transform, font);
             BuildNightPanel(canvasGo.transform, font);
 
@@ -355,15 +354,9 @@ namespace VoxelMagic.EditorTools
                 .SetRef("_slider", sliderGo.GetComponent<Slider>()).SetRef("_label", label);
         }
 
-        // 도트 렌더링 패널 아래: 2D/3D 캐릭터 토글, 그 아래 카메라 고정 토글
+        // 도트 렌더링 패널 아래: 카메라 고정 토글 (1번 자리였던 2D/3D 캐릭터 토글은 2026-12-15 삭제, V = 주문)
         private const float TogglePanelHeight = 50f;
         private const float PanelGap = 8f;
-
-        private static void BuildViewPanel(Transform canvas, TMP_FontAsset font)
-        {
-            var toggle = BuildTogglePanel("CharacterViewPanel", "ViewToggle", SideScrollTexts.ViewToggle, 0, canvas, font);
-            toggle.transform.parent.gameObject.AddComponent<CharacterViewPanel>().SetRef("_toggle", toggle);
-        }
 
         private static void BuildNightPanel(Transform canvas, TMP_FontAsset font)
         {

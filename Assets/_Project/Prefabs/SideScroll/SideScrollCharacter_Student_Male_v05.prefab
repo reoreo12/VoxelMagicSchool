@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7637581940646931695}
   - component: {fileID: 792349399727163734}
   - component: {fileID: 2630065700941466406}
-  - component: {fileID: 2113283263864859979}
   m_Layer: 0
   m_Name: SideScrollCharacter_Student_Male_v05
   m_TagString: Untagged
@@ -87,20 +86,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _animator: {fileID: 1787246676864804727}
   _config: {fileID: 11400000, guid: 1165885a47c2b98489818af3a64cb264, type: 2}
---- !u!114 &2113283263864859979
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5748715137859855196}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dda40fbc10ede8248bbb37b880541d98, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _model: {fileID: 5000806594696161207}
-  _sprite: {fileID: 6602466813323816302}
 --- !u!1 &6602466813323816302
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,7 +103,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6572556416306535460
 Transform:
   m_ObjectHideFlags: 0

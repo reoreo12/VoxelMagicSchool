@@ -24,8 +24,8 @@ namespace VoxelMagic.Gameplay
         {
             if (_context == null || _registry == null) return;
 
-            // 창·낚시·물 주기 동작 중에는 주변 상호작용 안내를 끈다.
-            if (_context.Screens.BlocksGameplay || _context.Fishing.IsBusy || _context.Farm.IsWatering)
+            // 창·낚시·물 주기 동작·주문 시전 중에는 주변 상호작용 안내를 끈다.
+            if (_context.Screens.BlocksGameplay || _context.Fishing.IsBusy || _context.Farm.IsWatering || _context.SpellGate.IsCasting)
             {
                 Current = null;
                 _context.Prompt.Clear();
@@ -46,6 +46,7 @@ namespace VoxelMagic.Gameplay
                 _context.Screens.Submit();
                 return;
             }
+            if (_context.SpellGate.IsCasting) return; // 주문 시전 중에는 E 전부 무시 (낚시 챔질 포함)
             if (_context.Fishing.IsBusy)
             {
                 _context.Fishing.PressInteract();

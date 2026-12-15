@@ -576,7 +576,7 @@ SideScrollCharacter_<이름> (루트)  [SideScrollCharacter] [CharacterAnimatorV
 └─ Sprite2D                         [SpriteRenderer] [SpriteFrameAnimator]   ← 3D일 때 끔
 ```
 
-### 13-3. 2D/3D 전환
+### 13-3. 2D/3D 전환 (2026-12-15 삭제 — V는 음성 주문 키, `DESIGN_VOICE_SPELL.md` 3-10)
 - **단축키 V** (`SideScroll` 입력 맵에 `ToggleCharacterView` 추가, P는 도트 렌더링), 화면 토글도 같은 상태를 바꿈
 - 시작 모드는 `CorridorConfig`의 "2D로 시작" (기본: **2D**, 요청대로 3D는 숨김)
 - 조작법 안내에 "V 2D/3D 캐릭터 바꾸기" 추가

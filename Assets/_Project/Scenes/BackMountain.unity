@@ -5023,6 +5023,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 391890463}
   m_Mesh: {fileID: 4300000, guid: ca3ed6a7f50a5ba42815d0309844117b, type: 2}
+--- !u!1 &396077623
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 396077625}
+  - component: {fileID: 396077624}
+  m_Layer: 0
+  m_Name: VoiceSpellService
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &396077624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396077623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8a6a2fb9017b4443b1924791c764db6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _settings: {fileID: 11400000, guid: 0614cb64e330f6345ab8ff303db9f612, type: 2}
+--- !u!4 &396077625
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396077623}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &396509021
 GameObject:
   m_ObjectHideFlags: 0
@@ -19731,6 +19776,7 @@ GameObject:
   - component: {fileID: 1540661506}
   - component: {fileID: 1540661513}
   - component: {fileID: 1540661514}
+  - component: {fileID: 1540661515}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -19908,6 +19954,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _catalog: {fileID: 11400000, guid: 7904d4ea03659624c8e24372da4f34c2, type: 2}
   _config: {fileID: 11400000, guid: f3166b4167a696340993e3e3f024080e, type: 2}
+--- !u!114 &1540661515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1540661502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0b47162848ee5944b4242e7307824ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _input: {fileID: 1540661503}
+  _caster: {fileID: 1540661514}
 --- !u!1 &1544245564 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0f99e55dc9e8ccd4fb9e3aaa018633f1, type: 3}
@@ -25850,3 +25910,4 @@ SceneRoots:
   - {fileID: 966994377}
   - {fileID: 670266749}
   - {fileID: 2116894181}
+  - {fileID: 396077625}

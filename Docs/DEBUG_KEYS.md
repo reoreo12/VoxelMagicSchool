@@ -21,7 +21,7 @@
 |---|---|---|---|
 | Creature_Cave | 마우스 왼쪽 클릭 (F8 자유 카메라 중) | 크리처 반응 동작 재생 | `Scripts/Gameplay/Debug/CreatureReactionClickDebug.cs` |
 | Corridor_SideScroll | P | 도트(픽셀) 렌더 켜기/끄기 | `Input/GameControls.inputactions` SideScroll 맵 → `SideScrollInputReader` |
-| Corridor_SideScroll | V | 캐릭터 2D/3D 보기 전환 | 〃 — **음성 주문 작업에서 삭제 예정** (V를 주문 키로 씀) |
+| Corridor_SideScroll | ~~V~~ | ~~캐릭터 2D/3D 보기 전환~~ | **2026-12-15 삭제** (V = 주문 키, 복도는 3D 모습 그대로) |
 | Corridor_SideScroll | C | 카메라 따라가기 켜기/끄기 | 〃 |
 | Corridor_SideScroll | N | 낮/밤 전환 | 〃 |
 | Tools/SpellDrawingTest | Space · 마우스 왼쪽 · Esc · Tab(Shift+Tab) | 테스트 시작 · 그리기 · 취소 · 도안 바꾸기 | `Assets/SpellDrawing/Debug/SpellDrawingBootstrap.cs` (`Keyboard.current` 직접, 게임 입력과 무관) |
@@ -37,7 +37,7 @@
 | 날짜 | 다음 날로, 스토리 날 끝내기, 스스로 하루 끝내기, 하루 시작 시각 ±30·+60분 조정 | `TimeCheats.cs`, `DayStartCheats.cs` |
 | 맵 | 채집 자리 다시 뽑기, 작물 모두 다 자라게, 게시판 새로 뽑기, 다음 물고기 희귀도 고정/해제 | `Scripts/Debug/MapCheats.cs` |
 | 의뢰 | 게시판 창 열기, 크리처에게 전달(어디서나), 진행 중 의뢰 재료 넣기, 받은 의뢰 모두 비우기 | `Scripts/Debug/RequestCheats.cs` |
-| 오버레이 | 디버그 정보 표시 | `Scripts/Debug/DebugOverlay.cs` |
+| 오버레이 | 디버그 정보 표시 — **처음엔 꺼짐** (2026-12-15), 치트 패널 버튼으로 켬 | `Scripts/Debug/DebugOverlay.cs` |
 
 ## 4. 게임 조작 키 (참고: 디버그 키와 겹치지 않게)
 
@@ -50,7 +50,7 @@
 
 | 키 | 기능 | 상태 |
 |---|---|---|
-| V | 누르고 말하기 (음성 주문) — 3D·복도 공통 | 설계 |
+| V | 누르고 말하기 (음성 주문) — 3D·복도 공통 | 3D 플레이 씬 4곳 동작 (2026-12-15 B3). 복도는 액션만 있고 아직 연결 안 됨 (복도에 GameContext 없음) |
 | F1 / F2 / F3 | 음성을 껐을 때 임시 시전: 빛나라 / 느려져라 / 숨어라 | 설계 (뒷산 디버그 키 삭제로 충돌 없음) |
 | 치트 패널 | 음성 주문 모두 배우기 / 배운 주문 지우기, 이벤트 허용 목록 켜고 끄기 | 설계 |
 

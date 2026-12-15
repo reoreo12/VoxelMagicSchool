@@ -8,6 +8,7 @@ namespace VoxelMagic.Core
         public const string ControlsHint =
             "WASD / 방향키  이동\n" +
             "E  상호작용\n" +
+            "V 누르고 말하기  주문\n" +
             "1~5 / 클릭  인벤토리 선택\n" +
             "스크롤  낚시 바 이동\n" +
             "Q  의뢰 진행 접기/펼치기\n" +

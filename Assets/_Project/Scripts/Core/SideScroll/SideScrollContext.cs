@@ -10,7 +10,6 @@ namespace VoxelMagic.Core
         public CorridorBounds Bounds { get; private set; }
         public CharacterStateMachine Character { get; private set; }
         public PixelRenderState PixelRender { get; private set; }
-        public CharacterViewState CharacterView { get; private set; }
         public CameraFollowState CameraFollow { get; private set; }
         public InteractionFocusState Interaction { get; private set; }
         public TimeOfDayState TimeOfDay { get; private set; }
@@ -27,7 +26,6 @@ namespace VoxelMagic.Core
                 Character = new CharacterStateMachine(motor, moveConfig),
                 PixelRender = new PixelRenderState(config.PixelOnAtStart, config.PixelSize,
                     config.PixelSizeRange.x, config.PixelSizeRange.y),
-                CharacterView = new CharacterViewState(config.StartIn2D ? CharacterViewMode.TwoD : CharacterViewMode.ThreeD),
                 CameraFollow = new CameraFollowState(config.CameraLockedAtStart ? CameraFollowMode.Locked : CameraFollowMode.Smooth),
                 Interaction = new InteractionFocusState(),
                 TimeOfDay = new TimeOfDayState(config.NightAtStart ? Core.TimeOfDay.Night : Core.TimeOfDay.Day)

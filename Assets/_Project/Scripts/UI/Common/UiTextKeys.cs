@@ -47,6 +47,28 @@ namespace VoxelMagic.UI
         public const string BookMenuQuit = "ui.book.menu.quit";
         /// <summary>"책 닫기" (사용자 요청)</summary>
         public const string BookMenuClose = "ui.book.menu.close";
+
+        // ── 책 환경 설정 탭 ──
+        /// <summary>"환경 설정" — 장 표지 이름</summary>
+        public const string BookSettingsTitle = "ui.book.settings.title";
+        /// <summary>장 표지 한 줄</summary>
+        public const string BookSettingsCaption = "ui.book.settings.caption";
+        /// <summary>오른쪽 페이지 제목</summary>
+        public const string BookSettingsHeader = "ui.book.settings.header";
+        /// <summary>"음성 주문 마이크" 소제목</summary>
+        public const string BookSettingsMic = "ui.book.settings.mic";
+        /// <summary>"기본 장치" — 장치를 고르지 않음</summary>
+        public const string BookSettingsMicDefault = "ui.book.settings.micDefault";
+        /// <summary>"● {0}" — 지금 쓰는 마이크 표시, {0} 장치 이름</summary>
+        public const string BookSettingsMicSelected = "ui.book.settings.micSelected";
+        /// <summary>"▼ {0}" — 닫힌 드롭다운, {0} 지금 장치</summary>
+        public const string BookSettingsMicClosed = "ui.book.settings.micClosed";
+        /// <summary>"▲ {0}" — 펼친 드롭다운</summary>
+        public const string BookSettingsMicOpen = "ui.book.settings.micOpen";
+        /// <summary>음성 엔진이 없는 씬</summary>
+        public const string BookSettingsNoVoice = "ui.book.settings.noVoice";
+        /// <summary>연결된 마이크 없음</summary>
+        public const string BookSettingsNoMic = "ui.book.settings.noMic";
         /// <summary>"“{0}”" — 크리처 대사 따옴표</summary>
         public const string BookQuestLine = "ui.book.quest.line";
 

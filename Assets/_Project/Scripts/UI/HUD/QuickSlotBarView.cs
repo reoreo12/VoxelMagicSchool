@@ -2,7 +2,7 @@
 // 칸은 미리 만들어 두고 내용만 바꾼다(4-A-5). 인벤토리는 이벤트로만 읽고, 클릭은 "이 칸 선택" 요청만 보낸다.
 // 칸 수는 테마 값이라 나중에 확장 인벤토리(7-4)에서 같은 칸 프리팹을 더 늘려 쓸 수 있다.
 // 치트(에디터·개발 빌드만): 칸 우클릭 = 개수와 상관없이 그 칸 통째로 버리기(안내는 조작법 맨 아래 한 줄, ControlsHintView).
-// 마우스가 바 위에 있을 때 휠을 돌리면 칸을 바꾼다(아래로 = 다음 칸, 끝 칸에서는 멈춤). 그동안 게임의 휠 줌은 쉰다(HudState).
+// 마우스가 바 위에 있을 때 휠을 돌리면 칸을 바꾼다(아래로 = 다음 칸, 끝 칸에서는 멈춤). 주문 시전 중에는 클릭·휠로 칸을 바꾸지 않는다. 그동안 게임의 휠 줌은 쉰다(HudState).
 // 아이템이 든 칸에 마우스를 올리면 공용 툴팁(시간대 HUD와 같은 것)으로 아이템 이름을 그 칸 바로 위 가운데에 띄운다(칸 아이콘을 가리지 않게).
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,6 +22,7 @@ namespace VoxelMagic.UI
         private Inventory _inventory;
         private HudState _hud;
         private GameMessages _messages;
+        private SpellCastGate _spellGate;
         private int _selectedShown = -1;
         private int _hovered = -1;
 
@@ -30,9 +31,10 @@ namespace VoxelMagic.UI
             _inventory = context.Inventory;
             _hud = context.Hud;
             _messages = context.Messages;
+            _spellGate = context.SpellGate;
             for (int i = 0; i < _slots.Count; i++)
             {
-                _slots[i].Setup(i, _inventory.Select, CheatDiscard);
+                _slots[i].Setup(i, SelectSlot, CheatDiscard);
                 _slots[i].SetHover(OnSlotHover, OnSlotExit);
             }
             if (_tooltip == null)
@@ -53,6 +55,13 @@ namespace VoxelMagic.UI
         private System.Action<int> CheatDiscard => null;
 #endif
 
+        private bool IsCasting => _spellGate != null && _spellGate.IsCasting;
+
+        private void SelectSlot(int index)
+        {
+            if (!IsCasting) _inventory.Select(index);
+        }
+
         private void Discard(int index)
         {
             var removed = _inventory.DiscardSlot(index);
@@ -65,7 +74,7 @@ namespace VoxelMagic.UI
 
         public void OnScroll(PointerEventData eventData)
         {
-            if (_inventory == null || Mathf.Approximately(eventData.scrollDelta.y, 0f)) return;
+            if (_inventory == null || IsCasting || Mathf.Approximately(eventData.scrollDelta.y, 0f)) return;
             int count = Mathf.Min(_slots.Count, _inventory.SlotCount);
             if (count <= 0) return;
             int step = eventData.scrollDelta.y < 0f ? 1 : -1;

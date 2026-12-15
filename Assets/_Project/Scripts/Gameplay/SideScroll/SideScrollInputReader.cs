@@ -30,7 +30,6 @@ namespace VoxelMagic.Gameplay
             _move = _map.FindAction("Move", true);
             _run = _map.FindAction("Run", true);
             _map.FindAction("TogglePixel", true).performed += _ => _context?.PixelRender.Toggle();
-            _map.FindAction("ToggleCharacterView", true).performed += _ => _context?.CharacterView.Toggle();
             _map.FindAction("ToggleCameraFollow", true).performed += _ => _context?.CameraFollow.Toggle();
             _map.FindAction("ToggleNight", true).performed += _ => _context?.TimeOfDay.Toggle();
             _map.FindAction("Interact", true).performed += _ => InteractPressed?.Invoke();

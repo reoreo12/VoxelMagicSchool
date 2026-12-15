@@ -199,7 +199,7 @@ namespace VoxelMagic.EditorTools
             return prefab;
         }
 
-        // 2D 버전이 있으면 Sprite2D 자식(스프라이트 + 프레임 재생)을 만들고, 루트에 2D/3D 전환을 붙인다. 시작 모드는 CorridorConfig.
+        // 2D 버전이 있으면 Sprite2D 자식(스프라이트 + 프레임 재생)을 꺼 둔 채 만든다. 2D/3D 보기 전환(V)은 2026-12-15 삭제 — 3D 모습만 쓴다.
         private static void AddSprite2D(GameObject root, GameObject model, SpriteCharacterSet sprites)
         {
             GameObject sprite = null;
@@ -213,8 +213,8 @@ namespace VoxelMagic.EditorTools
                 renderer.sortingOrder = config.CharacterSpriteSortingOrder;
                 renderer.sprite = sprites.ClipFor(CharacterStateId.Idle).IsEmpty ? null : sprites.ClipFor(CharacterStateId.Idle).Frames[0];
                 sprite.AddComponent<SpriteFrameAnimator>().SetRef("_renderer", renderer).SetRef("_set", sprites);
+                sprite.SetActive(false);
             }
-            root.AddComponent<CharacterViewSwitcher>().SetRef("_model", model).SetRef("_sprite", sprite);
         }
 
         public static void UseInCorridor(GameObject prefab)

@@ -89,3 +89,24 @@ MonoBehaviour:
       \uC124\uC815\uC5D0\uC11C \uC74C\uC131\uC744 \uB04C \uC218 \uC788\uC5B4\uC694"
   - _key: ui.spell.loading
     _text: "\uC74C\uC131 \uC8FC\uBB38 \uC900\uBE44 \uC911\u2026"
+  - _key: ui.book.settings.title
+    _text: "\uD658\uACBD \uC124\uC815"
+  - _key: ui.book.settings.caption
+    _text: "\uB0B4 \uCC45\uC0C1\uC5D0 \uB9DE\uAC8C \uACE0\uCCD0 \uC368\uC694."
+  - _key: ui.book.settings.header
+    _text: "\uD658\uACBD \uC124\uC815"
+  - _key: ui.book.settings.mic
+    _text: "\uC74C\uC131 \uC8FC\uBB38 \uB9C8\uC774\uD06C"
+  - _key: ui.book.settings.micDefault
+    _text: "\uAE30\uBCF8 \uC7A5\uCE58"
+  - _key: ui.book.settings.micSelected
+    _text: "\u25CF {0}"
+  - _key: ui.book.settings.noVoice
+    _text: "\uC774 \uC7A5\uC18C\uC5D0\uC11C\uB294 \uC74C\uC131 \uC8FC\uBB38\uC744
+      \uC4F8 \uC218 \uC5C6\uC5B4\uC694."
+  - _key: ui.book.settings.noMic
+    _text: "\uB9C8\uC774\uD06C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC5B4\uC694."
+  - _key: ui.book.settings.micClosed
+    _text: "\u25BC {0}"
+  - _key: ui.book.settings.micOpen
+    _text: "\u25B2 {0}"

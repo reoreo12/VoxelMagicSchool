@@ -1,5 +1,29 @@
 # 변경 기록
 
+## 2026-12-15 — 드롭다운 작은 글씨 · 디버그 표시 기본 끔 · 창 크기 바뀌면 책 가운데로 (브랜치 `feature/voice-spell`)
+- 마이크 드롭다운과 펼친 목록 글자를 작은 글씨(`Small`)로: `BookMenuButton.SetLabelStyles(보통, 마우스 올림)` 추가
+- 디버그 정보 표시(`DebugOverlay`)를 처음엔 꺼 둠 (사용자 요청). 치트 패널의 오버레이 버튼으로 켬
+- 책을 연 채 Game 창을 최대화하면 왼쪽 위 기준 자리에 남던 문제: 책은 고정 크기라 자기 크기 변경 알림을 못 받았음 → `BookView.LateUpdate`가 부모(팝업 층) 크기 변화를 보면 다시 가운데로 놓음
+- 확인(Creature_Cave 플레이): 시작 시 디버그 표시 꺼짐, 부모 크기를 900×457 → 1100×557로 바꾸자 책 x 225 → 325(가운데) 다시 원래대로, 드롭다운 작은 글씨 표시. EditMode 291개 통과, 콘솔 에러 없음
+
+## 2026-12-15 — 책 환경 설정 탭: 음성 주문 마이크 고르기 (브랜치 `feature/voice-spell`)
+- 원인: 게임은 마이크를 지정하지 않아 Unity 기본 장치(장치 목록 첫 번째 = 노트북 내장 마이크 배열)로 녹음했다. 프로토타입 테스트 화면에서는 HyperX를 직접 골랐었음
+- `UI/Book/SettingsBookPage`: 책 환경 설정 탭(빈 페이지였음) = 장 표지 + "음성 주문 마이크" 아래 `기본 장치`·연결된 마이크 버튼, 고른 것에 `●`. Core `IVoiceSettingsPort`로 장치 저장(PlayerPrefs `VoiceSpell.Device`) → 음성 엔진에 바로 적용
+- `UiBookBuilder`에 환경 설정 페이지 추가, 문구 `ui.book.settings.*` 8개. 메뉴 `VoxelMagic/UI/화면 만들기/책`으로 `UI_Book` 다시 만듦 (빌더가 함께 돌린 UI 임포트 규칙이 아이콘 12개 메시 방식을 바꿔서 그 .meta는 되돌림)
+- 마이크 목록을 드롭다운으로 정리 (사용자 요청: 칸을 너무 많이 차지함): 닫힌 버튼 `▼ 지금 장치` 하나 → 누르면 아래로 펼쳐져 고르면 닫힘. 문구 `ui.book.settings.micClosed`·`micOpen` 추가. `BookMenuButton.SetLabelPadding`(긴 글자가 버튼 끝에 닿지 않고 … 로 잘림). 확인: 펼침·고름·닫힘, 화살표가 긴 이름에도 보임
+- 확인(Creature_Cave 플레이): 탭에 기본 장치·인텔 마이크 배열·HyperX Cloud III Wireless 표시, HyperX 고름 → 저장·엔진 장치 바뀜, 다시 실행해도 HyperX 유지. EditMode 291개 통과, 콘솔 에러 없음. 실제 목소리 인식 확인은 사용자 몫
+
+## 2026-12-15 — 음성 주문 게임 적용 B3: 음성 연결 (브랜치 `feature/voice-spell`)
+- 입력: `GameControls` Gameplay 맵에 `CastSpell`(V) 추가. SideScroll 맵의 `ToggleCharacterView`(V)를 `CastSpell`로 바꿈 (복도는 아직 읽는 코드 없음). `GameInputReader`에 `CastSpellPressed`/`CastSpellReleased`
+- `Gameplay` 어셈블리 참조에 `VoxelMagic.Voice` 추가
+- 새 스크립트(`Gameplay/Spells/`): `VoiceSpellService`(음성 엔진 호스트, 씬 사이 유지·중복은 자기 삭제, Whisper 불러오기 → 엔진이 스스로 예열, 음성 끄면 엔진을 내려 마이크 닫음, `IVoiceSettingsPort` 구현), `VoiceSpellInput`(V 누름 → 시전 가능 판단 → 녹음 → 뗌 → 알아듣는 중 → 받아쓴 글자를 음성 주문 3개와 자모 유사도로 비교 → 판정. 꾹 누르기/눌러서 전환 두 방식. 도중 취소 시 녹음·변환 취소, 늦은 결과 버림), `JamoSimilarityAdapter`, `PushToTalkRelay`, `VoiceSpellPrefs`(음성 켬/끔·마이크·누르기 방식 PlayerPrefs)
+- 실패 분류: 소리 없음·짧음 → NoInput("목소리가 들리지 않았어요"), 변환 시간 초과 → Timeout, 그 밖 → EngineError. 음성 꺼짐·마이크 없음·준비 중이면 HUD 안내만
+- 시전 중(V 누름 ~ 결과) 이동·E(낚시 챔질 포함)·퀵슬롯 키·클릭·휠 막음 (`PlayerMover`·`PlayerInteractor`·`GameInputReader`·`QuickSlotBarView`). `SpellCaster` 응답 제한은 상태가 바뀔 때마다 새로 셈
+- 메뉴 `VoxelMagic/주문/플레이 씬 플레이어에 시전 연결`이 `VoiceSpellInput`과 `VoiceSpellService` 오브젝트도 붙임 → 4개 씬 연결. 3D 조작법 안내에 "V 누르고 말하기  주문"
+- 복도 2D/3D 보기 전환 기능 삭제 (사용자 결정): `CharacterViewState`·`CharacterViewSwitcher`·`CharacterViewPanel`·`CharacterViewTests`, `SideScrollContext.CharacterView`, `CorridorConfig._startIn2D`, 씬의 토글 패널, 조작법 V 줄. 복도 캐릭터 프리팹 2개는 전환기 제거 + `Sprite2D` 꺼 둠(지금 모습인 3D 그대로). `AvatarPipeline`은 `Sprite2D`를 꺼 둔 채 만듦
+- 확인(Creature_Cave 플레이): 서비스 1개, 모델 불러오기 3.3초 → 준비, 준비 전 V → "준비 중" 안내, V 누름 → 듣는 중·녹음 → 뗌 → 알아듣는 중 → 주변 소리를 「(두 번째 질문)」으로 받아써 LowSimilarity 실패 표시, 녹음 중 책 열기 → 표시 없이 취소·엔진 정지, 책 열린 동안 V 무반응. 복도 씬 플레이: 3D 캐릭터 그대로, 빠진 스크립트 0. EditMode 291개 통과(복도 보기 전환 테스트 9개 삭제), 콘솔 에러 없음
+- 알게 된 점: 에디터가 다른 창 뒤에 있으면 플레이 모드 프레임이 멈춰(Run In Background 꺼짐) 예열이 끝나지 않는다 — 직접 확인할 때는 Unity 창을 앞에 둘 것. 실제 목소리로 세 주문 말하기는 사용자 확인이 필요
+
 ## 2026-12-15 — 음성 주문 게임 적용 B2: 시전 지휘자·임시 HUD·주문 치트 (브랜치 `feature/voice-spell`)
 - 시전 지휘자 `Gameplay/Spells/SpellCaster`(플레이어에 붙음): 시작(`TryBegin`) → 판정(`Resolve`) → 효과 시작·결과 표시, 취소, 키 시전(`CastDirect`, 배움·허용 검사 그대로), 치트 강제 시전(`ForceCast`). 시전 도중 책·대화·맵 이동이 생기면 표시 없이 끊고, 응답 제한(8초)을 넘으면 Timeout
 - 주문 데이터 `Data/Spells/`: `Spell_Glow`(60분)·`Spell_Slow`(10분, 배율 0.5)·`Spell_Hide`(30분, 끝나 감 6분), `SpellCatalog`(주문 3개 + 허용 목록 모음), `SpellConfig`(기준 0.75, 결과 2.5초), `Allow_Duel`(느려져라)·`Allow_Race`·`Allow_Festival`(비어 있음). `SpellCatalog`에 허용 목록 모음 칸 추가

@@ -1,9 +1,11 @@
-// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster를 붙여 연결한다.
+// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster·VoiceSpellInput을,
+// 씬에 음성 엔진 호스트(VoiceSpellService, 씬 사이 유지·중복은 자기 삭제)를 붙여 연결한다.
 // 값은 처음 한 번만 채우고 이미 있는 에셋은 덮어쓰지 않는다 (조정한 값 보존).
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using VoxelMagic.Core;
 using VoxelMagic.Gameplay;
 
@@ -15,6 +17,8 @@ namespace VoxelMagic.EditorTools
         public const string Folder = "Assets/_Project/Data/Spells";
         public const string CatalogPath = Folder + "/SpellCatalog.asset";
         public const string ConfigPath = Folder + "/SpellConfig.asset";
+        public const string SttSettingsPath = Folder + "/VoiceSttSettings.asset";
+        private const string ServiceObjectName = "VoiceSpellService";
 
         [MenuItem(MenuRoot + "기본 데이터 만들기 (없는 것만)")]
         public static void CreateDefaultsMenu()
@@ -48,7 +52,7 @@ namespace VoxelMagic.EditorTools
             Debug.Log($"[주문] SpellCaster 연결: {(done.Count > 0 ? string.Join(", ", done) : "바꾼 씬 없음")}");
         }
 
-        /// <summary>열린 씬에서 GameBootstrap이 있는 씬의 플레이어(PlayerMover)에 SpellCaster를 붙이고 데이터를 연결한다. 바꿨으면 true.</summary>
+        /// <summary>열린 씬에서 GameBootstrap이 있는 씬의 플레이어(PlayerMover)에 SpellCaster·VoiceSpellInput을 붙이고, 씬에 VoiceSpellService를 둔다. 바꿨으면 true.</summary>
         public static bool Connect(SpellCatalog catalog, SpellConfig config)
         {
             if (Object.FindFirstObjectByType<GameBootstrap>(FindObjectsInactive.Include) == null) return false;
@@ -65,6 +69,25 @@ namespace VoxelMagic.EditorTools
             changed |= SetRef(so, "_catalog", catalog);
             changed |= SetRef(so, "_config", config);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var voice = player.GetComponent<VoiceSpellInput>();
+            if (voice == null) { voice = player.gameObject.AddComponent<VoiceSpellInput>(); changed = true; }
+            var voiceSo = new SerializedObject(voice);
+            changed |= SetRef(voiceSo, "_input", new SerializedObject(player).FindProperty("_input").objectReferenceValue); // 이동과 같은 입력 읽기
+            changed |= SetRef(voiceSo, "_caster", caster);
+            voiceSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var service = Object.FindFirstObjectByType<VoiceSpellService>(FindObjectsInactive.Include);
+            if (service == null)
+            {
+                var go = new GameObject(ServiceObjectName);
+                SceneManager.MoveGameObjectToScene(go, player.gameObject.scene);
+                service = go.AddComponent<VoiceSpellService>();
+                changed = true;
+            }
+            var serviceSo = new SerializedObject(service);
+            changed |= SetRef(serviceSo, "_settings", AssetDatabase.LoadAssetAtPath<ScriptableObject>(SttSettingsPath));
+            serviceSo.ApplyModifiedPropertiesWithoutUndo();
             if (changed) EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
             return changed;
         }

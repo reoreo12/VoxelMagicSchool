@@ -1,4 +1,4 @@
-// 책(메뉴) 화면 프리팹을 만들어 UI_Root의 Popup 층에 넣는다(UI_SPEC 5장): 책 그림·사이드 탭 5개·탭별 페이지. 의뢰 목록 탭만 내용이 있고 나머지는 빈 페이지.
+// 책(메뉴) 화면 프리팹을 만들어 UI_Root의 Popup 층에 넣는다(UI_SPEC 5장): 책 그림·사이드 탭 5개·탭별 페이지. 의뢰 목록·환경 설정(마이크)·메뉴 탭에 내용이 있고 나머지는 빈 페이지.
 // 테마에 책 페이지·책등·탭 색·탭 아이콘·체크 상자 스프라이트와 문구를 채운다.
 using TMPro;
 using UnityEditor;
@@ -79,6 +79,16 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             Seed(UiTextKeys.BookMenuMainMenu, "메인 화면으로");
             Seed(UiTextKeys.BookMenuQuit, "게임 종료");
             Seed(UiTextKeys.BookMenuClose, "책 닫기");
+            Seed(UiTextKeys.BookSettingsTitle, "환경 설정");
+            Seed(UiTextKeys.BookSettingsCaption, "내 책상에 맞게 고쳐 써요.");
+            Seed(UiTextKeys.BookSettingsHeader, "환경 설정");
+            Seed(UiTextKeys.BookSettingsMic, "음성 주문 마이크");
+            Seed(UiTextKeys.BookSettingsMicDefault, "기본 장치");
+            Seed(UiTextKeys.BookSettingsMicSelected, "● {0}");
+            Seed(UiTextKeys.BookSettingsMicClosed, "▼ {0}");
+            Seed(UiTextKeys.BookSettingsMicOpen, "▲ {0}");
+            Seed(UiTextKeys.BookSettingsNoVoice, "이 장소에서는 음성 주문을 쓸 수 없어요.");
+            Seed(UiTextKeys.BookSettingsNoMic, "마이크를 찾을 수 없어요.");
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
         }
@@ -105,7 +115,9 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             var pages = new BookPage[Tabs.Length];
             pages[0] = BuildQuestPage(book.transform, theme);
             for (int i = 1; i < Tabs.Length; i++)
-                pages[i] = Tabs[i].tab == BookTab.Menu ? BuildMenuPage(book.transform, theme) : BuildEmptyPage(book.transform, Tabs[i].tab, theme);
+                pages[i] = Tabs[i].tab == BookTab.Menu ? BuildMenuPage(book.transform, theme)
+                    : Tabs[i].tab == BookTab.Settings ? BuildSettingsPage(book.transform, theme)
+                    : BuildEmptyPage(book.transform, Tabs[i].tab, theme);
 
             var turner = BuildTurner(book.transform);
 
@@ -228,6 +240,31 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             UiHudBuilder.Assign(page, "_mainMenu", BuildMenuButton(right, "MainMenu", theme));
             UiHudBuilder.Assign(page, "_quit", BuildMenuButton(right, "Quit", theme));
             UiHudBuilder.Assign(page, "_close", BuildMenuButton(right, "Close", theme));
+            page.SetTheme(theme);
+            return page;
+        }
+
+        // 환경 설정 탭: 왼쪽 장 표지, 오른쪽 제목·구분선·"음성 주문 마이크" + 장치 드롭다운(템플릿 복제)·안내 한 줄.
+        private static BookPage BuildSettingsPage(Transform parent, UiTheme theme)
+        {
+            var go = PageRoot(parent, $"Page_{BookTab.Settings}", out var left, out var right);
+            var cover = BuildCover(left, theme);
+            var header = Text(right, "Header", UiTextStyle.HudTitle, theme, TextOverflowModes.Ellipsis, false);
+            var line = NewImage(right, "HeaderLine");
+            line.enabled = true;
+            var micLabel = Text(right, "MicLabel", UiTextStyle.BodyBold, theme, TextOverflowModes.Ellipsis, false);
+            var template = BuildMenuButton(right, "DeviceTemplate", theme);
+            template.GetComponentInChildren<TMP_Text>().overflowMode = TextOverflowModes.Ellipsis; // 긴 장치 이름은 … 로 자름
+            template.gameObject.SetActive(false);
+            var note = Text(right, "Note", UiTextStyle.Small, theme, TextOverflowModes.Overflow, true);
+            var page = go.AddComponent<SettingsBookPage>();
+            SetPageFields(page, BookTab.Settings, left, right);
+            UiHudBuilder.Assign(page, "_cover", cover);
+            UiHudBuilder.Assign(page, "_header", header);
+            UiHudBuilder.Assign(page, "_headerLine", line);
+            UiHudBuilder.Assign(page, "_micLabel", micLabel);
+            UiHudBuilder.Assign(page, "_deviceTemplate", template);
+            UiHudBuilder.Assign(page, "_note", note);
             page.SetTheme(theme);
             return page;
         }

@@ -17,7 +17,8 @@ namespace VoxelMagic.DebugTools
         private GUIStyle _style;
         private GUIStyle _shadow;
 
-        public bool Visible { get; set; } = true;
+        /// <summary>처음엔 꺼 둔다 (사용자 요청 2026-12-15). 치트 패널 버튼이나 단축키로 켠다.</summary>
+        public bool Visible { get; set; }
 
         /// <summary>다른 단계(의뢰·채집)가 줄을 덧붙인다.</summary>
         public void AddSection(Action<StringBuilder, CheatTargets> section) => _sections.Add(section);

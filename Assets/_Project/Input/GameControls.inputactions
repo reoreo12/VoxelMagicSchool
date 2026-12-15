@@ -112,6 +112,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "CastSpell",
+                    "type": "Button",
+                    "id": "8d05d985-ae0c-43d3-b486-5d367df253ec",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -345,6 +354,17 @@
                     "action": "Submit",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bfd333ed-15c2-478e-b6ea-3a13a78931a3",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CastSpell",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -380,7 +400,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "ToggleCharacterView",
+                    "name": "CastSpell",
                     "type": "Button",
                     "id": "7b1e60a8-a72a-462a-b193-112c294f46e2",
                     "expectedControlType": "Button",
@@ -512,7 +532,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
-                    "action": "ToggleCharacterView",
+                    "action": "CastSpell",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

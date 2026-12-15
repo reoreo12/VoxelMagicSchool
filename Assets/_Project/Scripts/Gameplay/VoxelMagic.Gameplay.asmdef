@@ -3,6 +3,7 @@
     "rootNamespace": "VoxelMagic.Gameplay",
     "references": [
         "VoxelMagic.Core",
+        "VoxelMagic.Voice",
         "Unity.InputSystem",
         "Unity.TextMeshPro"
     ],
