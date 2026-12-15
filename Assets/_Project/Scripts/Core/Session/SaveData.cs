@@ -8,8 +8,8 @@ namespace VoxelMagic.Core
     [Serializable]
     public sealed class SaveData
     {
-        /// <summary>2: 시계·보정·게시판·채집 자리·수락 목록 (2026-11-25). 1은 새 게임으로 시작.</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>3: 배운 주문 (2026-12-15). 2: 시계·보정·게시판·채집 자리·수락 목록 (2026-11-25). 1은 새 게임으로 시작. v2 파일은 배운 주문 없이 읽는다.</summary>
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc;
@@ -36,6 +36,9 @@ namespace VoxelMagic.Core
         public List<BoardHistoryRecord> BoardHistory = new List<BoardHistoryRecord>();
         public int GatherDay;
         public List<GatherSpotRecord> GatherSpots = new List<GatherSpotRecord>();
+
+        /// <summary>배운 주문 id (배운 순서, v3)</summary>
+        public List<string> LearnedSpellIds = new List<string>();
     }
 
     [Serializable]

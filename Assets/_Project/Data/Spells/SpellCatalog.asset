@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3bb7ac04d45e24f838a44ea4c3a566, type: 3}
+  m_Name: SpellCatalog
+  m_EditorClassIdentifier: 
+  _spells:
+  - {fileID: 11400000, guid: 1ca7ca19d03b8634a8e6a559d9566418, type: 2}
+  - {fileID: 11400000, guid: f2a1ff831de6cc54ebb755d5584ef8f5, type: 2}
+  - {fileID: 11400000, guid: c7533df04e03e7e42a40a8258208d11a, type: 2}
+  _allowLists:
+  - {fileID: 11400000, guid: 939f3abdf9a13a44697b9fa87fb46652, type: 2}
+  - {fileID: 11400000, guid: f3d6f0eaca7e7e84ea2857897ffd2a94, type: 2}
+  - {fileID: 11400000, guid: a06349d8ea6a2eb40b8e9d3ad953a8ea, type: 2}

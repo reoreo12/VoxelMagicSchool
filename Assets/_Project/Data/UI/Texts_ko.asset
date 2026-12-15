@@ -59,3 +59,33 @@ MonoBehaviour:
     _text: "\uB098\uAC00\uAE30"
   - _key: ui.time.examDay
     _text: D-Day
+  - _key: ui.spell.listening
+    _text: "\uB4E3\uB294 \uC911\u2026"
+  - _key: ui.spell.recognizing
+    _text: "\uC54C\uC544\uB4E3\uB294 \uC911\u2026"
+  - _key: ui.spell.success
+    _text: '{0}!'
+  - _key: ui.spell.transcript
+    _text: "\u300C{0}\u300D"
+  - _key: ui.spell.fail
+    _text: "\uC2E4\uD328 \xB7 V\uB85C \uB2E4\uC2DC \uB9D0\uD558\uAE30"
+  - _key: ui.spell.notLearned
+    _text: "\uC2E4\uD328 \xB7 V\uB85C \uB2E4\uC2DC \uB9D0\uD558\uAE30"
+  - _key: ui.spell.notAllowed
+    _text: "\uC9C0\uAE08\uC740 \uC4F8 \uC218 \uC5C6\uB294 \uC8FC\uBB38"
+  - _key: ui.spell.noSpeech
+    _text: "\uBAA9\uC18C\uB9AC\uAC00 \uB4E4\uB9AC\uC9C0 \uC54A\uC558\uC5B4\uC694
+      \xB7 V\uB85C \uB2E4\uC2DC \uB9D0\uD558\uAE30"
+  - _key: ui.spell.timeout
+    _text: "\uC54C\uC544\uB4E3\uC9C0 \uBABB\uD588\uC5B4\uC694 \xB7 V\uB85C \uB2E4\uC2DC
+      \uB9D0\uD558\uAE30"
+  - _key: ui.spell.failKey
+    _text: "\uC2E4\uD328"
+  - _key: ui.spell.voiceOff
+    _text: "\uC74C\uC131 \uC8FC\uBB38\uC774 \uAEBC\uC838 \uC788\uC5B4\uC694 \xB7
+      F1 \uBE5B\uB098\uB77C  F2 \uB290\uB824\uC838\uB77C  F3 \uC228\uC5B4\uB77C"
+  - _key: ui.spell.noMic
+    _text: "\uB9C8\uC774\uD06C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC5B4\uC694 \xB7
+      \uC124\uC815\uC5D0\uC11C \uC74C\uC131\uC744 \uB04C \uC218 \uC788\uC5B4\uC694"
+  - _key: ui.spell.loading
+    _text: "\uC74C\uC131 \uC8FC\uBB38 \uC900\uBE44 \uC911\u2026"

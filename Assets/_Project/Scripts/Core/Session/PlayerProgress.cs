@@ -1,4 +1,4 @@
-// 씬을 옮겨도 유지되는 진행 데이터 묶음: 인벤토리·점수·도감·의뢰, 게임 시계와 하루 흐름, 텃밭 격자, 오늘의 채집 자리, 오늘의 게시판.
+// 씬을 옮겨도 유지되는 진행 데이터 묶음: 인벤토리·점수·도감·의뢰·주문(배운 주문·걸린 효과), 게임 시계와 하루 흐름, 텃밭 격자, 오늘의 채집 자리, 오늘의 게시판.
 // 하루 시작 처리(작물·채집·게시판)가 씬과 무관하게 돌도록 이 데이터들을 여기 둔다. 씬마다 새로 만드는 것(낚시 세션·메시지·화면 상태)은 GameContext 소속.
 using System;
 using System.Collections.Generic;
@@ -59,6 +59,8 @@ namespace VoxelMagic.Core
         public MaterialJournal Journal { get; }
         /// <summary>받아 둔 의뢰와 수락·포기·전달 규칙.</summary>
         public RequestLog Requests { get; }
+        /// <summary>배운 주문과 걸린 주문 효과 (효과는 EnsureWorld 뒤에 생김).</summary>
+        public SpellBook Spells { get; } = new SpellBook();
         /// <summary>저장용 밭 보관본 (밭 격자가 생기면 격자가 원본).</summary>
         public IReadOnlyList<FarmPlotState> FarmPlots => _farmPlots;
 
@@ -108,6 +110,7 @@ namespace VoxelMagic.Core
             Clock.MinuteChanged += Farm.UpdateGrowth;
             Requests.Connect(setup.Quest, Board, Clock, Farm);
             Days = new DayFlow(Clock);
+            Spells.ConnectClock(Clock, Days);
             Days.AddStep(new CropGrowthStep(Farm));
             if (setup.Gathering != null)
             {

@@ -1,4 +1,4 @@
-// 미니게임 물고기 속도 배율 자리(QUEST_TIMER 3-3). 나중에 주문 "느려져라"가 구현해 FishingSession.SpeedModifier에 넣는다. 없으면 배율 1.
+// 미니게임 물고기 속도 배율 (QUEST_TIMER 3-3). 주문 "느려져라"(SlowSpellFishModifier)가 FishingSession.SpeedModifier에 들어간다. 미니게임이 매 틱 읽는다.
 namespace VoxelMagic.Core
 {
     public interface IFishSpeedModifier

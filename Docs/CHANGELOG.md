@@ -1,5 +1,23 @@
 # 변경 기록
 
+## 2026-12-15 — 음성 주문 게임 적용 B2: 시전 지휘자·임시 HUD·주문 치트 (브랜치 `feature/voice-spell`)
+- 시전 지휘자 `Gameplay/Spells/SpellCaster`(플레이어에 붙음): 시작(`TryBegin`) → 판정(`Resolve`) → 효과 시작·결과 표시, 취소, 키 시전(`CastDirect`, 배움·허용 검사 그대로), 치트 강제 시전(`ForceCast`). 시전 도중 책·대화·맵 이동이 생기면 표시 없이 끊고, 응답 제한(8초)을 넘으면 Timeout
+- 주문 데이터 `Data/Spells/`: `Spell_Glow`(60분)·`Spell_Slow`(10분, 배율 0.5)·`Spell_Hide`(30분, 끝나 감 6분), `SpellCatalog`(주문 3개 + 허용 목록 모음), `SpellConfig`(기준 0.75, 결과 2.5초), `Allow_Duel`(느려져라)·`Allow_Race`·`Allow_Festival`(비어 있음). `SpellCatalog`에 허용 목록 모음 칸 추가
+- 에디터 메뉴 `VoxelMagic/주문/기본 데이터 만들기 (없는 것만)`, `플레이 씬 플레이어에 시전 연결 (빌드 목록 전체)` → FarmPond·BackMountain·Creature_Cave·Prototype_FarmFishing의 Player에 `SpellCaster` 추가
+- 임시 HUD `HUD_SpellCast`(`UI/HUD/SpellCastHudView`, UI_Root HudAnimated 층), 메뉴 `VoxelMagic/UI/HUD 만들기/주문 시전 (임시)`, 문구 `ui.spell.*` 13개 (`Texts_ko.asset`)
+- 치트 패널 "주문" 탭(`Debug/SpellCheats`): 전부 배우기·모두 잊기·효과 모두 끝내기, 주문별 배움 토글·시전(일반 판정)·강제, 이벤트 허용 목록 켜기. 디버그 표시에 시전 가능/막힌 이유·배운 주문·효과 남은 시간·마지막 판정(후보별 유사도)
+- 확인(Creature_Cave 플레이, 자동 저장 끔): 안 배움 → NotLearned, 배운 뒤 → 성공·빛나라 60분 효과, 강제 시전 → 숨어라 효과, 대결 허용 목록 중 숨어라 → NotAllowed, 책 열림 → 시작 막힘(ScreenOpen). HUD "듣는 중…"+음량 막대, 실패 시 「받아쓴 글자」 + "실패 · V로 다시 말하기" 한글 표시 확인. EditMode 300개 통과, 콘솔 에러 없음
+- 알게 된 점: 복도 씬(`Corridor_SideScroll`)에는 `GameBootstrap`·`GameContext`가 없어 지금 구조로는 주문을 시전할 곳이 없음 → B3·B5에서 처리 방법 결정 필요
+
+## 2026-12-15 — 음성 주문 게임 적용 B1: 주문 공통 기반 (브랜치 `feature/voice-spell`)
+- 설계 `Docs/DESIGN_VOICE_SPELL.md` 9장(사용자 승인 "제작 시작"). 음성·마법진·과외가 함께 쓰는 Core 기반
+- 새 폴더 `Scripts/Core/Spells/`: 주문 데이터(`SpellDefinition`·`SpellCatalog`·`SpellConfig`·`SpellAllowList`), 판정(`SpellCastJudge`·`SpellCastRequest`·`SpellAttempt`), 배운 주문(`LearnedSpells`), 지속 효과(`ActiveSpellEffects`, 게임 절대 분 기준·재시전 갱신·하루 시작 시 종료), 묶음(`SpellBook`), 시전 차단(`SpellCastGate`, 이유 enum·예외 토큰·허용 목록), HUD 창구(`SpellCastChannel`), 인터페이스(`IPhraseSimilarity`·`ISlowable`·`IVoiceSettingsPort`), 낚시 배율(`SlowSpellFishModifier`)
+- 연결: `PlayerProgress.Spells`(씬 사이 유지, 시계 생길 때 효과 연결), `GameContext.SpellGate`·`SpellChannel`(씬마다)·`Spells`·`VoiceSettings`, 낚시 `SpeedModifier`에 느려져라 배율
+- 낚시: `FishMotion`·`FishingMinigame`이 속도 배율을 매 틱 읽음 (미니게임 도중 시전해도 바로 반영). 기존 float 생성자는 유지
+- 저장 형식 v3: `SaveData.LearnedSpellIds`. v2 파일은 배운 주문 없이 읽음
+- 확인: 컴파일 에러 0(기존 TMP 경고 2개만), EditMode 300개 통과(새 `SpellTests` 24개), Creature_Cave 플레이 모드에서 진행 상태에 주문 묶음·효과 생성 확인, 런타임 에러 없음
+- 프로젝트 설정·패키지 변경 없음
+
 ## 2026-12-14 — 마법진 A단계: 모듈 이식과 테스트 씬 (브랜치 `feature/voice-spell`)
 - 설계 `Docs/DESIGN_SPELL_DRAWING.md`(사용자 승인 "제작 시작"). CLAUDE.md 폴더 규칙에 `Assets/SpellDrawing/`(마법진 모듈 자리) 추가
 - Mahojin_Prototype의 `Assets/SpellDrawing/`(Runtime·Debug·Editor·Tests·데이터·문서)를 `.meta`째 복사. 게임과 GUID·어셈블리·네임스페이스 겹침 없음

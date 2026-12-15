@@ -121,7 +121,7 @@ namespace VoxelMagic.Tests
             Assert.IsNotEmpty(offers);
 
             var data = SaveMapper.ToData(source);
-            Assert.AreEqual(2, data.Version);
+            Assert.AreEqual(SaveData.CurrentVersion, data.Version);
             var loaded = NewProgress();
             var unknown = SaveMapper.Apply(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), loaded, _catalog);
             loaded.EnsureWorld(NewWorldSetup());

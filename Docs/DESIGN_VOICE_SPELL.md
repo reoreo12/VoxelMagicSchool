@@ -1,6 +1,6 @@
 # 음성 주문 적용 설계
 
-> 상태: **승인됨("제작 시작", 2026-12-11). A단계(설치 + 테스트 화면 씬) 완료, 사용자 음성 확인 대기** — B단계 전. 7장 질문에 사용자 답 반영(7장 표). 뒷산 디버그 키는 삭제함(3-8)
+> 상태: A단계(설치 + 테스트 화면 씬) **완료**(2026-12-11 승인·제작). **게임 적용(B단계) 설계 = 9장 (2026-12-15 "제작 시작" 승인). 진행: B1(Core 공통 기반)·B2(시전 지휘자·임시 HUD·치트) 완료 → 다음 B3(음성 연결).** 9장이 2~6장과 다르면 **9장이 우선**이다 (공통 기반을 마법진·과외와 함께 쓰도록 고침)
 > 진행 순서(사용자 결정): **① 테스트 화면 씬만 먼저** 만들고 확인 → ② 그 뒤 실제 플레이 씬에 적용. 과외는 그 다음 Creature_Cave 씬에서
 > 근거: `Docs/VOICE_SPELL_SPEC.md`, STT_Prototype `Assets/VoiceSTT/`(FEATURE_BRIEF · DESIGN · SETUP · TESTING · CHANGELOG)
 > 브랜치: `feature/voice-spell`
@@ -175,7 +175,7 @@ UI는 Core의 `SpellCastChannel`만 구독한다. 마이크 목록·음성 켬/�
 1. **V 누름** → `InputActionPushToTalk` → `SpellCastGate.CanBeginCast` 확인. 막히면 아무 일도 없음.
    - 음성 끔이면 채널 `Notice`로 "음성 주문이 꺼져 있어요 · F1~F3으로 시전" 같은 짧은 안내만.
    - 마이크 없음(`IsAvailable=false`)이면 마이크 안내.
-2. 통과 → `VoiceSpellInputSource`가 녹음 시작 (0.3초 전부터 포함). 채널 `Listening`, 캐릭터 **손 올리기**(앞부분 재생 후 멈춤). 이동은 계속 가능(걷기 중 상체만? → 3-6).
+2. 통과 → `VoiceSpellInputSource`가 녹음 시작 (0.3초 전부터 포함). 채널 `Listening`, 캐릭터 **손 올리기**(앞부분 재생 후 멈춤). **이동 불가** (9-9 #1, 2026-12-15 결정).
 3. **V 뗌** → 0.3초 더 녹음 후 변환. 채널 `Recognizing`.
 4. 결과:
    - 무음·짧음 → 엔진이 변환 없이 실패 → `NoSpeech` (바로 실패, 기획서 4-4 제안을 모듈의 기존 기능으로 해결)
@@ -208,7 +208,7 @@ UI는 Core의 `SpellCastChannel`만 구독한다. 마이크 목록·음성 켬/�
   - SpellRaise: 시전 클립 앞부분 재생 후 마지막 프레임에서 멈춤(별도 상태, 속도 0 대신 "hold" 클립 구간 반복).
   - SpellRelease: 뒷부분 재생 → 기본 상태. 애니메이션 이벤트 `SpellRelease`로 지팡이 빛 시점 맞춤.
   - SpellLower: 손 내림(짧은 블렌드로 기본 상태 복귀).
-- 3D(`CharacterBase.controller`)는 상체 레이어(아바타 마스크)로 넣어 **걸으면서도 시전** 가능하게 한다. 2D 복도(`SideScrollCharacter.controller`, `CharacterStateMachine`)도 같은 액션 Id를 받는다.
+- 시전 중에는 제자리에 서므로 **전신 동작**으로 넣는다 (상체 레이어 없음, 9-9 #1). 2D 복도(`SideScrollCharacter.controller`, `CharacterStateMachine`)도 같은 액션 Id를 받는다.
 - **시전 클립 (사용자 결정)**: `C:\Users\reo36\Downloads\Lite Magic Pack`(Mixamo FBX 14개, 6.5MB)에서 **80프레임쯤 오른손을 뻗는 동작**을 쓴다. 후보는 `Standing 1H Magic Attack 01.fbx`(한 손 — 오른손 뻗기일 가능성이 큼)와 `Standing 2H Magic Area Attack 02.fbx`. 파일을 `Assets/_Project/Art/Animations/Magic/`로 복사해 Animation Lab에서 열어 보고 정한다 (복사 전에 확인 받음).
   - 클립 하나를 프레임 기준으로 세 구간으로 나눈다: **올림**(시작 ~ 손 뻗기 직전) → **유지**(손을 뻗은 몇 프레임 반복) → **발사**(80프레임쯤 ~ 끝). 실패면 유지 상태에서 기본 자세로 섞어 돌아감. 구간 프레임 값은 코드가 아니라 데이터(`SpellAnimationConfig` SO 또는 임포트 설정의 클립 분할)로 둔다.
   - Mixamo 뼈 이름이라 기존 아바타 파이프라인(`AvatarPipeline`, 리타깃) 규칙에 맞춰 가져온다. 다른 클립(걷기·대기 등)은 이번에 가져오지 않는다.
@@ -314,3 +314,141 @@ Core ──► (없음)
 | 추가 시각 효과 | 지팡이 빛 + 느려져라 파동 정도만. 단계별 효과는 넣지 않음 |
 | 저사양 PC | 자동 전환 없음. GPU를 못 찾으면 whisper가 CPU로 동작(small은 1~2초) — 보고에 기록 |
 | 숨어라 쓰임, 마력, NPC 반응 | 만들지 않음 |
+
+---
+
+## 9. 게임 적용 설계 (B단계, 2026-12-15)
+
+> 근거: `VOICE_SPELL_SPEC.md` 0장 "작업 단계와 범위"(4~8장 적용), `SPELLDRAWING_SPEC.md`(B단계가 같은 기반을 씀), `TUTORING_SPEC.md`(과외는 이번 범위 밖, 쓸 입구만)
+> 2~6장의 B단계 계획을 바탕으로, **음성 전용이던 부분을 주문 공통으로** 고쳤다. 이미 정한 것(7장: 복도 V 삭제, Lite Magic Pack 클립, 새 3D 외곽선 셰이더, F1~F3, 치트로만 배우기)은 그대로다.
+
+### 9-1. 현재 상태 다시 확인 (2026-12-15 코드 기준)
+
+| 항목 | 상태 | 이번 설계에 주는 영향 |
+|---|---|---|
+| 음성 A단계 | `Assets/VoiceSTT/` 복사, 예열 구현(첫 변환 2886 → 240 ms), `Data/Spells/VoiceSttSettings.asset`, 테스트 씬 `Scenes/Tools/VoiceSttTest.unity`. EditMode 242개 통과 | 엔진·입력 연결은 그대로 쓴다. 실제 마이크 확인은 사용자 몫으로 남아 있음 |
+| 마법진 A단계 | `Assets/SpellDrawing/` 이식 (`SpellJudge`·`DrawingSession`·`SpellTemplate`, 도안 `spell_find`·`firework_heart_demo`) | **모듈에도 `SpellJudge`가 있다** → Core 판정 클래스는 이름을 다르게 (`SpellCastJudge`) |
+| 주문 관련 게임 코드 | 없음 (`Core/Spells/` 없음, `CharacterActionId`는 낚시·물주기 6개뿐) | 전부 새로 만든다 |
+| 시간 정지 | `TimePause`(원인별), 화면 `ScreenStack`(대사창 = 시계 정지 + `BlocksGameplay`), `GameClock.IsHeld`·`AbsoluteMinute` | 차단 규칙·지속 시간 계산에 그대로 씀 |
+| 씬 사이 유지 | `PlayerProgress`(인벤토리·점수·시계·하루) / 씬마다 새로: `GameContext`(화면·대사·낚시) | **배운 주문·걸린 효과는 Progress, 차단 판정·HUD 창구는 GameContext**로 나눈다 (2-2의 `SpellState` 한 덩어리안을 고침) |
+| 크리처 | `CreatureNpc` 메뉴 "과외 받기" → "과외는 다음에 하자." 고정 | 이번엔 그대로. 과외 작업이 여기를 고친다 |
+| 낚시 | `FishMotion`이 배율을 생성 때 한 번만 받음 | 3-5대로 매 틱 읽게 고침 |
+| 입력 | Gameplay 맵에 V·F1~F3 없음, SideScroll 맵 V = `ToggleCharacterView`, C = `ToggleCameraFollow` | V 추가·복도 V 삭제는 이번, C 정리는 마법진 B단계 |
+| 세이브 | `SaveData` v2 | v3: `LearnedSpellIds` |
+| 시전 클립 | `Lite Magic Pack`이 아직 Downloads에만 있음 (`Standing 1H Magic Attack 01.fbx` 등 14개) | 복사 전에 확인 받음 |
+
+### 9-2. 한눈에 보기
+
+```
+                 ┌──────────── 입력 (Gameplay, 입력마다 하나) ────────────┐
+                 │ VoiceSpellInput (V, 이번)   DrawingSpellInput (C, 마법진 B)   F1~F3 임시 키 (음성 끔)   과외(나중) │
+                 └───────┬───────────────────────────┬───────────────────────────┘
+       후보 점수 목록 만들기 │ (음성: 자모 유사도 / 마법진: 도안 유사도)
+                         ▼
+[Core 공통]  SpellCastGate ── "지금 시작해도 되나?" (씬마다, GameContext)
+             SpellCastJudge ─ 후보 중 1등 → 기준값 → 배움 → 이벤트 허용  → SpellAttempt
+             SpellBook (씬 사이 유지, PlayerProgress)
+               ├─ LearnedSpells      배운 주문 id (세이브 v3)
+               └─ ActiveSpellEffects 지속 효과, 게임 절대 분 기준
+             SpellCastChannel ── HUD가 읽는 상태 (듣는 중·인식 중·성공·실패·안내)
+                         │
+                         ▼
+[Gameplay]   SpellCaster ── 흐름 지휘: 시작 → 판정 → 효과 → 연출 (입력 종류와 무관)
+             SpellCastPresenter ─ 손 올리기·유지·발사·내리기, 지팡이 빛 (음성·마법진 공용)
+             SpellEffectSet ─ ISpellEffect: Glow · Slow · Hide (이번) / Reveal · Firework (마법진 B)
+[UI]         SpellCastHudView, VoiceSettingsView ──► Core 채널·포트만 앎
+[DebugTools] SpellCheats ── 배우기·잊기·허용 목록·강제 시전·남은 시간
+```
+
+### 9-3. 공통 기반 (Core, `Core/Spells/`) — 음성·마법진·과외가 함께 씀
+
+| 이름 | 종류 | 역할 | 마법진·과외가 쓰는 방식 |
+|---|---|---|---|
+| `SpellDefinition` | SO | `Id`, `DisplayName`, `InputKind`(Voice/MagicCircle), `Phrase`(음성 목표 글자), `TemplateId`(마법진 도안 id 문자열 — Core는 SpellDrawing을 모름), `FreeDraw`(불꽃처럼 판정 없는 자유 그리기), `EverydayCastable`(일상 루프에서 시전 가능, 불꽃 = false), `EffectKind`, `DurationMinutes`(0이면 일회성), `EndingSoonMinutes`, `Magnitude`, `Range`, `LearnDay`, `Icon` | 마법진 B는 `TemplateId`로 도안을 찾고, 과외는 `Phrase`·`TemplateId`를 가이드로 씀 |
+| `SpellEffectKind` | enum | `Glow`, `Slow`, `Hide`, `Reveal`, `Firework` | Reveal·Firework는 마법진 B가 효과를 만든다 |
+| `SpellInputKind` | enum (Core) | `Voice`, `MagicCircle`, `Hotkey`, `Cheat` | 기록·HUD 문구 구분. 모듈의 같은 이름 enum과는 어댑터에서 바꿈 |
+| `SpellCatalog` | SO | 주문 전체 목록. `ByInput(kind)`, `Find(id)`. **이번엔 음성 주문 3개만 넣는다** | 마법진 작업이 자기 주문을 같은 목록에 추가 (기획서: "한 목록에서 다룸") |
+| `SpellConfig` | SO | 기준값 0.75(입력별로 따로 둘 수 있게 `VoiceThreshold`·`CircleThreshold`), 1·2등 최소 점수 차(기본 0 = 끔, 마법진 분류용), 결과 표시 시간, 기본 허용 목록, 기록 켜기 | 마법진 B는 `CircleThreshold`·점수 차만 조정 |
+| `SpellAllowList` | SO | 이벤트별 허용 주문 id 목록 (이번엔 `Allow_Duel` = 느려져라, `Allow_Race`·`Allow_Festival` = 비어 있음. 보스전 목록은 마법진 작업에서) | 음성·마법진이 **같은 에셋**을 씀 |
+| `SpellCandidate` | 구조체 | `(SpellDefinition spell, float similarity)` | 입력마다 이 목록만 만들어 넘김 |
+| `SpellCastRequest` | 구조체 | 후보 목록, 입력 종류, 받아쓴 글자(음성) 또는 요약(마법진), `RequireLearned`(기본 true), `ThresholdOverride` | **과외: 후보 = 그날 주문 하나, `RequireLearned = false`** |
+| `SpellCastJudge` | 클래스 | 1등 고르기 → 기준값 → 1·2등 점수 차 → 배움 → 허용 순서로 검사 → `SpellAttempt` | 그대로 |
+| `SpellAttempt` | 불변 클래스 | `InputKind`, `Transcript`, `Best`, `Similarity`(0~1, 시험이 읽음), `Candidates`(전체 점수), `Outcome` | 시험·디버그 표시가 읽음 |
+| `SpellCastOutcome` | enum | `Success`, `LowSimilarity`, `Ambiguous`, `NotLearned`, `NotAllowed`, `NoInput`(무음·빈 그림), `Timeout`, `EngineError`, `Cancelled` | Esc 취소 = `Cancelled`(표시 없음) |
+| `LearnedSpells` | 클래스 | id 집합. `Learn`·`Forget`·`Clear`·`Has`, `ToIds()`·`Restore(ids)`, 이벤트 `Learned`·`Forgotten` | 과외가 `Learn` 호출, "배웠다" 알림은 `Learned` 이벤트로 |
+| `ActiveSpellEffects` | 클래스 | 끝나는 시각을 `Clock.AbsoluteMinute` 기준으로 저장, `TimeChanged`마다 검사 → 시계 멈추면 같이 멈추고 배속이면 같이 빨라짐. 같은 주문 재시전 = 끝 시각만 새로. `DayStarted`에 모두 종료. 이벤트 `Started/Refreshed/EndingSoon/Ended`, `IsActive`, `RemainingMinutes` | 찾아라가 그대로 씀. 일회성(`DurationMinutes = 0`)은 들어오지 않음 |
+| `SpellBook` | 클래스 | `Learned` + `Effects` 묶음. `PlayerProgress.Spells`로 씬 사이 유지 | — |
+| `SpellCastGate` | 클래스 (씬마다) | `CanBegin(SpellInputKind, out BlockReason)`. 막는 조건: 시계 멈춤(`Clock.IsHeld`·`Pause.IsClockPaused`), 열린 화면(`Screens.HasAny`), 대사 중, 씬 이동 중, **다른 시전이 진행 중**(`IsCasting`). 입력별 추가: 마법진은 낚시 중(`Fishing.IsBusy`)도 막음, 음성은 낚시 중 허용. 시전 시작·끝 `BeginCast(kind)`/`EndCast()`. **예외** `Allow(cause, GateBypass)` / `Release(cause)` — 과외·시험·보스전이 시계 멈춤·대사창 조건을 건너뛰게 함. **허용 목록** `PushAllowList(cause, list)` / `PopAllowList(cause)` (여러 원인 중 가장 최근 것) | 마법진 B: 그리기 화면 동안 `IsCasting` → V 자동 차단. 과외: 대사창 안에서 `Allow(Lesson)` |
+| `SpellCastChannel` | 클래스 (씬마다) | `State`(Idle/Listening/Recognizing/Drawing/Succeeded/Failed), `InputLevel`, `LastAttempt`, `Notice`(마이크 없음·음성 꺼짐·준비 중·쓸 수 없는 주문), 이벤트 | 마법진 B는 `Drawing` 상태만 추가로 씀 |
+| `IPhraseSimilarity` | 인터페이스 | 음성용 유사도 다리 (Gameplay가 VoiceSTT `JamoSimilarityMatcher`로 구현) | 마법진은 자기 어댑터가 점수를 계산해 후보만 넘김 |
+| `ISlowable`, `SlowSpellFishModifier` | 인터페이스·클래스 | 3-5와 같음 | — |
+| `IVoiceSettingsPort` | 인터페이스 | UI가 마이크 목록·켬/끔·장치 선택을 부르는 다리 (2-4와 같음) | 과외의 "음성 끔이면 설명만" 판단에 `IsVoiceEnabled` 사용 |
+
+- `GameContext`에 `SpellGate`·`SpellChannel`(씬마다)과 `Spells => Progress.Spells`를 추가한다. `PlayerProgress`에 `SpellBook Spells`.
+- 차단 판정의 이유(`BlockReason`)를 enum으로 돌려줘 디버그 표시에 띄운다 (왜 V가 안 먹는지 바로 보이게).
+- 도구 씬처럼 시계가 없는 씬(`Clock == null`): **[제안] 시계 조건만 건너뛰고** 나머지는 그대로 검사한다.
+
+### 9-4. Gameplay (`Gameplay/Spells/`)
+
+| 이름 | 역할 | 2장과 달라진 점 |
+|---|---|---|
+| `SpellCaster` | 시전 지휘자 (`IGameContextBinder`). 입력과 무관한 공개 메서드: `TryBegin(kind)` → `Resolve(SpellCastRequest)` → 효과·연출 / `Cancel()`. 결과 처리 = `ActiveSpellEffects` 또는 일회성 효과 호출 + `SpellCastPresenter` + 채널 | 음성 흐름을 `VoiceSpellInput`으로 떼어 냄 |
+| `VoiceSpellInput` | V 누름/뗌(`InputActionPushToTalk`) → `SpellCaster.TryBegin(Voice)` → 받아쓴 글자 → 음성 주문 3개 전체로 후보 목록 → `Resolve`. 듣기 도중 차단 조건이 생기면 취소 | 새로 나눔 |
+| `VoiceSpellService` | 엔진 호스트 (2-3과 같음: 씬 사이 유지, 예열, 마이크·켬/끔, `IVoiceSettingsPort` 구현) | 같음 |
+| `InputActionPushToTalk` | `CastSpell` 액션 → `IPushToTalkSource`. 꾹 누르기 / 한 번 눌러 전환 | 같음 |
+| `HotkeySpellInput` | 음성 끔일 때 F1~F3 → 후보 = 그 주문 하나(유사도 1) → 같은 판정 (배움·허용 검사 그대로) | `SpellFallbackKeys`에서 이름만 바꿈 |
+| `SpellCastPresenter` | 캐릭터 연출 공용: `Prepare(holdPose)`(음성 = 손 올려 유지, 마법진 = 그리기 자세 유지) → `Release(spell)`(뒷부분 + 지팡이 빛) / `Lower()`. 지팡이를 안 들었으면 시전 동안만 꺼냄 | 3-6을 한 클래스로 묶어 마법진이 그대로 씀 |
+| `ISpellEffect` / `SpellEffectSet` | 2-3과 같음. `Kind`로 찾음, 새 씬 플레이어가 남은 효과를 다시 켬 | 일회성 효과용 `Play(spell, SpellAttempt)` 추가 (불꽃이 그린 선을 받음) |
+| `GlowSpellEffect`·`SlowSpellEffect`·`HideSpellEffect` | 2-3·3-7과 같음 | 같음 |
+| `WandGlow` | 지팡이 끝 빛 | 같음 |
+| `JamoSimilarityAdapter` | `IPhraseSimilarity` 구현 | 같음 |
+| `SpellAttemptLogger` | 개발 빌드·에디터에서만 시도마다 jsonl 한 줄 (3-9) | 입력 종류 칸 추가 (마법진도 씀) |
+| `VoiceSpellPrefs` | 음성 켬/끔·마이크·누르기 방식 `PlayerPrefs` | 같음 |
+
+### 9-5. UI · 치트
+
+- `SpellCastHudView`(UI): 2-4와 같음. 채널 상태 `Drawing`이면 숨김(마법진 화면이 대신 보임). 문구는 `Texts_ko.asset`, 도트 TMP.
+- `VoiceSettingsView`(UI): 2-4 기본안 (b) 그대로 — 별도 작은 창. 정식 위치는 책 설정 탭(UI 작업).
+- `SpellCheats`(DebugTools, `CheatHub`에 등록): **음성 주문 전부 배우기 / 하나씩 배우기·잊기 / 모두 잊기**, 허용 목록 켜기(대결·없음), **강제 시전**(마이크 없이 효과 확인, 배움·허용 검사 건너뜀), 남은 효과 시간·마지막 판정(후보별 점수) 표시. 치트 목록은 카탈로그에서 읽으므로, 마법진 작업이 주문을 추가하면 자동으로 함께 보인다.
+
+### 9-6. 과외·마법진에 남겨 두는 입구 (이번엔 만들지 않음)
+
+| 다음 작업 | 이번에 만드는 입구 | 다음 작업이 할 일 |
+|---|---|---|
+| 과외 — 음성 | `SpellCastGate.Allow(cause)`, `SpellCastRequest.RequireLearned=false` + 후보 하나, `LearnedSpells.Learn`·`Learned` 이벤트, 채널 상태·실패 문구 재사용, `IVoiceSettingsPort.IsVoiceEnabled` | V 없이 듣는 **음성 감지**(새로 만듦), 대화 흐름, 진도·성공 횟수, 점수 |
+| 과외 — 마법진 | 위와 같음 | 가이드 방식·판정 방식을 바꿔 그리기 화면 열기 (마법진 B의 입구) |
+| 마법진 B | 주문 데이터(`TemplateId`·`FreeDraw`·`EverydayCastable`), `SpellCastJudge`의 점수 차 규칙, 차단 규칙(낚시 중 막음, `IsCasting`), 허용 목록, `SpellCastPresenter`, `ISpellEffect.Play`, 로거 | `DrawingSpellInput`(C), 도안 분류 점수 계산, 바닥 마법진, 찾아라·불꽃 효과, 복도 C 정리 |
+| 시험 | `SpellAttempt.Similarity`·`Candidates` 공개 | 시험 본편 |
+
+### 9-7. 데이터 에셋 (`Assets/_Project/Data/Spells/`)
+
+2-5와 같고 다음만 바뀐다.
+- **마법진 주문(찾아라·불꽃) 에셋은 만들지 않는다** (사용자 결정 2026-12-15: 마법진은 별도 지침으로). `SpellDefinition`의 마법진용 칸(`TemplateId`·`FreeDraw`·`EverydayCastable`)과 `Reveal`·`Firework` 효과 이름만 자리로 둔다.
+- `Allow_Race.asset`·`Allow_Festival.asset`(비어 있음)을 `Allow_Duel`과 함께 만든다.
+- `SpellConfig.asset`: `VoiceThreshold 0.75`, `CircleThreshold 0.75`, 점수 차 0(끔), 결과 표시 2.5초, 시전 응답 제한 8초.
+
+### 9-8. 제작 순서 (단계마다 플레이 확인 · 보고 · 확인 받기)
+
+| 단계 | 내용 | 확인 |
+|---|---|---|
+| B1. Core 공통 기반 | 9-3 전부 + 세이브 v3 + `PlayerProgress`·`GameContext` 연결 + `FishMotion` 매 틱 배율 | EditMode: 1등 고르기, 0.75 경계, 점수 차, 안 배움, 허용 안 됨, 과외 요청(안 배워도 통과), 차단 이유별, 예외 토큰, 시계 멈춤 시 시간 안 줄기, 재시전 갱신, 하루 변경 종료, 세이브 v2→v3 읽기 |
+| B2. 치트·HUD 뼈대 | `SpellCheats`, `SpellCaster`, `SpellCastHudView`(임시), 강제 시전 | 치트로 배우기·잊기, 강제 시전 → HUD 결과 표시 (효과 없이) |
+| B3. 음성 연결 | `VoiceSpellService`·`VoiceSpellInput`·V 액션·복도 V(`ToggleCharacterView`) 기능 삭제·예열 | 플레이: V로 말하면 판정 결과가 HUD에 뜸. 책·게시판·대화 중 V 무반응 (사용자 마이크 확인) |
+| B4. 연출 | Lite Magic Pack 클립 복사(먼저 확인) → 3구간 → `SpellCastPresenter`·지팡이 빛 | 3D·복도에서 올림·유지·발사·내리기 |
+| B5. 효과 | 빛나라(3D·복도) → 느려져라(낚시) → 숨어라(새 셰이더, 유리와 그려지는 순서) | 완료 기준 1~3, 6 |
+| B6. 설정·대체 입력 | 음성 켬/끔·마이크 저장·F1~F3·마이크 없음 안내·허용 목록 치트 | 완료 기준 7~9 |
+| B7. 점검·보고 | 완료 기준 전체(과외 제외), 실제 음성 테스트, `SETUP`·`CHANGELOG`·`DEBUG_KEYS` 갱신 | 기획서 12장 양식 |
+
+### 9-9. 질문과 답 (2026-12-15, 모두 답 받음)
+
+| # | 질문 | 답 |
+|---|---|---|
+| 1 | **일상 플레이에서** V를 누르고 있는 동안(듣는 중·인식 중) 다른 행동을 막을지 | **모두 막음** (사용자 결정): 듣는 중·인식 중·발사 동작이 끝날 때까지 이동·달리기·E 상호작용·퀵슬롯 바꾸기·낚시 던지기 불가. 걷던 중에 V를 누르면 그 자리에 멈추고 시전 동작 시작. 구현: `SpellCastGate.IsCasting` 동안 `PlayerMover`·`SideScrollCharacter`·상호작용·퀵슬롯 입력을 무시 |
+| 2 | 마법진 주문을 이번에 함께 넣을지 | **넣지 않음.** 마법진은 별도 지침으로 만든다. 공통 기반에는 칸·자리만 둔다 (9-3, 9-7) |
+| 3 | 배운 주문을 저장 파일에 남길지 | **남김** (사용자 결정): `SaveData` v3에 배운 주문 id 목록, v2 파일은 빈 목록으로 읽음. 걸린 효과는 저장하지 않음 |
+| 4 | 이벤트 허용 목록에 없는 주문 | **기본안 확정**: 실패 + "지금은 쓸 수 없는 주문" |
+
+과외 작업에 넘길 메모 (사용자 설명, 2026-12-15): 과외를 시작하면 Creature_Cave의 **책상을 사이에 두고 크리처와 주인공이 방석에 앉는다.** 이동·퀵슬롯 조작은 모두 불가하고 과외 UI만 띄운다. → 과외 중 차단은 과외 장면이 직접 맡고, 음성 쪽은 9-6의 예외 입구만 제공한다.
+
+### 9-10. [미정] 항목 기본 처리
+8장 표 그대로. 추가: 시계가 없는 씬에서는 시계 조건만 건너뜀(9-3), 마법진 분류의 1·2등 점수 차 규칙은 자리만 두고 꺼 둠(마법진 B에서 점수표 보고 결정).

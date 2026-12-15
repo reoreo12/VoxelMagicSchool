@@ -47,9 +47,19 @@ namespace VoxelMagic.Core
 
         public PlayerProgress Progress { get; private set; }
 
+        /// <summary>배운 주문·걸린 효과 (PlayerProgress 소속, 씬을 넘어 유지).</summary>
+        public SpellBook Spells => Progress?.Spells;
+        /// <summary>지금 시전을 시작해도 되는지 판단 (씬마다).</summary>
+        public SpellCastGate SpellGate { get; private set; }
+        /// <summary>시전 HUD가 읽는 상태 창구 (씬마다).</summary>
+        public SpellCastChannel SpellChannel { get; private set; }
+        /// <summary>음성 설정 (켬/끔·마이크). 음성 서비스가 SetVoiceSettings로 연결한다. 없으면 null.</summary>
+        public IVoiceSettingsPort VoiceSettings { get; private set; }
+
         /// <summary>플레이어 데이터(인벤토리·점수·도감·의뢰)는 씬을 넘어 유지되는 progress의 것을 쓰고, 나머지는 씬마다 새로 만든다.</summary>
         public void SetVitals(IPlayerVitals vitals) => Vitals = vitals;
         public void SetTime(IGameTime time) => Time = time;
+        public void SetVoiceSettings(IVoiceSettingsPort port) => VoiceSettings = port;
 
         public static GameContext Create(GameBalanceConfig balance, FarmConfig farm, FishingConfig fishing,
             PlayerConfig player, PlayerProgress progress, IRandom random)
@@ -83,6 +93,10 @@ namespace VoxelMagic.Core
             context.Farm = new FarmService(context.FarmGrid, context.Inventory, random, context.Messages);
             context.Fishing = new FishingSession(fishing, context.Inventory, random, context.Messages,
                 balance.AcquiredInfoSeconds);
+            context.Fishing.SpeedModifier = new SlowSpellFishModifier(progress.Spells);
+            context.SpellGate = new SpellCastGate(context.Pause, context.Screens, context.Dialogue,
+                () => progress.Clock, () => context.Fishing.IsBusy);
+            context.SpellChannel = new SpellCastChannel();
             return context;
         }
     }

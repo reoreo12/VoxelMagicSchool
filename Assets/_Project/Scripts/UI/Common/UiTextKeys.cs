@@ -49,5 +49,33 @@ namespace VoxelMagic.UI
         public const string BookMenuClose = "ui.book.menu.close";
         /// <summary>"“{0}”" — 크리처 대사 따옴표</summary>
         public const string BookQuestLine = "ui.book.quest.line";
+
+        // ── 주문 시전 HUD (VOICE_SPELL 5-1, 임시 문구) ──
+        /// <summary>"듣는 중…" — V를 누르고 있는 동안</summary>
+        public const string SpellListening = "ui.spell.listening";
+        /// <summary>"알아듣는 중…"</summary>
+        public const string SpellRecognizing = "ui.spell.recognizing";
+        /// <summary>"{0}!" — {0} 주문 이름 (성공)</summary>
+        public const string SpellSuccess = "ui.spell.success";
+        /// <summary>"「{0}」" — {0} 받아쓴 글자 (실패 때 그대로 보여 줌)</summary>
+        public const string SpellTranscript = "ui.spell.transcript";
+        /// <summary>"실패 · V로 다시 말하기" — 비슷한 주문 없음</summary>
+        public const string SpellFail = "ui.spell.fail";
+        /// <summary>안 배운 주문 (기본은 실패와 같은 문구)</summary>
+        public const string SpellNotLearned = "ui.spell.notLearned";
+        /// <summary>"지금은 쓸 수 없는 주문 · V로 다시 말하기" — 이벤트 허용 목록 밖</summary>
+        public const string SpellNotAllowed = "ui.spell.notAllowed";
+        /// <summary>"목소리가 들리지 않았어요 · V로 다시 말하기" — 무음·너무 짧음</summary>
+        public const string SpellNoSpeech = "ui.spell.noSpeech";
+        /// <summary>"알아듣지 못했어요 · V로 다시 말하기" — 시간 초과·엔진 오류</summary>
+        public const string SpellTimeout = "ui.spell.timeout";
+        /// <summary>"실패" — 키로 시전했을 때 (V 안내 없음)</summary>
+        public const string SpellFailKey = "ui.spell.failKey";
+        /// <summary>"음성 주문이 꺼져 있어요 · F1 빛나라  F2 느려져라  F3 숨어라"</summary>
+        public const string SpellVoiceOff = "ui.spell.voiceOff";
+        /// <summary>"마이크를 찾을 수 없어요 · 설정에서 음성을 끌 수 있어요"</summary>
+        public const string SpellNoMic = "ui.spell.noMic";
+        /// <summary>"음성 주문 준비 중…" — 모델 불러오기·예열 중</summary>
+        public const string SpellLoading = "ui.spell.loading";
     }
 }

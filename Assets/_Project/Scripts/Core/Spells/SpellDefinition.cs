@@ -1,0 +1,52 @@
+// 주문 하나의 데이터 (음성·마법진 공통). 인식 목표 글자, 도안 id, 효과 종류·크기·지속 시간(게임 분)을 코드 대신 여기서 조절한다.
+using UnityEngine;
+
+namespace VoxelMagic.Core
+{
+    [CreateAssetMenu(menuName = "VoxelMagic/Spells/Spell Definition", fileName = "Spell_")]
+    public sealed class SpellDefinition : ScriptableObject
+    {
+        [SerializeField] private string _id;
+        [SerializeField] private string _displayName;
+        [SerializeField] private SpellInputKind _inputKind = SpellInputKind.Voice;
+        [Tooltip("음성 주문: 인식 목표 글자 (예: 빛나라)")]
+        [SerializeField] private string _phrase;
+        [Tooltip("마법진 주문: 도안 id (SpellDrawing의 SpellTemplate.Id). 음성 주문은 비움")]
+        [SerializeField] private string _templateId;
+        [Tooltip("마법진 주문: 도안 없이 무엇을 그려도 되는 자유 그리기 (불꽃)")]
+        [SerializeField] private bool _freeDraw;
+        [Tooltip("일상 루프에서 시전할 수 있는지. 끄면 장면이 지정할 때만 (불꽃)")]
+        [SerializeField] private bool _everydayCastable = true;
+        [SerializeField] private SpellEffectKind _effectKind;
+        [SerializeField] private SpellTargetRule _targetRule = SpellTargetRule.Self;
+        [Tooltip("지속 시간 (게임 분). 0이면 한 번 터지고 끝나는 효과")]
+        [SerializeField, Min(0f)] private float _durationMinutes = 30f;
+        [Tooltip("끝나기 몇 게임 분 전부터 '끝나 감' (숨어라 깜빡임 등)")]
+        [SerializeField, Min(0f)] private float _endingSoonMinutes = 5f;
+        [Tooltip("효과 크기 (느려져라: 속도 배율, 빛나라: 빛 세기, 숨어라: 몸 투명도)")]
+        [SerializeField] private float _magnitude = 1f;
+        [Tooltip("효과 범위 (m). 빛나라 빛 범위, 찾아라 탐색 범위")]
+        [SerializeField, Min(0f)] private float _range = 6f;
+        [Tooltip("과외에서 배우기로 한 날 (참고용)")]
+        [SerializeField, Min(1)] private int _learnDay = 1;
+        [SerializeField] private Sprite _icon;
+
+        public string Id => _id;
+        public string DisplayName => string.IsNullOrEmpty(_displayName) ? _id : _displayName;
+        public SpellInputKind InputKind => _inputKind;
+        public string Phrase => string.IsNullOrEmpty(_phrase) ? DisplayName : _phrase;
+        public string TemplateId => _templateId;
+        public bool FreeDraw => _freeDraw;
+        public bool EverydayCastable => _everydayCastable;
+        public SpellEffectKind EffectKind => _effectKind;
+        public SpellTargetRule TargetRule => _targetRule;
+        public float DurationMinutes => _durationMinutes;
+        /// <summary>지속형 효과인지 (아니면 한 번 터지고 끝).</summary>
+        public bool IsLasting => _durationMinutes > 0f;
+        public float EndingSoonMinutes => _endingSoonMinutes;
+        public float Magnitude => _magnitude;
+        public float Range => _range;
+        public int LearnDay => _learnDay;
+        public Sprite Icon => _icon;
+    }
+}

@@ -119,6 +119,7 @@ GameBootstrap (씬마다, Gameplay)
 ### 2-9. 그 밖의 HUD
 - `HudState`(`context.Hud`): 의뢰 목록 펼침(`IsQuestListExpanded`), 의뢰 바 보이기(`IsQuestBarVisible`), 휠 쓰는 HUD 위 마우스(`IsPointerOverScrollHud`).
 - 아이템 획득 창: `UI/HUD/AcquireView`(`UI_Root` HudAnimated 층 `UI_Acquire`)가 `GameMessages.ItemAcquired`·`AcquiredDismissed`를 받음. 모델은 `GatherMaterialDefinition.AcquireModel` → 없으면 `WorldMesh`+`WorldMaterial`, 둘 다 없거나 채집 재료가 아니면 `Icon`(3배). 새 재료는 FBX만 연결하면 자동으로 툰·외곽선으로 돈다. 크기(`AcquiredInfo.SizeCm`)는 화면에 쓰지 않음. `DismissAcquired`(움직임)는 최소 표시 시간(`GameBalanceConfig.AcquiredInfoMinSeconds`, 1.5초)이 지난 뒤에만 닫음. 토스트는 아직 옛 `ToastView`. `UI_Root`가 없는 씬만 예비 `AcquisitionPopup`.
+- 주문 시전 HUD(임시, 2026-12-15): `UI/HUD/SpellCastHudView`(`UI_Root` HudAnimated 층 `HUD_SpellCast`, 화면 아래 가운데·퀵슬롯 위)가 Core `context.SpellChannel`(`SpellCastChannel`)만 구독. 듣는 중(음량 막대)·알아듣는 중·성공(주문 이름)·실패(「받아쓴 글자」 + 실패 이유 문구)·잠깐 안내(음성 꺼짐·마이크 없음·준비 중). 문구 키 `ui.spell.*`(`UiTextKeys.Spell*`). 위치·막대 크기·색은 테마가 아니라 프리팹 인스펙터 값(임시) — 정식 아트 때 테마로 옮긴다. 메뉴 `HUD 만들기/주문 시전 (임시)`. 시전 규칙은 `Docs/DESIGN_VOICE_SPELL.md` 9장.
 - 옛 프로토타입(`InventoryBar`, `ScoreHud`, `QuestTrackerPanel`)은 세 씬에서 꺼 둠. `ControlsHintView`(왼쪽 아래 조작 안내)는 최종에 지움(사용자 결정). 지금은 개발 빌드에서 치트 안내 한 줄(우클릭 버리기)을 덧붙임.
 
 ---
@@ -165,7 +166,7 @@ GameBootstrap (씬마다, Gameplay)
 
 ### 3-5. 빌더(에디터 메뉴)로 만드는 방식
 - UI는 손으로 씬에 만들지 않고 **빌더 메뉴**로 프리팹을 만들어 UI_Root 안의 같은 이름을 바꿔 끼운다. 테마 값은 덮어쓰지 않고 비어 있는 것만 채운다.
-- 지금 있는 메뉴(`VoxelMagic/UI/`): `HUD 만들기/`(왼쪽 위 메뉴·의뢰 바, 퀵슬롯·상태 바, 점수, 시간대·툴팁, 의뢰 목록·완료 알림), `화면 만들기/책`·`화면 만들기/대사창`(열린 씬의 크리처에 화자 연결까지), `UI 루트 프리팹 만들기`, `테마 기본값·위젯 프리셋 만들기`, `임포트 규칙 적용`, `픽셀 폰트 다시 굽기`, `외곽선 버전/`, `미리보기/`, `UI 작업대`(해상도·검사·굽기·테마), `UI 에디터 씬 열기`.
+- 지금 있는 메뉴(`VoxelMagic/UI/`): `HUD 만들기/`(왼쪽 위 메뉴·의뢰 바, 퀵슬롯·상태 바, 점수, 시간대·툴팁, 의뢰 목록·완료 알림, 주문 시전(임시)), `화면 만들기/책`·`화면 만들기/대사창`(열린 씬의 크리처에 화자 연결까지), `UI 루트 프리팹 만들기`, `테마 기본값·위젯 프리셋 만들기`, `임포트 규칙 적용`, `픽셀 폰트 다시 굽기`, `외곽선 버전/`, `미리보기/`, `UI 작업대`(해상도·검사·굽기·테마), `UI 에디터 씬 열기`.
 - 새 HUD를 만들 때: (1) 테마 값 묶음 추가 → (2) 문구 키 추가 + 빌더에서 Seed → (3) 뷰 스크립트 → (4) 빌더(`Tools/Editor/UI/UiHud<이름>Builder.cs`)에서 프리팹 생성·층에 넣기·참조 연결 → (5) 메뉴 실행 → (6) 플레이 확인.
 
 ### 3-6. 리스트·성능

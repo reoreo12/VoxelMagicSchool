@@ -1,0 +1,145 @@
+// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster를 붙여 연결한다.
+// 값은 처음 한 번만 채우고 이미 있는 에셋은 덮어쓰지 않는다 (조정한 값 보존).
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using VoxelMagic.Core;
+using VoxelMagic.Gameplay;
+
+namespace VoxelMagic.EditorTools
+{
+    public static class SpellSetupTools
+    {
+        private const string MenuRoot = "VoxelMagic/주문/";
+        public const string Folder = "Assets/_Project/Data/Spells";
+        public const string CatalogPath = Folder + "/SpellCatalog.asset";
+        public const string ConfigPath = Folder + "/SpellConfig.asset";
+
+        [MenuItem(MenuRoot + "기본 데이터 만들기 (없는 것만)")]
+        public static void CreateDefaultsMenu()
+        {
+            var (catalog, config) = CreateDefaults();
+            Debug.Log($"[주문] 기본 데이터: 주문 {catalog.Spells.Count}개, 허용 목록 {catalog.AllowLists.Count}개 ({Folder})", catalog);
+            Selection.activeObject = config;
+        }
+
+        [MenuItem(MenuRoot + "플레이 씬 플레이어에 시전 연결 (빌드 목록 전체)")]
+        public static void ConnectAllScenesMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            CreateDefaults();
+            string original = EditorSceneManager.GetActiveScene().path;
+            var done = new List<string>();
+            foreach (var entry in EditorBuildSettings.scenes)
+            {
+                if (!entry.enabled || string.IsNullOrEmpty(entry.path)) continue;
+                var scene = EditorSceneManager.OpenScene(entry.path, OpenSceneMode.Single);
+                // 씬을 열면 쓰지 않는 에셋이 내려가 참조가 끊길 수 있어, 씬마다 경로로 다시 읽는다.
+                var catalog = AssetDatabase.LoadAssetAtPath<SpellCatalog>(CatalogPath);
+                var config = AssetDatabase.LoadAssetAtPath<SpellConfig>(ConfigPath);
+                if (Connect(catalog, config))
+                {
+                    EditorSceneManager.SaveScene(scene);
+                    done.Add(scene.name);
+                }
+            }
+            if (!string.IsNullOrEmpty(original)) EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+            Debug.Log($"[주문] SpellCaster 연결: {(done.Count > 0 ? string.Join(", ", done) : "바꾼 씬 없음")}");
+        }
+
+        /// <summary>열린 씬에서 GameBootstrap이 있는 씬의 플레이어(PlayerMover)에 SpellCaster를 붙이고 데이터를 연결한다. 바꿨으면 true.</summary>
+        public static bool Connect(SpellCatalog catalog, SpellConfig config)
+        {
+            if (Object.FindFirstObjectByType<GameBootstrap>(FindObjectsInactive.Include) == null) return false;
+            var player = Object.FindFirstObjectByType<PlayerMover>(FindObjectsInactive.Include);
+            if (player == null) return false;
+            var caster = player.GetComponent<SpellCaster>();
+            bool changed = false;
+            if (caster == null)
+            {
+                caster = player.gameObject.AddComponent<SpellCaster>();
+                changed = true;
+            }
+            var so = new SerializedObject(caster);
+            changed |= SetRef(so, "_catalog", catalog);
+            changed |= SetRef(so, "_config", config);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            if (changed) EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+            return changed;
+        }
+
+        private static bool SetRef(SerializedObject so, string field, Object value)
+        {
+            var prop = so.FindProperty(field);
+            if (prop.objectReferenceValue == value) return false;
+            prop.objectReferenceValue = value;
+            return true;
+        }
+
+        /// <summary>없는 에셋만 만든다. 이미 있으면 그대로 돌려준다.</summary>
+        public static (SpellCatalog catalog, SpellConfig config) CreateDefaults()
+        {
+            if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/_Project/Data", "Spells");
+
+            // 지속 시간은 게임 분 (방과후 1분 ≈ 0.875초, 밤 1분 ≈ 0.625초). 값은 DESIGN_VOICE_SPELL 2-5.
+            var glow = GetOrCreate<SpellDefinition>("Spell_Glow", s => Fill(s, "spell_glow", "빛나라", SpellEffectKind.Glow,
+                SpellTargetRule.Environment, minutes: 60f, endingSoon: 10f, magnitude: 2f, range: 6f, learnDay: 1));
+            var slow = GetOrCreate<SpellDefinition>("Spell_Slow", s => Fill(s, "spell_slow", "느려져라", SpellEffectKind.Slow,
+                SpellTargetRule.SlowableOnly, minutes: 10f, endingSoon: 2f, magnitude: 0.5f, range: 6f, learnDay: 2));
+            var hide = GetOrCreate<SpellDefinition>("Spell_Hide", s => Fill(s, "spell_hide", "숨어라", SpellEffectKind.Hide,
+                SpellTargetRule.Self, minutes: 30f, endingSoon: 6f, magnitude: 0.15f, range: 0f, learnDay: 4));
+
+            var duel = GetOrCreate<SpellAllowList>("Allow_Duel", a => FillAllow(a, "마법 대결", slow));
+            var race = GetOrCreate<SpellAllowList>("Allow_Race", a => FillAllow(a, "지각 레이스"));
+            var festival = GetOrCreate<SpellAllowList>("Allow_Festival", a => FillAllow(a, "불꽃 축제"));
+
+            var config = GetOrCreate<SpellConfig>("SpellConfig", null);
+            var catalog = GetOrCreate<SpellCatalog>("SpellCatalog", c =>
+            {
+                c.SetSpells(new[] { glow, slow, hide });
+                c.SetAllowLists(new[] { duel, race, festival });
+            });
+            AssetDatabase.SaveAssets();
+            return (catalog, config);
+        }
+
+        private static void Fill(SpellDefinition spell, string id, string name, SpellEffectKind kind, SpellTargetRule target,
+            float minutes, float endingSoon, float magnitude, float range, int learnDay)
+        {
+            var so = new SerializedObject(spell);
+            so.FindProperty("_id").stringValue = id;
+            so.FindProperty("_displayName").stringValue = name;
+            so.FindProperty("_phrase").stringValue = name;
+            so.FindProperty("_inputKind").enumValueIndex = (int)SpellInputKind.Voice;
+            so.FindProperty("_effectKind").enumValueIndex = (int)kind;
+            so.FindProperty("_targetRule").enumValueIndex = (int)target;
+            so.FindProperty("_durationMinutes").floatValue = minutes;
+            so.FindProperty("_endingSoonMinutes").floatValue = endingSoon;
+            so.FindProperty("_magnitude").floatValue = magnitude;
+            so.FindProperty("_range").floatValue = range;
+            so.FindProperty("_learnDay").intValue = learnDay;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void FillAllow(SpellAllowList list, string name, params SpellDefinition[] spells)
+        {
+            var so = new SerializedObject(list);
+            so.FindProperty("_displayName").stringValue = name;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            list.SetAllowed(spells);
+        }
+
+        private static T GetOrCreate<T>(string name, System.Action<T> fill) where T : ScriptableObject
+        {
+            string path = $"{Folder}/{name}.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            fill?.Invoke(asset);
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+    }
+}

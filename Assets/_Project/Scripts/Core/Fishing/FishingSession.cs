@@ -97,8 +97,9 @@ namespace VoxelMagic.Core
         {
             if (State == FishingState.Biting)
             {
-                Minigame = new FishingMinigame(_config, CurrentFish, _random,
-                    SpeedModifier != null ? SpeedModifier.SpeedMultiplier(CurrentFish) : 1f);
+                var fish = CurrentFish;
+                Minigame = new FishingMinigame(_config, fish, _random,
+                    () => SpeedModifier != null ? SpeedModifier.SpeedMultiplier(fish) : 1f);
                 Enter(FishingState.Minigame, 0f);
             }
             else if(State == FishingState.Casting || State == FishingState.Waiting)

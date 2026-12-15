@@ -17,6 +17,10 @@ namespace VoxelMagic.Core
         private readonly float _drainPerSecond;
 
         public FishingMinigame(FishingConfig config, FishDefinition fish, IRandom random, float speedMultiplier = 1f)
+            : this(config, fish, random, () => speedMultiplier) { }
+
+        /// <param name="speedMultiplier">매 틱 읽는 물고기 속도 배율 (주문 "느려져라")</param>
+        public FishingMinigame(FishingConfig config, FishDefinition fish, IRandom random, System.Func<float> speedMultiplier)
         {
             Fish = fish;
             BarSize = config.CatchBarSize;
