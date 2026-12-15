@@ -1,4 +1,4 @@
-// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster·VoiceSpellInput을,
+// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster·VoiceSpellInput·HotkeySpellInput을,
 // 씬에 음성 엔진 호스트(VoiceSpellService, 씬 사이 유지·중복은 자기 삭제)를 붙여 연결한다. 시전 연출은 SpellPresentationSetup.
 // 값은 처음 한 번만 채우고 이미 있는 에셋은 덮어쓰지 않는다 (조정한 값 보존).
 using System.Collections.Generic;
@@ -91,6 +91,13 @@ namespace VoxelMagic.EditorTools
             voiceSo.ApplyModifiedPropertiesWithoutUndo();
             changed |= SpellPresentationSetup.Connect(player.gameObject, caster); // 시전 동작·지팡이 꺼내기·지팡이 빛 (B4)
 
+            var hotkeys = player.GetComponent<HotkeySpellInput>(); // 스킬 방식 F1~F3 (B6)
+            if (hotkeys == null) { hotkeys = player.gameObject.AddComponent<HotkeySpellInput>(); changed = true; }
+            var hotkeySo = new SerializedObject(hotkeys);
+            changed |= SetRef(hotkeySo, "_input", input);
+            changed |= SetRef(hotkeySo, "_caster", caster);
+            hotkeySo.ApplyModifiedPropertiesWithoutUndo();
+
             var service = Object.FindFirstObjectByType<VoiceSpellService>(FindObjectsInactive.Include);
             if (service == null)
             {
@@ -127,6 +134,14 @@ namespace VoxelMagic.EditorTools
             var hide = GetOrCreate<SpellDefinition>("Spell_Hide", s => Fill(s, "spell_hide", "숨어라", SpellEffectKind.Hide,
                 SpellTargetRule.Self, minutes: 30f, endingSoon: 6f, magnitude: 0.15f, range: 0f, learnDay: 4));
 
+            // 스킬 HUD 설명·임시 글자 아이콘 (B6, 비어 있을 때만)
+            FillSkillLook(glow, "주변을 환하게 비춘다.\n어두운 밤길이나 동굴에서 쓴다.", new Color(0.85f, 0.68f, 0.22f));
+            FillSkillLook(slow, "가까이서 움직이는 것을 느리게 한다.\n낚시할 때 물고기가 천천히 움직인다.", new Color(0.3f, 0.52f, 0.85f));
+            FillSkillLook(hide, "몸이 거의 보이지 않게 된다.\n들키고 싶지 않을 때 쓴다.", new Color(0.45f, 0.38f, 0.62f));
+            FillSkillIcon(glow, "skill_icon_brighten");
+            FillSkillIcon(slow, "skill_icon_slow");
+            FillSkillIcon(hide, "skill_icon_hide");
+
             var duel = GetOrCreate<SpellAllowList>("Allow_Duel", a => FillAllow(a, "마법 대결", slow));
             var race = GetOrCreate<SpellAllowList>("Allow_Race", a => FillAllow(a, "지각 레이스"));
             var festival = GetOrCreate<SpellAllowList>("Allow_Festival", a => FillAllow(a, "불꽃 축제"));
@@ -157,6 +172,42 @@ namespace VoxelMagic.EditorTools
             so.FindProperty("_range").floatValue = range;
             so.FindProperty("_learnDay").intValue = learnDay;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void FillSkillLook(SpellDefinition spell, string description, Color color)
+        {
+            var so = new SerializedObject(spell);
+            var text = so.FindProperty("_description");
+            if (!string.IsNullOrEmpty(text.stringValue)) return;
+            text.stringValue = description;
+            so.FindProperty("_placeholderColor").colorValue = color;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(spell);
+        }
+
+        // 스킬 HUD 아이콘: Art/UI/skill_icons의 도트 그림을 스프라이트로 가져와 비어 있는 주문에만 넣는다.
+        private const string SkillIconFolder = "Assets/_Project/Art/UI/skill_icons/";
+
+        private static void FillSkillIcon(SpellDefinition spell, string fileName)
+        {
+            string path = SkillIconFolder + fileName + ".png";
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) return;
+            if (importer.textureType != TextureImporterType.Sprite || importer.filterMode != FilterMode.Point)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.filterMode = FilterMode.Point;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            var so = new SerializedObject(spell);
+            var icon = so.FindProperty("_icon");
+            if (icon.objectReferenceValue != null) return;
+            icon.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(spell);
         }
 
         private static void FillAllow(SpellAllowList list, string name, params SpellDefinition[] spells)

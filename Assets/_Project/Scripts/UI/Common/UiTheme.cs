@@ -94,6 +94,7 @@ namespace VoxelMagic.UI
         [SerializeField] private FontValues _fonts = new FontValues();
         [SerializeField] private TopLeftValues _topLeft = new TopLeftValues();
         [SerializeField] private QuickSlotValues _quickSlots = new QuickSlotValues();
+        [SerializeField, Tooltip("스킬 HUD (주문 칸·자세히 패널)")] private SkillBarValues _skills = new SkillBarValues();
         [SerializeField] private StatusBarValues _statusBars = new StatusBarValues();
         [SerializeField] private ScoreValues _scores = new ScoreValues();
         [SerializeField] private TimeValues _time = new TimeValues();
@@ -116,6 +117,7 @@ namespace VoxelMagic.UI
         public FontValues Fonts => _fonts;
         public TopLeftValues TopLeft => _topLeft;
         public QuickSlotValues QuickSlots => _quickSlots;
+        public SkillBarValues Skills => _skills;
         public StatusBarValues StatusBars => _statusBars;
         public ScoreValues Scores => _scores;
         public TimeValues Time => _time;

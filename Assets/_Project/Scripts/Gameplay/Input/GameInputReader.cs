@@ -21,6 +21,7 @@ namespace VoxelMagic.Gameplay
         /// <summary>V(주문) 누름·뗌.</summary>
         public event Action CastSpellPressed;
         public event Action CastSpellReleased;
+        public event Action<int> SkillPressed;
         /// <summary>마우스 스크롤 방향 (+1 = 위로 굴림 = 확대).</summary>
         public event Action<float> ZoomRequested;
 
@@ -40,6 +41,13 @@ namespace VoxelMagic.Gameplay
             var cast = _map.FindAction("CastSpell", true);
             cast.started += _ => CastSpellPressed?.Invoke();
             cast.canceled += _ => CastSpellReleased?.Invoke();
+            for (int i = 0; ; i++)
+            {
+                var skill = _map.FindAction("Skill" + (i + 1)); // Skill1~ (F1~), 맵에 있는 만큼
+                if (skill == null) break;
+                int index = i;
+                skill.performed += _ => SkillPressed?.Invoke(index);
+            }
             _map.FindAction("Scroll", true).performed += OnScroll;
         }
 

@@ -1,5 +1,23 @@
 # 변경 기록
 
+## 2026-12-15 — 스킬 HUD 아이콘 그림 적용 (브랜치 `feature/voice-spell`)
+- `Art/UI/skill_icons`의 32×32 도트 아이콘 3장(빛나라 `skill_icon_brighten`·느려져라 `skill_icon_slow`·숨어라 `skill_icon_hide`)을 스프라이트(Point, 압축 없음, 밉맵 없음)로 가져와 주문 데이터 `_icon`에 넣음. 아이콘이 있으면 임시 글자 아이콘 대신 그림이 나온다
+- `SpellSetupTools.CreateDefaults`가 같은 일을 함(아이콘이 비어 있을 때만, 가져오기 설정도 맞춤)
+- 확인: Creature_Cave 스킬 방식에서 F1~F3 칸에 그림 표시, 콘솔 에러 0
+
+## 2026-12-15 — 복도 주변광 되돌림 (브랜치 `feature/voice-spell`)
+- 복도 낮에 캐릭터의 빛 안 받는 면이 너무 어둡던 문제: `ea4e099`(복도 게임 시스템 연결) 때 복도 씬 조명 설정이 동굴 조명 스위치(`CaveLightingSwitch`, 편집 모드에서도 동작) 값으로 저장돼 있었다 — 주변광 단색 어두운 보라(0.07, 0.06, 0.17)·반사 0.1. 그 전 값(주변광 하늘 방식·회청색 0.21·반사 1, FarmPond·BackMountain과 같음)으로 되돌림
+- 주의: Creature_Cave를 연 채 도구로 다른 씬을 열고 저장하면 같은 일이 생길 수 있다. 씬 조명 값이 바뀌었는지 커밋 전에 확인
+
+## 2026-12-15 — 음성 주문 B6: 주문 입력 방식 설정 · 스킬 HUD (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-14)
+- 책 환경 설정: `주문 입력` [음성][스킬]. 음성이면 마이크·`누르기 방식` [꾹 누르기][눌러서 전환]이 보이고, 스킬이면 숨기고 안내. 저장은 기존 `VoiceSpellPrefs`
+- 스킬 HUD `HUD_SkillBar`(퀵슬롯 오른쪽): 스킬 방식일 때만, 배운 주문만, 키 고정(F1 빛나라·F2 느려져라·F3 숨어라), 임시 글자 아이콘(주문 데이터 `_placeholderColor`·`_placeholderLetter`), 시전 불가 시 흐림, 지속 효과 남은 시간 막대. 클릭·F1~F3 = 시전
+- 여러 줄 자세히 패널 `UI_DetailTooltip`(`UiDetailTooltipView`): 주문 이름·키·주문 말·설명(`SpellDefinition._description`)·지속/남은 시간
+- Core `ISpellSkillCommands`·`GameContext.SpellSkills`(`SpellCaster` 구현), `ISpellCastInput.SkillPressed`, 새 `HotkeySpellInput`, 입력 액션 `Skill1~3`(F1~F3, Gameplay·SideScroll 맵), 테마 묶음 `Skills`, 문구 `ui.skill.*`·`ui.book.settings.input*/push*`
+- 도구: 메뉴 `VoxelMagic/UI/HUD 만들기/스킬 (주문 칸·자세히 패널)`, `SpellSetupTools.Connect`가 `HotkeySpellInput`과 주문 설명·임시 아이콘 색(빈 칸만)도 채움. 4개 씬(UI_Root 있는 곳)·복도 연결, 조작 안내에 F1-F3 줄
+- 확인: 3D(Creature_Cave)·복도에서 위 동작, 콘솔 에러 0, EditMode 291개 통과. **실제 F1~F3·클릭·마우스 올림은 직접 확인 필요**. Game 창 해상도를 캡처용으로 1920×1080으로 바꿔 둠
+- 고친 것: 환경 설정 페이지가 **편집 모드에서도** 버튼을 복제해 UI_Root 프리팹·씬에 저장되던 문제(B3 마이크 드롭다운부터, 씬마다 남은 `DeviceDropdown` 등). 복제는 플레이 중에만 하게 하고, UI_Root와 4개 씬에 남은 복제본을 지움(씬 파일이 줄어든 이유)
+
 ## 2026-12-15 — 음성 주문 B4: 시전 연출 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-13)
 - 시전 클립: Lite Magic Pack `Standing 1H Magic Attack 01.fbx` 하나만 사용(Humanoid 임포트). 나머지 13개는 폴더에만 두고 커밋하지 않음(사용자 결정). `ClipImportPlan`에 당기기 0~14·유지 14~17(반복)·뻗기 17~끝(이벤트 `SpellRelease`) + 당기기 뒤집은 클립
 - 동작 Id `SpellRaise`·`SpellHold`·`SpellRelease`·`SpellLower`, `AvatarSetup` 칸 4개, `CharacterActionConfig` 주문 속도 2개, 공용 Controller 다시 만듦(당기기→유지, 뻗기·되돌리기→Idle). 아바타 6개 Override·데이터에 칸 채움

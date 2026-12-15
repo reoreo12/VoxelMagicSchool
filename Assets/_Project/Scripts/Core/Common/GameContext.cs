@@ -60,6 +60,9 @@ namespace VoxelMagic.Core
         public void SetVitals(IPlayerVitals vitals) => Vitals = vitals;
         public void SetTime(IGameTime time) => Time = time;
         public void SetVoiceSettings(IVoiceSettingsPort port) => VoiceSettings = port;
+        /// <summary>스킬 시전 (스킬 HUD 칸 클릭). 플레이어의 SpellCaster가 SetSpellSkills로 연결한다. 없으면 null.</summary>
+        public ISpellSkillCommands SpellSkills { get; private set; }
+        public void SetSpellSkills(ISpellSkillCommands commands) => SpellSkills = commands;
 
         public static GameContext Create(GameBalanceConfig balance, FarmConfig farm, FishingConfig fishing,
             PlayerConfig player, PlayerProgress progress, IRandom random)

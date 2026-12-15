@@ -26,4 +26,8 @@ MonoBehaviour:
   _magnitude: 0.15
   _range: 0
   _learnDay: 4
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 70944cbed611ec8468e2ef2087097fcf, type: 3}
+  _description: "\uBAB8\uC774 \uAC70\uC758 \uBCF4\uC774\uC9C0 \uC54A\uAC8C \uB41C\uB2E4.\n\uB4E4\uD0A4\uACE0
+    \uC2F6\uC9C0 \uC54A\uC744 \uB54C \uC4F4\uB2E4."
+  _placeholderColor: {r: 0.45, g: 0.38, b: 0.62, a: 1}
+  _placeholderLetter: 

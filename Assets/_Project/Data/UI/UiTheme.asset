@@ -52,6 +52,23 @@ MonoBehaviour:
     _selectionTopRight: {fileID: 635226595, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
     _selectionBottomLeft: {fileID: 1107980624, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
     _selectionBottomRight: {fileID: 1248349939, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
+  _skills:
+    _offset: {x: 8, y: 0}
+    _unavailableAlpha: 0.45
+    _keyStyle: 4
+    _keyColor: {r: 0.95686275, g: 0.9098039, b: 0.8039216, a: 1}
+    _keyGap: 1
+    _letterStyle: 1
+    _remainingHeight: 2
+    _remainingInset: 1
+    _remainingBack: {r: 0, g: 0, b: 0, a: 0.35}
+    _remainingFill: {r: 1, g: 0.9, b: 0.45, a: 1}
+    _detailOffset: {x: 0, y: 6}
+    _detailPadding: {x: 6, y: 5}
+    _detailTitleGap: 3
+    _detailLineGap: 1
+    _detailTitleStyle: 1
+    _detailBodyStyle: 3
   _statusBars:
     _margin: 8
     _scale: 1.5

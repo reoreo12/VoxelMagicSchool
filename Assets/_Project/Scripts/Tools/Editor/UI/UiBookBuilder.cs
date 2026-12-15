@@ -60,6 +60,18 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>환경 설정 탭의 주문 입력 방식 문구 (B6). 책을 다시 만들지 않고 메뉴 "스킬 HUD"에서도 부른다.</summary>
+        public static void SeedSettingsTexts(System.Action<string, string> seed)
+        {
+            seed(UiTextKeys.BookSettingsInput, "주문 입력");
+            seed(UiTextKeys.BookSettingsInputVoice, "음성");
+            seed(UiTextKeys.BookSettingsInputSkill, "스킬");
+            seed(UiTextKeys.BookSettingsSkillNote, "F1~F3 키나 화면 아래 스킬 아이콘을\n눌러 주문을 써요.");
+            seed(UiTextKeys.BookSettingsPush, "누르기 방식");
+            seed(UiTextKeys.BookSettingsPushHold, "꾹 누르기");
+            seed(UiTextKeys.BookSettingsPushToggle, "눌러서 전환");
+        }
+
         private static void SeedTexts()
         {
             var table = AssetDatabase.LoadAssetAtPath<TextTable>(UiRootPrefabBuilder.TextTablePath);
@@ -88,6 +100,7 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             Seed(UiTextKeys.BookSettingsMicOpen, "▲ {0}");
             Seed(UiTextKeys.BookSettingsNoVoice, "이 장소에서는 음성 주문을 쓸 수 없어요.");
             Seed(UiTextKeys.BookSettingsNoMic, "마이크를 찾을 수 없어요.");
+            SeedSettingsTexts(Seed);
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
         }

@@ -23,6 +23,7 @@ namespace VoxelMagic.Gameplay
         public event Action InteractPressed;
         public event Action CastSpellPressed;
         public event Action CastSpellReleased;
+        public event Action<int> SkillPressed;
 
         /// <summary>창이 열렸거나 주문 시전 중이라 캐릭터가 움직이면 안 되는지 (3D PlayerMover와 같은 규칙).</summary>
         public bool BlocksMovement => _game != null && (_game.Screens.BlocksGameplay || _game.SpellGate.IsCasting);
@@ -42,6 +43,13 @@ namespace VoxelMagic.Gameplay
             var cast = _map.FindAction("CastSpell", true);
             cast.started += _ => CastSpellPressed?.Invoke();
             cast.canceled += _ => CastSpellReleased?.Invoke();
+            for (int i = 0; ; i++)
+            {
+                var skill = _map.FindAction("Skill" + (i + 1)); // Skill1~ (F1~), 맵에 있는 만큼
+                if (skill == null) break;
+                int index = i;
+                skill.performed += _ => SkillPressed?.Invoke(index);
+            }
             new GameplayKeyRouter(_map, () => _game, "Navigate"); // 액션 이벤트가 붙잡고 있어 따로 보관하지 않음
         }
 

@@ -67,6 +67,16 @@ namespace VoxelMagic.UI
         public const string BookSettingsNoVoice = "ui.book.settings.noVoice";
         /// <summary>연결된 마이크 없음</summary>
         public const string BookSettingsNoMic = "ui.book.settings.noMic";
+        /// <summary>"주문 입력" 소제목 (음성 / 스킬)</summary>
+        public const string BookSettingsInput = "ui.book.settings.input";
+        public const string BookSettingsInputVoice = "ui.book.settings.inputVoice";
+        public const string BookSettingsInputSkill = "ui.book.settings.inputSkill";
+        /// <summary>스킬 방식일 때 안내 한 줄</summary>
+        public const string BookSettingsSkillNote = "ui.book.settings.skillNote";
+        /// <summary>"누르기 방식" 소제목 (꾹 누르기 / 눌러서 전환)</summary>
+        public const string BookSettingsPush = "ui.book.settings.push";
+        public const string BookSettingsPushHold = "ui.book.settings.pushHold";
+        public const string BookSettingsPushToggle = "ui.book.settings.pushToggle";
         /// <summary>"“{0}”" — 크리처 대사 따옴표</summary>
         public const string BookQuestLine = "ui.book.quest.line";
 
@@ -93,6 +103,16 @@ namespace VoxelMagic.UI
         public const string SpellFailKey = "ui.spell.failKey";
         /// <summary>"음성 주문이 꺼져 있어요 · F1 빛나라  F2 느려져라  F3 숨어라"</summary>
         public const string SpellVoiceOff = "ui.spell.voiceOff";
+
+        // ── 스킬 HUD (B6) ──
+        /// <summary>"F{0}" — 칸 단축키, {0} 1부터</summary>
+        public const string SkillKey = "ui.skill.key";
+        /// <summary>"{0} · “{1}”" — 자세히 패널 둘째 줄, {0} 단축키 {1} 주문 말</summary>
+        public const string SkillKeyPhrase = "ui.skill.keyPhrase";
+        /// <summary>"지속 {0}분"</summary>
+        public const string SkillDuration = "ui.skill.duration";
+        /// <summary>"남은 시간 {0}분" — 효과가 켜져 있을 때</summary>
+        public const string SkillRemaining = "ui.skill.remaining";
         /// <summary>"마이크를 찾을 수 없어요 · 설정에서 음성을 끌 수 있어요"</summary>
         public const string SpellNoMic = "ui.spell.noMic";
         /// <summary>"음성 주문 준비 중…" — 모델 불러오기·예열 중</summary>

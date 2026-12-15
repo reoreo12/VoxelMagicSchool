@@ -82,8 +82,8 @@ MonoBehaviour:
   - _key: ui.spell.failKey
     _text: "\uC2E4\uD328"
   - _key: ui.spell.voiceOff
-    _text: "\uC74C\uC131 \uC8FC\uBB38\uC774 \uAEBC\uC838 \uC788\uC5B4\uC694 \xB7
-      F1 \uBE5B\uB098\uB77C  F2 \uB290\uB824\uC838\uB77C  F3 \uC228\uC5B4\uB77C"
+    _text: "\uC9C0\uAE08\uC740 \uC2A4\uD0AC \uBC29\uC2DD\uC774\uC5D0\uC694 \xB7 F1~F3
+      \uB610\uB294 \uC2A4\uD0AC \uC544\uC774\uCF58\uC73C\uB85C \uC2DC\uC804"
   - _key: ui.spell.noMic
     _text: "\uB9C8\uC774\uD06C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC5B4\uC694 \xB7
       \uC124\uC815\uC5D0\uC11C \uC74C\uC131\uC744 \uB04C \uC218 \uC788\uC5B4\uC694"
@@ -108,3 +108,26 @@ MonoBehaviour:
     _text: "\u25BC {0}"
   - _key: ui.book.settings.micOpen
     _text: "\u25B2 {0}"
+  - _key: ui.skill.key
+    _text: F{0}
+  - _key: ui.skill.keyPhrase
+    _text: "{0} \xB7 \u201C{1}\u201D"
+  - _key: ui.skill.duration
+    _text: "\uC9C0\uC18D {0}\uBD84"
+  - _key: ui.skill.remaining
+    _text: "\uB0A8\uC740 \uC2DC\uAC04 {0}\uBD84"
+  - _key: ui.book.settings.input
+    _text: "\uC8FC\uBB38 \uC785\uB825"
+  - _key: ui.book.settings.inputVoice
+    _text: "\uC74C\uC131"
+  - _key: ui.book.settings.inputSkill
+    _text: "\uC2A4\uD0AC"
+  - _key: ui.book.settings.skillNote
+    _text: "F1~F3 \uD0A4\uB098 \uD654\uBA74 \uC544\uB798 \uC2A4\uD0AC \uC544\uC774\uCF58\uC744\n\uB20C\uB7EC
+      \uC8FC\uBB38\uC744 \uC368\uC694."
+  - _key: ui.book.settings.push
+    _text: "\uB204\uB974\uAE30 \uBC29\uC2DD"
+  - _key: ui.book.settings.pushHold
+    _text: "\uAFB9 \uB204\uB974\uAE30"
+  - _key: ui.book.settings.pushToggle
+    _text: "\uB20C\uB7EC\uC11C \uC804\uD658"

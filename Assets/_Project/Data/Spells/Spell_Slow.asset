@@ -26,4 +26,9 @@ MonoBehaviour:
   _magnitude: 0.5
   _range: 6
   _learnDay: 2
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: ca7531429d7a3b543a90ba0e51c725e0, type: 3}
+  _description: "\uAC00\uAE4C\uC774\uC11C \uC6C0\uC9C1\uC774\uB294 \uAC83\uC744 \uB290\uB9AC\uAC8C
+    \uD55C\uB2E4.\n\uB09A\uC2DC\uD560 \uB54C \uBB3C\uACE0\uAE30\uAC00 \uCC9C\uCC9C\uD788
+    \uC6C0\uC9C1\uC778\uB2E4."
+  _placeholderColor: {r: 0.3, g: 0.52, b: 0.85, a: 1}
+  _placeholderLetter: 

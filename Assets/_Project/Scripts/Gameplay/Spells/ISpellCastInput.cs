@@ -1,4 +1,5 @@
-// 주문 키(V) 누름·뗌을 알리는 입력 리더 공통 모양. 3D(GameInputReader)와 복도(SideScrollInputReader)가 구현하고 VoiceSpellInput이 듣는다.
+// 주문 키(V) 누름·뗌과 스킬 키(F1~F3)를 알리는 입력 리더 공통 모양. 3D(GameInputReader)와 복도(SideScrollInputReader)가 구현하고
+// VoiceSpellInput(V)·HotkeySpellInput(F1~F3)이 듣는다.
 using System;
 
 namespace VoxelMagic.Gameplay
@@ -7,5 +8,7 @@ namespace VoxelMagic.Gameplay
     {
         event Action CastSpellPressed;
         event Action CastSpellReleased;
+        /// <summary>스킬 키를 눌렀을 때 (0 = F1).</summary>
+        event Action<int> SkillPressed;
     }
 }

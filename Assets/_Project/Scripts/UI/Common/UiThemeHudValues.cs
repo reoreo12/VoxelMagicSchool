@@ -483,6 +483,47 @@ namespace VoxelMagic.UI
         public UiTextStyle TextStyle => _textStyle;
     }
 
+    /// <summary>스킬 HUD(주문 칸, 퀵슬롯 오른쪽) 값. 칸 크기·테두리는 퀵슬롯 값을 같이 쓴다. 자세히 패널 값도 여기.</summary>
+    [System.Serializable]
+    public sealed class SkillBarValues
+    {
+        [SerializeField, Tooltip("퀵슬롯 바 오른쪽 끝에서 스킬 바까지 (x), 바닥선을 위아래로 옮김 (y, +위)")] private Vector2Int _offset = new Vector2Int(8, 0);
+        [SerializeField, Tooltip("시전할 수 없을 때(책·대화·시전 중) 칸 투명도")] [Range(0f, 1f)] private float _unavailableAlpha = 0.45f;
+        [SerializeField, Tooltip("단축키 글자 (바 바깥, 칸 위 가운데)")] private UiTextStyle _keyStyle = UiTextStyle.Tiny;
+        [SerializeField, Tooltip("단축키 글자색 (게임 화면 위라 밝게)")] private Color _keyColor = new Color32(244, 232, 205, 255);
+        [SerializeField, Tooltip("바 위 끝에서 단축키 글자 아래 끝까지")] private int _keyGap = 1;
+        [SerializeField, Tooltip("임시 글자 아이콘 글자")] private UiTextStyle _letterStyle = UiTextStyle.BodyBold;
+        [SerializeField, Tooltip("지속 효과 남은 시간 막대 높이·칸 아래 테두리에서 위로 띄움")] private int _remainingHeight = 2;
+        [SerializeField] private int _remainingInset = 1;
+        [SerializeField] private Color _remainingBack = new Color(0f, 0f, 0f, 0.35f);
+        [SerializeField] private Color _remainingFill = new Color(1f, 0.9f, 0.45f);
+
+        [Header("자세히 패널 (마우스 올림)")]
+        [SerializeField, Tooltip("칸 위 끝 가운데에서 패널까지 (x +오른쪽, y = 칸 위로 띄우는 거리)")] private Vector2Int _detailOffset = new Vector2Int(0, 6);
+        [SerializeField, Tooltip("패널 안쪽 여백 (x 좌우, y 위아래)")] private Vector2Int _detailPadding = new Vector2Int(6, 5);
+        [SerializeField, Tooltip("제목과 본문 사이")] private int _detailTitleGap = 3;
+        [SerializeField, Tooltip("본문 줄 사이 추가 간격")] private int _detailLineGap = 1;
+        [SerializeField] private UiTextStyle _detailTitleStyle = UiTextStyle.BodyBold;
+        [SerializeField] private UiTextStyle _detailBodyStyle = UiTextStyle.Small;
+
+        public Vector2Int Offset => _offset;
+        public float UnavailableAlpha => _unavailableAlpha;
+        public UiTextStyle KeyStyle => _keyStyle;
+        public Color KeyColor => _keyColor;
+        public int KeyGap => _keyGap;
+        public UiTextStyle LetterStyle => _letterStyle;
+        public int RemainingHeight => _remainingHeight;
+        public int RemainingInset => _remainingInset;
+        public Color RemainingBack => _remainingBack;
+        public Color RemainingFill => _remainingFill;
+        public Vector2Int DetailOffset => _detailOffset;
+        public Vector2Int DetailPadding => _detailPadding;
+        public int DetailTitleGap => _detailTitleGap;
+        public int DetailLineGap => _detailLineGap;
+        public UiTextStyle DetailTitleStyle => _detailTitleStyle;
+        public UiTextStyle DetailBodyStyle => _detailBodyStyle;
+    }
+
     /// <summary>화면 오른쪽 위 시간대 HUD(UI_SPEC 8장, 13장). 위치는 틀 그림 왼쪽 위 기준 1배 px, 아래가 +y.</summary>
     [System.Serializable]
     public sealed class TimeValues

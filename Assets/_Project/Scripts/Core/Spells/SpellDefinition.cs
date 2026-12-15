@@ -30,6 +30,11 @@ namespace VoxelMagic.Core
         [Tooltip("과외에서 배우기로 한 날 (참고용)")]
         [SerializeField, Min(1)] private int _learnDay = 1;
         [SerializeField] private Sprite _icon;
+        [Tooltip("스킬 HUD 자세히 패널의 설명 (두세 줄)")]
+        [SerializeField, TextArea(2, 4)] private string _description;
+        [Tooltip("아이콘 그림이 없을 때의 임시 글자 아이콘: 바탕색, 글자 (비우면 이름 첫 글자)")]
+        [SerializeField] private Color _placeholderColor = new Color(0.45f, 0.4f, 0.75f);
+        [SerializeField] private string _placeholderLetter;
 
         public string Id => _id;
         public string DisplayName => string.IsNullOrEmpty(_displayName) ? _id : _displayName;
@@ -48,5 +53,9 @@ namespace VoxelMagic.Core
         public float Range => _range;
         public int LearnDay => _learnDay;
         public Sprite Icon => _icon;
+        public string Description => _description;
+        public Color PlaceholderColor => _placeholderColor;
+        public string PlaceholderLetter => !string.IsNullOrEmpty(_placeholderLetter) ? _placeholderLetter
+            : DisplayName.Length > 0 ? DisplayName.Substring(0, 1) : "?";
     }
 }

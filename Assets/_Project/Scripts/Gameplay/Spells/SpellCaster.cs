@@ -1,12 +1,13 @@
 // 주문 시전 지휘자 (플레이어에 붙음). 입력(음성·임시 키·치트·나중의 마법진)과 상관없이 시작 → 판정 → 효과 → 결과 표시를 맡는다.
 // 차단 판단은 Core SpellCastGate, 판정은 SpellCastJudge, 지속 시간은 ActiveSpellEffects에 맡기고, 여기서는 순서와 상태 알림만 한다.
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using VoxelMagic.Core;
 
 namespace VoxelMagic.Gameplay
 {
-    public sealed class SpellCaster : MonoBehaviour, IGameContextBinder
+    public sealed class SpellCaster : MonoBehaviour, IGameContextBinder, ISpellSkillCommands
     {
         [SerializeField] private SpellCatalog _catalog;
         [SerializeField] private SpellConfig _config;
@@ -15,6 +16,7 @@ namespace VoxelMagic.Gameplay
         private SpellCastJudge _judge;
         private float _resultTimer;
         private float _castTimer;
+        private readonly List<SpellDefinition> _skillSpells = new List<SpellDefinition>();
 
         public SpellCatalog Catalog => _catalog;
         public SpellConfig Config => _config;
@@ -34,7 +36,17 @@ namespace VoxelMagic.Gameplay
             _context = context;
             if (_config == null) { Debug.LogError("[주문] SpellCaster에 SpellConfig가 없습니다.", this); return; }
             _judge = new SpellCastJudge(_config);
+            _skillSpells.Clear();
+            if (_catalog != null)
+                foreach (var spell in _catalog.ByInput(SpellInputKind.Voice))
+                    if (spell != null && spell.EverydayCastable) _skillSpells.Add(spell);
+            context.SetSpellSkills(this);
         }
+
+        /// <summary>스킬 칸 = 주문 목록의 평소 쓰는 음성 주문 순서 (F1 빛나라 · F2 느려져라 · F3 숨어라).</summary>
+        public IReadOnlyList<SpellDefinition> SkillSpells => _skillSpells;
+
+        public SpellAttempt CastSkill(SpellDefinition spell) => CastDirect(spell, SpellInputKind.Hotkey);
 
         /// <summary>시전을 시작한다 (듣기·그리기 시작). 막히면 false와 이유.</summary>
         public bool TryBegin(SpellInputKind input, SpellCastState state, out SpellCastBlock block)
@@ -138,6 +150,7 @@ namespace VoxelMagic.Gameplay
         {
             // 씬이 내려갈 때 시전 중이었으면 게이트를 풀어 둔다 (게이트도 씬 소속이라 같이 사라지지만 상태를 깨끗이).
             if (IsCasting) _context.SpellGate.EndCast();
+            if (_context != null && ReferenceEquals(_context.SpellSkills, this)) _context.SetSpellSkills(null);
         }
     }
 }

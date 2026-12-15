@@ -1,5 +1,5 @@
-// 책의 "환경 설정" 탭(UI_SPEC 5-2): 왼쪽 = 장 표지, 오른쪽 = 제목 + 음성 주문 마이크 드롭다운(지금 장치 버튼 하나, 누르면 아래로 기본 장치 + 연결된 마이크 목록이 펼쳐짐, 지금 장치는 진한 바탕).
-// 마이크 목록은 Core의 IVoiceSettingsPort로만 읽고 바꾼다(UI → Core). 버튼은 템플릿 하나를 복제한다. 음성 켬/끔 등은 B6에서 이 페이지에 붙인다.
+// 책의 "환경 설정" 탭(UI_SPEC 5-2): 왼쪽 = 장 표지, 오른쪽 = 제목 + 주문 입력 [음성][스킬] + (음성일 때만) 마이크 드롭다운·누르기 방식 [꾹 누르기][눌러서 전환].
+// 고른 버튼과 지금 마이크는 진한 바탕. 스킬이면 마이크·누르기 방식을 숨기고 안내 한 줄. 설정은 Core의 IVoiceSettingsPort로만 읽고 바꾼다(UI → Core). 버튼·소제목은 템플릿을 복제한다.
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -22,6 +22,8 @@ namespace VoxelMagic.UI
         private GameContext _context;
         private BookMenuButton _dropdown;
         private bool _expanded;
+        private BookMenuButton _voiceButton, _skillButton, _holdButton, _toggleButton;
+        private ThemedText _inputLabel, _pushLabel;
 
         public void Bind(GameContext context) => _context = context;
 
@@ -60,28 +62,61 @@ namespace VoxelMagic.UI
             }
             y += 1 + values.SectionGap;
 
+            // 버튼·소제목 복제는 플레이 중에만 (편집 모드에서 복제하면 프리팹·씬에 저장돼 쌓인다).
+            if (!Application.isPlaying)
+            {
+                if (_micLabel != null) _micLabel.gameObject.SetActive(false);
+                if (_note != null) _note.gameObject.SetActive(false);
+                return;
+            }
+
             int labelLine = LineOf(theme, UiTextStyle.BodyBold);
+            var port = Port;
+            int h = values.MenuButtonHeight;
+            bool voice = port != null && port.IsVoiceEnabled;
+
+            // 주문 입력: [음성] [스킬] (음성 엔진이 없는 씬이면 둘 다 숨김)
+            int half = (width - values.MenuButtonGap) / 2;
+            PlaceLabel(ref _inputLabel, "InputLabel", UiTextKeys.BookSettingsInput, port != null, y, width, labelLine, texts);
+            if (port != null) y += labelLine + values.MenuButtonGap;
+            ShowChoice(ref _voiceButton, "InputVoice", UiTextKeys.BookSettingsInputVoice, port != null, voice, 0, y, half, h, values, texts,
+                () => Port?.SetVoiceEnabled(true));
+            ShowChoice(ref _skillButton, "InputSkill", UiTextKeys.BookSettingsInputSkill, port != null, port != null && !voice, width - half, y, half, h, values, texts,
+                () => Port?.SetVoiceEnabled(false));
+            if (port != null) y += h + values.SectionGap;
+            if (!voice) _expanded = false;
+
+            // 음성 주문 마이크 (음성일 때만)
             if (_micLabel != null)
             {
+                _micLabel.gameObject.SetActive(voice);
                 _micLabel.SetStyle(UiTextStyle.BodyBold);
                 if (texts != null) _micLabel.SetText(texts.Get(UiTextKeys.BookSettingsMic));
                 PixelLayout.PlaceTopLeft((RectTransform)_micLabel.transform, 0, y, width, labelLine);
             }
-            y += labelLine + values.MenuButtonGap;
+            if (voice) y += labelLine + values.MenuButtonGap;
 
-            var port = Port;
             BuildOptions(port);
-            int h = values.MenuButtonHeight;
             string current = port != null ? port.CurrentDevice ?? "" : "";
 
             // 닫힌 드롭다운: 지금 장치 이름 + ▼ 버튼 하나.
             var dropdown = Dropdown();
-            dropdown.gameObject.SetActive(port != null);
+            dropdown.gameObject.SetActive(voice);
             if (port != null && texts != null)
                 dropdown.Show(string.Format(texts.Get(_expanded ? UiTextKeys.BookSettingsMicOpen : UiTextKeys.BookSettingsMicClosed), OptionName(current, texts)),
                     values, 0, y, width, h);
             int listY = y + h; // 펼친 목록은 버튼 바로 아래에 붙여 다른 줄 위에 덮어 그린다
-            y += h + values.MenuButtonGap;
+            if (voice) y += h + values.SectionGap;
+
+            // 누르기 방식 (음성일 때만): [꾹 누르기] [눌러서 전환]. 펼친 마이크 목록이 이 위를 덮는다.
+            bool hold = port == null || port.Mode == PushToTalkMode.Hold;
+            PlaceLabel(ref _pushLabel, "PushLabel", UiTextKeys.BookSettingsPush, voice, y, width, labelLine, texts);
+            if (voice) y += labelLine + values.MenuButtonGap;
+            ShowChoice(ref _holdButton, "PushHold", UiTextKeys.BookSettingsPushHold, voice, hold, 0, y, half, h, values, texts,
+                () => Port?.SetMode(PushToTalkMode.Hold));
+            ShowChoice(ref _toggleButton, "PushToggle", UiTextKeys.BookSettingsPushToggle, voice, !hold, width - half, y, half, h, values, texts,
+                () => Port?.SetMode(PushToTalkMode.Toggle));
+            if (voice) y += h + values.MenuButtonGap;
 
             int shown = 0;
             if (_expanded && port != null)
@@ -104,6 +139,7 @@ namespace VoxelMagic.UI
             if (_note != null)
             {
                 string note = port == null ? texts?.Get(UiTextKeys.BookSettingsNoVoice)
+                    : !voice ? texts?.Get(UiTextKeys.BookSettingsSkillNote)
                     : !port.IsMicrophoneAvailable ? texts?.Get(UiTextKeys.BookSettingsNoMic) : null;
                 _note.gameObject.SetActive(!string.IsNullOrEmpty(note));
                 if (!string.IsNullOrEmpty(note))
@@ -113,6 +149,38 @@ namespace VoxelMagic.UI
                     PixelLayout.PlaceTopLeft((RectTransform)_note.transform, 0, y, width, LineOf(theme, UiTextStyle.Small) * 2);
                 }
             }
+        }
+
+        // 소제목 한 줄 (마이크 소제목을 복제해 같은 모양).
+        private void PlaceLabel(ref ThemedText label, string name, string key, bool visible, int y, int width, int line, ITextSource texts)
+        {
+            if (label == null)
+            {
+                if (_micLabel == null) return;
+                label = Instantiate(_micLabel, _micLabel.transform.parent);
+                label.name = name;
+            }
+            label.gameObject.SetActive(visible);
+            if (!visible) return;
+            label.SetStyle(UiTextStyle.BodyBold);
+            if (texts != null) label.SetText(texts.Get(key));
+            PixelLayout.PlaceTopLeft((RectTransform)label.transform, 0, y, width, line);
+        }
+
+        // 둘 중 하나 고르는 버튼 (고른 쪽 진한 바탕). 누르면 설정을 바꾸고 다시 배치한다.
+        private void ShowChoice(ref BookMenuButton button, string name, string key, bool visible, bool selected,
+            int x, int y, int width, int height, BookValues values, ITextSource texts, System.Action onClick)
+        {
+            if (button == null)
+            {
+                button = Instantiate(_deviceTemplate, _deviceTemplate.transform.parent);
+                button.name = name;
+                button.Clicked += () => { onClick(); _expanded = false; Relayout(); };
+            }
+            button.gameObject.SetActive(visible);
+            if (!visible) return;
+            button.SetSelected(selected);
+            button.Show(texts != null ? texts.Get(key) : key, values, x, y, width, height);
         }
 
         private void BuildOptions(IVoiceSettingsPort port)
