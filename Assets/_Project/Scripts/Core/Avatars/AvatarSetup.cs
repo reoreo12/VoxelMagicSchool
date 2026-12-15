@@ -33,6 +33,11 @@ namespace VoxelMagic.Core
         [Tooltip("던지기를 뒤집은 클립")]
         [SerializeField] private AnimationClip _fishHook;
         [SerializeField] private AnimationClip _water;
+        [Tooltip("주문: 손 당기기 / 유지(반복) / 뻗기 / 되돌리기(당기기를 뒤집은 클립)")]
+        [SerializeField] private AnimationClip _spellRaise;
+        [SerializeField] private AnimationClip _spellHold;
+        [SerializeField] private AnimationClip _spellRelease;
+        [SerializeField] private AnimationClip _spellLower;
 
         [Header("2D 버전 (있으면 복도에서 2D/3D 전환)")]
         [SerializeField] private SpriteCharacterSet _sprites;
@@ -65,6 +70,10 @@ namespace VoxelMagic.Core
                 case CharacterActionId.FishReelBack: return _fishReelBack;
                 case CharacterActionId.FishHook: return _fishHook;
                 case CharacterActionId.Water: return _water;
+                case CharacterActionId.SpellRaise: return _spellRaise;
+                case CharacterActionId.SpellHold: return _spellHold;
+                case CharacterActionId.SpellRelease: return _spellRelease;
+                case CharacterActionId.SpellLower: return _spellLower;
                 default: return null;
             }
         }

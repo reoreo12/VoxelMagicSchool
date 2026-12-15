@@ -22,6 +22,8 @@ namespace VoxelMagic.Gameplay
         public bool IsBound => _context != null && _judge != null;
         public bool IsCasting => _context != null && _context.SpellGate.IsCasting;
 
+        /// <summary>시전을 시작했을 때 (입력 종류). 연출(SpellCastPresenter)이 손을 올린다.</summary>
+        public event Action<SpellInputKind> Began;
         /// <summary>판정이 끝날 때마다 (성공·실패·취소 모두).</summary>
         public event Action<SpellAttempt> Resolved;
         /// <summary>지속 시간이 없는 주문이 성공했을 때 (불꽃 등, 효과 쪽이 받는다).</summary>
@@ -44,6 +46,7 @@ namespace VoxelMagic.Gameplay
             _castTimer = 0f;
             _resultTimer = 0f;
             _context.SpellChannel.SetState(state, input);
+            Began?.Invoke(input);
             return true;
         }
 

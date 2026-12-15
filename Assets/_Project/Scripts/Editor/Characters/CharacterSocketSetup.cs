@@ -144,7 +144,7 @@ namespace VoxelMagic.EditorTools
             return prefab;
         }
 
-        private static SocketProfile FindProfileFor(GameObject modelInstance)
+        internal static SocketProfile FindProfileFor(GameObject modelInstance)
         {
             var source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(modelInstance);
             var avatar = AssetDatabase.FindAssets("t:AvatarSetup")

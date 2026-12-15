@@ -27,6 +27,10 @@ MonoBehaviour:
   _fishReelBack: {fileID: 7400000, guid: beb67c7df826fe14b8eda522866bf11b, type: 2}
   _fishHook: {fileID: 7400000, guid: 52199165374c47a4c80cda44c0d8c864, type: 2}
   _water: {fileID: -203655887218126122, guid: d78021bcd5e1d3d47b54ba1c29c2365d, type: 3}
+  _spellRaise: {fileID: -203655887218126122, guid: 3047b86d8eee0a44b83cd71575012c05, type: 3}
+  _spellHold: {fileID: 4061839508520268033, guid: 3047b86d8eee0a44b83cd71575012c05, type: 3}
+  _spellRelease: {fileID: -2061910772549006292, guid: 3047b86d8eee0a44b83cd71575012c05, type: 3}
+  _spellLower: {fileID: 7400000, guid: 6a045e5b53d143f4db3233bacaa1a781, type: 2}
   _sprites: {fileID: 11400000, guid: 1116add3f36b4f4438a458fa6ae231a1, type: 2}
   _socketProfile: {fileID: 0}
   _controller: {fileID: 22100000, guid: 0ef048993f950a24a9e3be0ceeb44ec2, type: 2}

@@ -15,6 +15,14 @@ namespace VoxelMagic.Core
         /// <summary>낚아채기 (던지기를 뒤집은 클립, 끝나면 Idle)</summary>
         FishHook,
         /// <summary>지팡이로 물 주기 (끝나면 Idle)</summary>
-        Water
+        Water,
+        /// <summary>주문: 손을 뒤로 당기기 (끝나면 Controller가 SpellHold로)</summary>
+        SpellRaise,
+        /// <summary>주문: 당긴 자세 유지 (반복, 듣기·받아쓰기 동안)</summary>
+        SpellHold,
+        /// <summary>주문 성공: 손을 앞으로 뻗고 돌아옴 (이벤트 SpellRelease, 끝나면 Idle)</summary>
+        SpellRelease,
+        /// <summary>주문 실패·취소: 당긴 손 되돌리기 (올리기를 뒤집은 클립, 끝나면 Idle)</summary>
+        SpellLower
     }
 }

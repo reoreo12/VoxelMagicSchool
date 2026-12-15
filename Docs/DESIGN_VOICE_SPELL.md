@@ -508,3 +508,35 @@ Core ──► (없음)
 
 **확인 방법**: 복도 플레이 → HUD·퀵슬롯·책·Esc·Q 동작, 치트 패널 대상 채워짐, V 시전(치트로 배운 뒤 성공 판정), 시전·책 열림 중 이동 막힘, 포털로 텃밭·뒷산 오가며 인벤토리·시각 유지, 다른 4개 씬 회귀 없음, EditMode 테스트.
 
+### 9-13. B4 시전 연출 설계 (2026-12-15 제작 완료 — 실제 V 누르기 확인은 사용자)
+
+**지금 구조 (확인한 것)**
+- 3D 플레이어와 복도 캐릭터 둘 다 같은 `Student_Chibi_v2.overrideController`(공용 `CharacterBase.controller`)를 쓴다 → 시전 상태를 공용 Controller에 한 번 넣으면 두 곳 모두 된다.
+- 동작 추가 방식이 이미 있다: `ClipImportPlan`(파일·프레임 구간·반복·뒤집기·Animation Event 표) → 메뉴 "동작 클립 준비"가 Humanoid로 임포트·자르기 → `CharacterControllerBuilder`가 `CharacterActionId` 상태를 만들고 `AvatarSetup`의 동작 칸을 이름 규칙으로 채움 → `CharacterActionView`가 재생. 낚시·물 주기와 똑같이 끼운다.
+- 클립 후보 측정 (오른손 앞쪽 거리): `Standing 1H Magic Attack 01` 69프레임 — 0~20 손을 뒤로 당김, **25~40 오른손을 앞으로 쭉 뻗음**, 45~69 돌아옴. `Standing 2H Magic Area Attack 02` 98프레임 — 두 손을 함께 휘두르는 동작, 오른손만 뻗는 순간은 없음. → **1H로 결정** (사용자, 기획 "80프레임쯤 오른손 뻗기"에 가장 가까움, 실제 길이 69프레임).
+
+**만드는 것**
+| 무엇 | 어떻게 |
+|---|---|
+| 클립 | `ClipImportPlan`에 1H 파일 한 줄: `SpellRaise` 0~14(뒤로 당기기, 뒤집은 클립도) · `SpellHold` 14~17 반복(당긴 자세 유지) · `SpellRelease` 17~69(뻗고 돌아옴, Animation Event `SpellRelease` ≈ 손이 다 뻗은 27프레임). 프레임 값은 표(데이터)에서 조정 |
+| 동작 Id | `CharacterActionId`에 `SpellRaise`·`SpellHold`·`SpellRelease`·`SpellLower`(= 올림을 뒤집은 클립) 추가, `AvatarSetup` 칸 4개, Controller 연결 Raise→Hold(자동), Release·Lower→Idle(자동). 속도는 `CharacterActionConfig` |
+| `SpellCastPresenter` (Gameplay, 캐릭터에) | `SpellCaster` 상태를 보고 Animator를 튼다: 듣기 시작 → Raise→Hold, 받아쓰는 중 → Hold 유지, 성공 → Release, 실패·취소·시간 초과 → Lower. 3D·복도 공용(`CharacterActionView`는 낚시·물 주기 그대로). 필요하면 `SpellCaster`에 상태 바뀜 이벤트 추가 |
+| 지팡이 꺼내기 | 시전하는 동안 오른손에 지팡이(`Tool_Wand`의 장착물)를 임시로 붙이고, 끝나면 원래 들고 있던 것으로 되돌림(`EquipmentState` Get/Equip/Unequip). 이미 지팡이를 들고 있으면 그대로 |
+| `WandGlow` (지팡이 장착물 프리팹에) | 지팡이 끝(`WandAttachment.Tip`)에 작은 점광원 + 가산 스프라이트. 유지 중 은은하게 깜빡, `SpellRelease` 이벤트 순간 밝게 번쩍 후 사라짐. 색·밝기·시간은 새 `SpellPresentationConfig`(SO) |
+| 복도 | 복도 캐릭터 프리팹(Chibi_v2·Male_v05)에 `SocketHost`·`CharacterEquipment`·`SpellCastPresenter`를 붙여 지팡이도 똑같이 (도구 메뉴로 붙임). 복도 이동 상태 복귀는 `CharacterAnimatorView`가 다시 이어받음 |
+| 에셋 | `Animations/Magic/Lite Magic Pack/` 중 1H 파일만 Humanoid로 임포트 설정을 바꿔 씀. 나머지 13개는 폴더에 두되 **커밋에서 뺀다** (사용자 결정) |
+
+**흐름**: V 누름 → Raise(0.4초쯤) → Hold 반복 + 지팡이 끝 은은한 빛 → 뗌(받아쓰기) Hold 유지 → 성공: Release, 27프레임에 번쩍(B5 효과도 이 순간에 시작할 수 있게 이벤트를 남김) → Idle / 실패: Lower(당긴 손 되돌리기) → Idle. 지팡이는 Idle로 돌아가면 원래대로.
+
+**만들지 않는 것**: 주문 효과(B5), 상체 레이어(전신 동작으로 결정됨, 9-9 #1), 다른 Lite Magic Pack 클립.
+
+**제작 결과 (설계와 다른 점)**
+- 클립 구간 이름은 `Spell Raise`/`Spell Hold`/`Spell Release`(뒤집은 클립 `Spell Raise_Reverse` = SpellLower). 표에 넣는 일은 메뉴 `VoxelMagic/주문/시전 동작 클립 준비 (+ 공용 Controller 다시 만들기)`(`SpellClipSetup`)가 처음 한 번만 하고, 이후 구간 값은 `Data/Avatars/ClipImportPlan` 에셋에서 고친다. 이벤트 시점 10/52 ≈ 0.19 (27프레임).
+- 상태 바뀜 이벤트 대신 `SpellCaster.Began`만 추가 (Resolved는 이미 있음). 듣기·받아쓰기 둘 다 Hold라 상태별 구분이 필요 없었다.
+- 지팡이 되돌림: 주문 동작(Raise/Hold/Release/Lower)에서 빠져나오면 원래 든 것으로 (손에 아무것도 없었으면 비움).
+- 빛 그림은 16×16 도트 원(`Art/Spells/wand_glow.png`, 4단계)·가산 재질 `Art/Materials/WandGlow.mat`(기존 셰이더 `VoxelMagic/Sprite Additive`), 카메라를 향함. 연출 값은 `Data/Spells/SpellPresentationConfig`.
+- 복도는 프리팹 대신 씬의 캐릭터에 붙인다 (`SpellSetupTools.Connect` → `SpellPresentationSetup.Connect`, 5개 씬 연결함). 복도 캐릭터에는 인벤토리 연결 없이 소켓·장착 부품만.
+- 확인(MCP 프레임 넘기기): Creature_Cave·복도 둘 다 시작 → SpellHold + 지팡이 꺼냄 + 빛, 성공 → SpellRelease, 빛 최대 6.9 (뻗는 순간), Idle 복귀 후 지팡이 되돌림. 실패 → SpellLower → Idle. 지팡이를 들고 있을 땐 그대로. 콘솔 에러 0, EditMode 291개 통과.
+
+**확인 방법**: Animation Lab 또는 플레이에서 치트 "시전"·실제 V로 3D(Creature_Cave)·복도 각각 올림·유지·발사·내리기, 지팡이 꺼냄·되돌림(다른 도구를 든 상태 포함), 번쩍이는 시점, 낚시·물 주기 동작 회귀 없음, EditMode 테스트.
+

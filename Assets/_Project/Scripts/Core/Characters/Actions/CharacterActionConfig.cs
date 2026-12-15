@@ -1,4 +1,4 @@
-// 동작 애니메이션 설정: 동작별 재생 속도, 동작으로 들어가고 나올 때 섞는 시간, 물 주기 안전 시간. 플레이 중 바꾸면 다음 동작부터 반영.
+// 동작 애니메이션 설정: 동작별 재생 속도(낚시·물 주기·주문), 동작으로 들어가고 나올 때 섞는 시간, 물 주기 안전 시간. 플레이 중 바꾸면 다음 동작부터 반영.
 using UnityEngine;
 
 namespace VoxelMagic.Core
@@ -11,6 +11,10 @@ namespace VoxelMagic.Core
         [SerializeField, Range(0.1f, 4f)] private float _fishReelSpeed = 1f;
         [SerializeField, Range(0.1f, 4f)] private float _fishHookSpeed = 1f;
         [SerializeField, Range(0.1f, 4f)] private float _waterSpeed = 1f;
+        [Tooltip("주문 손 당기기·되돌리기")]
+        [SerializeField, Range(0.1f, 4f)] private float _spellRaiseSpeed = 1f;
+        [Tooltip("주문 성공 뻗기")]
+        [SerializeField, Range(0.1f, 4f)] private float _spellReleaseSpeed = 1f;
 
         [Header("섞기 (초)")]
         [Tooltip("이동 → 동작, 동작 → 동작으로 넘어갈 때")]
@@ -38,6 +42,9 @@ namespace VoxelMagic.Core
                 case CharacterActionId.FishReelBack: return _fishReelSpeed;
                 case CharacterActionId.FishHook: return _fishHookSpeed;
                 case CharacterActionId.Water: return _waterSpeed;
+                case CharacterActionId.SpellRaise:
+                case CharacterActionId.SpellLower: return _spellRaiseSpeed;
+                case CharacterActionId.SpellRelease: return _spellReleaseSpeed;
                 default: return 1f;
             }
         }

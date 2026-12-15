@@ -47,3 +47,25 @@ MonoBehaviour:
       _events:
       - _id: WaterApply
         _normalizedTime: 0.4
+  - _file: {fileID: 919132149155446097, guid: 3047b86d8eee0a44b83cd71575012c05, type: 3}
+    _segments:
+    - _name: Spell Raise
+      _firstFrame: 0
+      _lastFrame: 14
+      _loop: 0
+      _makeReversed: 1
+      _events: []
+    - _name: Spell Hold
+      _firstFrame: 14
+      _lastFrame: 17
+      _loop: 1
+      _makeReversed: 0
+      _events: []
+    - _name: Spell Release
+      _firstFrame: 17
+      _lastFrame: -1
+      _loop: 0
+      _makeReversed: 0
+      _events:
+      - _id: SpellRelease
+        _normalizedTime: 0.1923077

@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-15 — 음성 주문 B4: 시전 연출 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-13)
+- 시전 클립: Lite Magic Pack `Standing 1H Magic Attack 01.fbx` 하나만 사용(Humanoid 임포트). 나머지 13개는 폴더에만 두고 커밋하지 않음(사용자 결정). `ClipImportPlan`에 당기기 0~14·유지 14~17(반복)·뻗기 17~끝(이벤트 `SpellRelease`) + 당기기 뒤집은 클립
+- 동작 Id `SpellRaise`·`SpellHold`·`SpellRelease`·`SpellLower`, `AvatarSetup` 칸 4개, `CharacterActionConfig` 주문 속도 2개, 공용 Controller 다시 만듦(당기기→유지, 뻗기·되돌리기→Idle). 아바타 6개 Override·데이터에 칸 채움
+- 새 `SpellPresentationConfig`(Core SO)·`WandGlow`(지팡이 끝 점광원 + 도트 빛 그림, 임시 지팡이 프리팹에 붙임)·`SpellCastPresenter`(시전 동안 지팡이 꺼냄·동작·빛). `SpellCaster.Began` 이벤트 추가
+- 도구: 메뉴 `VoxelMagic/주문/시전 동작 클립 준비 (+ 공용 Controller 다시 만들기)`, `SpellSetupTools.Connect`가 연출도 연결(복도 캐릭터에 소켓·장착 부품 추가). 5개 씬 연결
+- 확인: 3D(Creature_Cave)·복도 시작/유지/성공/실패 동작, 지팡이 꺼냄·되돌림, 뻗는 순간 번쩍, 콘솔 에러 0, EditMode 291개 통과. **실제 V 누르기는 직접 확인 필요**
+
 ## 2026-12-15 — 복도에 게임 시스템 연결 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-12)
 - 복도 씬에 `GameBootstrap`(설정은 FarmPond 것 복사)·`UI_Root`·`VoiceSpellService`, 복도 캐릭터에 `SpellCaster`·`VoiceSpellInput`. 복도에서도 HUD·퀵슬롯·책·의뢰 목록·치트 대상·주문 시전이 다른 씬과 같다. 복도에서도 시간이 흐름(사용자 결정)
 - 입력: 새 `GameplayKeyRouter`(퀵슬롯 1~5·Q·Esc·Space·화면 위아래, 3D와 공용) — `GameInputReader`는 이걸 쓰게 옮김(동작 같음), `SideScrollInputReader`는 `IGameContextBinder`·`ISpellCastInput` 추가. SideScroll 맵에 Slot1~5·ToggleTracker·Cancel·Submit·Navigate(W/S·↑/↓) 추가

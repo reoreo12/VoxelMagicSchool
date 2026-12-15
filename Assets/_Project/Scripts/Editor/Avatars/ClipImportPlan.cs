@@ -44,8 +44,9 @@ namespace VoxelMagic.EditorTools
 
             public Segment() { }
 
-            public Segment(string name, int firstFrame, int lastFrame, bool loop, bool makeReversed)
+            public Segment(string name, int firstFrame, int lastFrame, bool loop, bool makeReversed, params EventMark[] events)
             {
+                _events = new List<EventMark>(events);
                 _name = name;
                 _firstFrame = firstFrame;
                 _lastFrame = lastFrame;
@@ -85,5 +86,14 @@ namespace VoxelMagic.EditorTools
         public IReadOnlyList<Source> Sources => _sources;
 
         public void SetSources(IEnumerable<Source> sources) => _sources = new List<Source>(sources);
+
+        /// <summary>같은 파일 줄이 없을 때만 한 줄 더한다. 더했으면 true.</summary>
+        public bool AddSourceIfMissing(Source source)
+        {
+            foreach (var existing in _sources)
+                if (existing.File == source.File) return false;
+            _sources.Add(source);
+            return true;
+        }
     }
 }

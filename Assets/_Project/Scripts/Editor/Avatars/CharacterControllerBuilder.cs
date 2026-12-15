@@ -79,7 +79,8 @@ namespace VoxelMagic.EditorTools
             foreach (var action in Actions)
             {
                 // 기다리기는 반복 자세라 원래 속도로 (던지기 속도가 이어지지 않게).
-                string speed = action == CharacterActionId.FishWait ? null : ActionSpeedParameter;
+                // 주문 유지도 반복 자세라 원래 속도로.
+                string speed = action == CharacterActionId.FishWait || action == CharacterActionId.SpellHold ? null : ActionSpeedParameter;
                 stateByName[action.ToString()] = AddState(machine, action.ToString(), speed, new Vector3(550f, 60f * column++, 0f));
             }
 
@@ -90,6 +91,10 @@ namespace VoxelMagic.EditorTools
             Chain(stateByName, CharacterActionId.FishReelBack.ToString(), CharacterActionId.FishReel.ToString(), 0f);
             Chain(stateByName, CharacterActionId.FishHook.ToString(), CharacterStateId.Idle.ToString(), chain);
             Chain(stateByName, CharacterActionId.Water.ToString(), CharacterStateId.Idle.ToString(), chain);
+            // 주문: 당기기 → 유지(이음새가 같아 0), 뻗기·되돌리기 → Idle
+            Chain(stateByName, CharacterActionId.SpellRaise.ToString(), CharacterActionId.SpellHold.ToString(), 0f);
+            Chain(stateByName, CharacterActionId.SpellRelease.ToString(), CharacterStateId.Idle.ToString(), chain);
+            Chain(stateByName, CharacterActionId.SpellLower.ToString(), CharacterStateId.Idle.ToString(), chain);
 
             EditorUtility.SetDirty(controller);
             return controller;
@@ -138,6 +143,10 @@ namespace VoxelMagic.EditorTools
                 { CharacterActionId.FishReelBack, "Fishing Cast_Reel" + ActionClipTools.ReversedSuffix },
                 { CharacterActionId.FishHook, "Fishing Cast_Throw" + ActionClipTools.ReversedSuffix },
                 { CharacterActionId.Water, "Watering" },
+                { CharacterActionId.SpellRaise, SpellClipNames.Raise },
+                { CharacterActionId.SpellHold, SpellClipNames.Hold },
+                { CharacterActionId.SpellRelease, SpellClipNames.Release },
+                { CharacterActionId.SpellLower, SpellClipNames.Raise + ActionClipTools.ReversedSuffix },
             };
             var clips = AvatarPipeline.ScanClips().Where(c => c.isHuman).Select(c => c.clip).ToList();
             var so = new SerializedObject(setup);
