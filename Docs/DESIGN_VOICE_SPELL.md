@@ -1,6 +1,6 @@
 # 음성 주문 적용 설계
 
-> 상태: A단계(설치 + 테스트 화면 씬) **완료**(2026-12-11 승인·제작). **게임 적용(B단계) 설계 = 9장 (2026-12-15 "제작 시작" 승인). 진행: B1(Core 공통 기반)·B2(시전 지휘자·임시 HUD·치트)·B3(음성 연결) 완료 → 다음 B4(연출). 복도 시전 방법은 미정(복도에 GameContext 없음).** 9장이 2~6장과 다르면 **9장이 우선**이다 (공통 기반을 마법진·과외와 함께 쓰도록 고침)
+> 상태: A단계(설치 + 테스트 화면 씬) **완료**(2026-12-11 승인·제작). **게임 적용(B단계) 설계 = 9장 (2026-12-15 "제작 시작" 승인). 진행: B1·B2·B3 완료(커밋 70de913·312711e·309f422) → 다음 B4(연출). **이어서 할 때는 9-11 "제작 현황과 다음 대화 인수인계"를 먼저 읽기.**** 9장이 2~6장과 다르면 **9장이 우선**이다 (공통 기반을 마법진·과외와 함께 쓰도록 고침)
 > 진행 순서(사용자 결정): **① 테스트 화면 씬만 먼저** 만들고 확인 → ② 그 뒤 실제 플레이 씬에 적용. 과외는 그 다음 Creature_Cave 씬에서
 > 근거: `Docs/VOICE_SPELL_SPEC.md`, STT_Prototype `Assets/VoiceSTT/`(FEATURE_BRIEF · DESIGN · SETUP · TESTING · CHANGELOG)
 > 브랜치: `feature/voice-spell`
@@ -452,3 +452,29 @@ Core ──► (없음)
 
 ### 9-10. [미정] 항목 기본 처리
 8장 표 그대로. 추가: 시계가 없는 씬에서는 시계 조건만 건너뜀(9-3), 마법진 분류의 1·2등 점수 차 규칙은 자리만 두고 꺼 둠(마법진 B에서 점수표 보고 결정).
+
+### 9-11. 제작 현황과 다음 대화 인수인계 (2026-12-15)
+
+**된 것** (자세한 내용은 `CHANGELOG.md` 2026-12-15 항목들)
+- B1 Core 공통 기반(`Core/Spells/`, 세이브 v3 배운 주문), B2 `SpellCaster`·임시 HUD `HUD_SpellCast`·치트 "주문" 탭·데이터 에셋, B3 V 누르고 말하기(`VoiceSpellService`·`VoiceSpellInput`), 시전 중 이동·E·퀵슬롯 막기, 복도 2D/3D 보기 전환 삭제.
+- 계획에 없던 것: 책 **환경 설정 탭에 마이크 드롭다운**(`UI/Book/SettingsBookPage`, 사용자 요청 — `VoiceSettingsView`의 위치를 별도 창 → 책 환경 설정 탭으로 바꿈). 디버그 정보 표시는 처음엔 꺼짐. 창 크기가 바뀌면 책을 다시 가운데로.
+- 원인이었던 것: 마이크를 지정하지 않으면 Unity 기본 장치(목록 첫 번째 = 노트북 내장 마이크)로 녹음돼 인식이 나빴다. 사용자 헤드셋 = `마이크 (HyperX Cloud III Wireless)`.
+
+**남은 단계** (9-8 순서 그대로, 단계마다 플레이 확인 · 보고 · 확인 받기)
+| 단계 | 할 일 | 주의 |
+|---|---|---|
+| B4. 연출 | `C:\Users\reo36\Downloads\Lite Magic Pack`의 시전 클립을 `Assets/_Project/Art/Animations/Magic/`로 복사 (**복사 전에 사용자 확인**), 올림·유지·발사 3구간(프레임 값은 데이터), `CharacterActionId` SpellRaise/Release/Lower, `SpellCastPresenter`(시전 동안 지팡이 꺼냄), `WandGlow` | 3-6. 전신 동작, 복도 `CharacterStateMachine`도 같은 Id |
+| B5. 효과 | `ISpellEffect`·`SpellEffectSet`, 빛나라(3D 머리 점광원 / 복도 가산 스프라이트), 느려져라(낚시는 이미 연결됨 — `SlowSpellFishModifier`, 연출·`ISlowable` 자리), 숨어라(새 셰이더 `Shaders/CharacterHiddenOutline.shader`, 끝나 감 깜빡임, 복도 유리와 그리는 순서 확인) | 3-5·3-7. 효과 상태는 이미 `ActiveSpellEffects`에서 돌고 있음(보이는 것만 없음) |
+| B6. 설정·대체 입력 | 환경 설정 탭에 음성 켬/끔·누르기 방식(꾹/전환) 추가 (`IVoiceSettingsPort`는 이미 구현), F1~F3 `HotkeySpellInput`(음성 끔일 때만), 마이크 없음 안내 확인 | 3-8. 허용 목록 치트는 B2에서 이미 있음 |
+| B7. 점검·보고 | 완료 기준 전체(과외 제외), 실제 음성 테스트, `SpellAttemptLogger`(개발 빌드·에디터만 시도마다 jsonl, 3-9 — 아직 안 만듦), `SETUP`·`CHANGELOG`·`DEBUG_KEYS` 갱신 | 기획서 12장 양식 |
+
+**정해야 할 것**
+- **복도에서 주문을 쓰는 방법**: 복도 씬에는 `GameBootstrap`·`GameContext`가 없어 시전할 곳이 없다. (가) 복도에 기존 부트스트랩·UI 루트를 넣기 (나) 복도 전용 가벼운 시전 연결 (다) 이번엔 복도 빼기 — 사용자 답 대기. SideScroll 맵에 `CastSpell`(V) 액션만 있음. B5 빛나라 복도 효과 전에 정해야 함.
+- 안 배운 주문 실패 문구: 지금은 일반 실패와 같은 "실패 · V로 다시 말하기"(`ui.spell.notLearned`). 따로 알릴지 사용자에게 제안해 둠.
+
+**작업할 때 알아 둘 것**
+- 에디터가 다른 창 뒤에 있으면 플레이 모드 프레임이 멈춘다(Run In Background 꺼짐). MCP로 확인할 때는 `EditorApplication.isPaused = true` + `Step()`으로 프레임을 넘긴다. 끝나면 `isPaused = false`.
+- **사용자가 플레이 중일 때 컴파일하지 않는다** (플레이 중 다시 불러오기로 에러가 쌓임). 컴파일 전에 `EditorApplication.isPlaying` 확인.
+- 주문을 성공시키려면 치트 "주문" 탭 → 전부 배우기(배운 주문 없으면 NotLearned), 2일째 이후(1일째는 시계 멈춤이라 V 무반응).
+- 책 프리팹을 `VoxelMagic/UI/화면 만들기/책`으로 다시 만들면 UI 임포트 규칙이 아이콘 .meta를 바꾼다 → 이번 작업과 무관하면 되돌린다.
+

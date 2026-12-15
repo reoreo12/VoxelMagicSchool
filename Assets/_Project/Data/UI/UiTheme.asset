@@ -216,6 +216,7 @@ MonoBehaviour:
     _rowTextInset: 5
     _headerGap: 4
     _checkboxGap: 4
+    _checkboxNudgeY: -2
     _titleLineGap: 3
     _titleGap: 6
     _detailTitleStyle: 1

@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-15 — 의뢰 페이지 체크 상자 높이 맞춤 · 음성 주문 인수인계 (브랜치 `feature/voice-spell`)
+- 책 "수락한 의뢰" 페이지의 "화면에 의뢰 목록 표시" 체크 상자가 글자보다 2px 아래로 보이던 것: 글자 줄 높이에 아래 여백이 있어서. 테마 값 `Book.CheckboxNudgeY`(기본 -2, `UiTheme.asset`) 추가해 위로 올림. 확인: 상자 중심과 글자 획 중심 차이 0.5px
+- `DESIGN_VOICE_SPELL.md` 9-11 "제작 현황과 다음 대화 인수인계" 추가 (남은 B4~B7, 정할 것, 작업 요령)
+
 ## 2026-12-15 — 마이크 드롭다운: 왼쪽 정렬 · 지금 장치는 바탕색으로 (브랜치 `feature/voice-spell`)
 - 드롭다운 글자를 왼쪽 정렬로 (`BookMenuButton.SetLabelPadding(padding, alignLeft)`)
 - 지금 쓰는 장치 표시를 이름 앞 `●`에서 진한 바탕(누른 버튼 그림)으로 바꿈 (사용자 요청: 장치 이름 일부처럼 보임). `BookMenuButton.SetSelected` 추가, 문구 `ui.book.settings.micSelected` 삭제

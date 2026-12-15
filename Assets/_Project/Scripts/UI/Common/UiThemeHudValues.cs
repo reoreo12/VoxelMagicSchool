@@ -238,6 +238,7 @@ namespace VoxelMagic.UI
         [SerializeField, Tooltip("칸 안 글자 왼쪽 여백")] private int _rowTextInset = 5;
         [SerializeField, Tooltip("머리(수락한 의뢰(n)) 아래 구분선까지")] private int _headerGap = 4;
         [SerializeField, Tooltip("체크 상자와 글자 사이")] private int _checkboxGap = 4;
+        [SerializeField, Tooltip("체크 상자 세로 보정(px, 음수 = 위로). 글자 줄 높이엔 아래 여백이 있어 줄 가운데에 두면 상자가 글자보다 내려가 보인다")] private int _checkboxNudgeY = -2;
         [SerializeField, Tooltip("본문 제목 → 구분선 사이")] private int _titleLineGap = 3;
         [SerializeField, Tooltip("구분선 → 대사 사이")] private int _titleGap = 6;
         [SerializeField, Tooltip("오른쪽 본문 제목 글자 (갈무리11 굵게 12px)")] private UiTextStyle _detailTitleStyle = UiTextStyle.BodyBold;
@@ -307,6 +308,7 @@ namespace VoxelMagic.UI
         public int RowTextInset => _rowTextInset;
         public int HeaderGap => _headerGap;
         public int CheckboxGap => _checkboxGap;
+        public int CheckboxNudgeY => _checkboxNudgeY;
         public int TitleGap => _titleGap;
         public int TitleLineGap => _titleLineGap;
         public UiTextStyle DetailTitleStyle => _detailTitleStyle;

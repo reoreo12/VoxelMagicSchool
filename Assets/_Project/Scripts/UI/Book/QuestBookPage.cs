@@ -144,7 +144,7 @@ namespace VoxelMagic.UI
             {
                 _showHud.ApplyTheme();
                 var box = Vector2Int.RoundToInt(((RectTransform)_showHud.transform).sizeDelta);
-                PixelLayout.PlaceTopLeft((RectTransform)_showHud.transform, 0, toggleY + PixelLayout.CenterOffset(toggleHeight, box.y), 0, 0);
+                PixelLayout.PlaceTopLeft((RectTransform)_showHud.transform, 0, toggleY + PixelLayout.CenterOffset(toggleHeight, box.y) + values.CheckboxNudgeY, 0, 0);
                 _showHudLabel.SetStyle(UiTextStyle.Small); // 체크 상자(12px)와 비슷한 크기 (갈무리9 10px)
                 if (theme.Texts != null) _showHudLabel.SetText(theme.Texts.Get(UiTextKeys.BookQuestShowHud));
                 int labelX = box.x + values.CheckboxGap;
