@@ -84,7 +84,6 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             Seed(UiTextKeys.BookSettingsHeader, "환경 설정");
             Seed(UiTextKeys.BookSettingsMic, "음성 주문 마이크");
             Seed(UiTextKeys.BookSettingsMicDefault, "기본 장치");
-            Seed(UiTextKeys.BookSettingsMicSelected, "● {0}");
             Seed(UiTextKeys.BookSettingsMicClosed, "▼ {0}");
             Seed(UiTextKeys.BookSettingsMicOpen, "▲ {0}");
             Seed(UiTextKeys.BookSettingsNoVoice, "이 장소에서는 음성 주문을 쓸 수 없어요.");

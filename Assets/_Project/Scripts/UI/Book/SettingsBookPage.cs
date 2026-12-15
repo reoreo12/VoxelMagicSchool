@@ -1,4 +1,4 @@
-// 책의 "환경 설정" 탭(UI_SPEC 5-2): 왼쪽 = 장 표지, 오른쪽 = 제목 + 음성 주문 마이크 드롭다운(지금 장치 버튼 하나, 누르면 아래로 기본 장치 + 연결된 마이크 목록이 펼쳐짐).
+// 책의 "환경 설정" 탭(UI_SPEC 5-2): 왼쪽 = 장 표지, 오른쪽 = 제목 + 음성 주문 마이크 드롭다운(지금 장치 버튼 하나, 누르면 아래로 기본 장치 + 연결된 마이크 목록이 펼쳐짐, 지금 장치는 진한 바탕).
 // 마이크 목록은 Core의 IVoiceSettingsPort로만 읽고 바꾼다(UI → Core). 버튼은 템플릿 하나를 복제한다. 음성 켬/끔 등은 B6에서 이 페이지에 붙인다.
 using System.Collections.Generic;
 using TMPro;
@@ -91,10 +91,10 @@ namespace VoxelMagic.UI
                     if (listY + h > RightSize.y) break; // 페이지를 넘치면 그만 (장치가 아주 많을 때)
                     var button = ButtonAt(i);
                     string name = OptionName(_options[i], texts);
-                    string label = _options[i] == current && texts != null ? string.Format(texts.Get(UiTextKeys.BookSettingsMicSelected), name) : name;
                     button.gameObject.SetActive(true);
                     button.transform.SetAsLastSibling();
-                    button.Show(label, values, 0, listY, width, h);
+                    button.SetSelected(_options[i] == current); // 지금 장치는 진한 바탕
+                    button.Show(name, values, 0, listY, width, h);
                     listY += h;
                     shown++;
                 }
@@ -131,7 +131,7 @@ namespace VoxelMagic.UI
             if (_dropdown != null) return _dropdown;
             _dropdown = Instantiate(_deviceTemplate, _deviceTemplate.transform.parent);
             _dropdown.name = "DeviceDropdown";
-            if (Theme != null) _dropdown.SetLabelPadding(Theme.Book.TextButtonPadding.x);
+            if (Theme != null) _dropdown.SetLabelPadding(Theme.Book.TextButtonPadding.x, alignLeft: true);
             _dropdown.SetLabelStyles(UiTextStyle.Small, UiTextStyle.Small); // 드롭다운은 작은 글자 (사용자 요청)
             _dropdown.Clicked += () => { _expanded = !_expanded; Relayout(); };
             return _dropdown;
@@ -143,7 +143,7 @@ namespace VoxelMagic.UI
             {
                 var copy = Instantiate(_deviceTemplate, _deviceTemplate.transform.parent);
                 copy.name = $"Device{_buttons.Count}";
-                if (Theme != null) copy.SetLabelPadding(Theme.Book.TextButtonPadding.x);
+                if (Theme != null) copy.SetLabelPadding(Theme.Book.TextButtonPadding.x, alignLeft: true);
                 copy.SetLabelStyles(UiTextStyle.Small, UiTextStyle.Small);
                 int option = _buttons.Count;
                 copy.Clicked += () => Choose(option);

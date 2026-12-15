@@ -20,6 +20,8 @@ namespace VoxelMagic.UI
         private bool _interactable = true;
         private Color _disabledColor;
         private int _labelPadding;
+        private bool _alignLeft;
+        private bool _selected;
         private UiTextStyle _normalStyle = UiTextStyle.Body;
         private UiTextStyle _hoverStyle = UiTextStyle.BodyBold;
 
@@ -35,10 +37,19 @@ namespace VoxelMagic.UI
             Refresh();
         }
 
-        /// <summary>글자 칸 좌우 여백(px). 긴 글자가 버튼 끝에 닿지 않고 … 로 잘리게 할 때 (드롭다운 등).</summary>
-        public void SetLabelPadding(int padding)
+        /// <summary>글자 칸 좌우 여백(px). 긴 글자가 버튼 끝에 닿지 않고 … 로 잘리게 할 때. alignLeft면 가운데 대신 왼쪽 여백에 붙인다 (드롭다운).</summary>
+        public void SetLabelPadding(int padding, bool alignLeft = false)
         {
             _labelPadding = Mathf.Max(0, padding);
+            _alignLeft = alignLeft;
+            Refresh();
+        }
+
+        /// <summary>고른 항목 표시: 누른 그림(진한 바탕)을 계속 보인다 (드롭다운의 지금 장치 등).</summary>
+        public void SetSelected(bool selected)
+        {
+            if (_selected == selected) return;
+            _selected = selected;
             Refresh();
         }
 
@@ -63,7 +74,7 @@ namespace VoxelMagic.UI
         private void Refresh()
         {
             if (_values == null) return;
-            _background.sprite = _values.PageButton(_hover, _pressed);
+            _background.sprite = _values.PageButton(_hover, _pressed || _selected);
             _background.type = Image.Type.Sliced;
             _background.enabled = _background.sprite != null;
             _background.raycastTarget = true;
@@ -82,18 +93,18 @@ namespace VoxelMagic.UI
             var rect = (RectTransform)_label.transform;
             PixelLayout.PlaceTopLeft(rect, 0, 0, size.x - _labelPadding * 2, size.y); // 여백만큼 좁혀 … 위치를 정함
             var tmp = _label.GetComponent<TMP_Text>();
-            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.alignment = _alignLeft ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             tmp.ForceMeshUpdate();
             var bounds = tmp.textBounds;
             if (bounds.size.x <= 0f) return;
             // 글자 칸 왼쪽 위(피벗) 기준: 왼쪽 = min.x, 위 = −max.y. 글자 모양의 왼쪽·위 끝이 정수 px에 오도록 칸을 옮긴다
             // (칸 위치는 소수가 될 수 있지만 도트 글자는 화면 격자에 맞는다).
             int glyphWidth = Mathf.RoundToInt(bounds.size.x), glyphHeight = Mathf.RoundToInt(bounds.size.y);
-            if ((size.x - glyphWidth) % 2 != 0) size.x -= 1;
+            if (!_alignLeft && (size.x - glyphWidth) % 2 != 0) size.x -= 1; // 왼쪽 정렬은 폭을 줄이지 않아 목록 버튼 폭이 같다
             if ((size.y - glyphHeight) % 2 != 0) size.y -= 1;
             Rect.sizeDelta = size;
             PixelLayout.Stretch(_background.rectTransform);
-            int wantLeft = (size.x - glyphWidth) / 2;
+            int wantLeft = _alignLeft ? _labelPadding : (size.x - glyphWidth) / 2;
             int wantTop = (size.y - glyphHeight) / 2;
             rect.anchoredPosition = new Vector2(wantLeft - bounds.min.x, -(wantTop - (-bounds.max.y)));
         }

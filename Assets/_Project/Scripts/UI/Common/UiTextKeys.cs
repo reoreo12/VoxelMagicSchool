@@ -59,8 +59,6 @@ namespace VoxelMagic.UI
         public const string BookSettingsMic = "ui.book.settings.mic";
         /// <summary>"기본 장치" — 장치를 고르지 않음</summary>
         public const string BookSettingsMicDefault = "ui.book.settings.micDefault";
-        /// <summary>"● {0}" — 지금 쓰는 마이크 표시, {0} 장치 이름</summary>
-        public const string BookSettingsMicSelected = "ui.book.settings.micSelected";
         /// <summary>"▼ {0}" — 닫힌 드롭다운, {0} 지금 장치</summary>
         public const string BookSettingsMicClosed = "ui.book.settings.micClosed";
         /// <summary>"▲ {0}" — 펼친 드롭다운</summary>

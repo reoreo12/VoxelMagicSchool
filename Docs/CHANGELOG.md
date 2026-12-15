@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-15 — 마이크 드롭다운: 왼쪽 정렬 · 지금 장치는 바탕색으로 (브랜치 `feature/voice-spell`)
+- 드롭다운 글자를 왼쪽 정렬로 (`BookMenuButton.SetLabelPadding(padding, alignLeft)`)
+- 지금 쓰는 장치 표시를 이름 앞 `●`에서 진한 바탕(누른 버튼 그림)으로 바꿈 (사용자 요청: 장치 이름 일부처럼 보임). `BookMenuButton.SetSelected` 추가, 문구 `ui.book.settings.micSelected` 삭제
+- 확인: 펼친 목록에서 HyperX 줄만 진한 바탕, 콘솔 에러 없음
+
 ## 2026-12-15 — 드롭다운 작은 글씨 · 디버그 표시 기본 끔 · 창 크기 바뀌면 책 가운데로 (브랜치 `feature/voice-spell`)
 - 마이크 드롭다운과 펼친 목록 글자를 작은 글씨(`Small`)로: `BookMenuButton.SetLabelStyles(보통, 마우스 올림)` 추가
 - 디버그 정보 표시(`DebugOverlay`)를 처음엔 꺼 둠 (사용자 요청). 치트 패널의 오버레이 버튼으로 켬

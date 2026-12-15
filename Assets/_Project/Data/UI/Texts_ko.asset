@@ -99,8 +99,6 @@ MonoBehaviour:
     _text: "\uC74C\uC131 \uC8FC\uBB38 \uB9C8\uC774\uD06C"
   - _key: ui.book.settings.micDefault
     _text: "\uAE30\uBCF8 \uC7A5\uCE58"
-  - _key: ui.book.settings.micSelected
-    _text: "\u25CF {0}"
   - _key: ui.book.settings.noVoice
     _text: "\uC774 \uC7A5\uC18C\uC5D0\uC11C\uB294 \uC74C\uC131 \uC8FC\uBB38\uC744
       \uC4F8 \uC218 \uC5C6\uC5B4\uC694."
