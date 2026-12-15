@@ -1,5 +1,8 @@
 # 변경 기록
 
+## 2026-12-15 — 음성 주문 제작 보고서
+- `Docs/VOICE_SPELL_REPORT.md`: 기획 담당에게 주는 요약 — 단계별 결과, 기획서와 달라진 것, 주문 기본값, 완료 기준 결과, [미정] 임시 처리, 미룬 것(B5), 다른 기획서로 넘기는 것, 기획 쪽 질문
+
 ## 2026-12-15 — 음성 주문 B7: 시전 기록 · 완료 기준 점검 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-15)
 - Core `SpellAttemptRecord`(jsonl 한 줄)·`SpellLogSummary`(성공률·실패 이유·받아쓰기 시간·첫 시전), Gameplay `SpellAttemptLogger`(플레이어, `SpellCaster.Resolved` + 음성은 직전 받아쓰기 결과), 에디터 `SpellLogMenu`(기록 요약·폴더 열기). 위치·켜고 끄기는 `SETUP.md`
 - `SpellSetupTools.Connect`가 기록기도 붙임 → 5개 플레이 씬 연결(씬 조명 값 그대로인 것 확인)
