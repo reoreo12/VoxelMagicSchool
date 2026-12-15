@@ -1,6 +1,5 @@
-// 새 Input System의 SideScroll 맵(A/D·←/→, Shift, P, V, C, N, E)을 읽는 유일한 곳. 이동은 MoveIntent로 바꾸고,
-// P는 도트 렌더링, V는 2D/3D 캐릭터, C는 카메라 고정/부드럽게, N은 낮/밤을 바꾸며, E는 InteractPressed로 알린다.
-// W/S는 바인딩 자체가 없다.
+// 복도 씬의 SideScroll 액션 맵을 읽는 곳. 이동은 MoveIntent로(화면이 열렸거나 주문 시전 중이면 멈춤), E·V는 이벤트로 알리고,
+// P 도트 렌더링·C 카메라·N 낮/밤은 복도 상태로, 퀵슬롯·Q·Esc·Space·W/S 화면 선택은 GameplayKeyRouter(3D와 공용)로 보낸다.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,7 +7,7 @@ using VoxelMagic.Core;
 
 namespace VoxelMagic.Gameplay
 {
-    public sealed class SideScrollInputReader : MonoBehaviour, ISideScrollBinder
+    public sealed class SideScrollInputReader : MonoBehaviour, ISideScrollBinder, IGameContextBinder, ISpellCastInput
     {
         private const float AxisDeadZone = 0.5f;
 
@@ -19,10 +18,17 @@ namespace VoxelMagic.Gameplay
         private InputAction _move;
         private InputAction _run;
         private SideScrollContext _context;
+        private GameContext _game;
 
         public event Action InteractPressed;
+        public event Action CastSpellPressed;
+        public event Action CastSpellReleased;
+
+        /// <summary>창이 열렸거나 주문 시전 중이라 캐릭터가 움직이면 안 되는지 (3D PlayerMover와 같은 규칙).</summary>
+        public bool BlocksMovement => _game != null && (_game.Screens.BlocksGameplay || _game.SpellGate.IsCasting);
 
         public void Bind(SideScrollContext context) => _context = context;
+        public void Bind(GameContext context) => _game = context;
 
         private void Awake()
         {
@@ -33,6 +39,10 @@ namespace VoxelMagic.Gameplay
             _map.FindAction("ToggleCameraFollow", true).performed += _ => _context?.CameraFollow.Toggle();
             _map.FindAction("ToggleNight", true).performed += _ => _context?.TimeOfDay.Toggle();
             _map.FindAction("Interact", true).performed += _ => InteractPressed?.Invoke();
+            var cast = _map.FindAction("CastSpell", true);
+            cast.started += _ => CastSpellPressed?.Invoke();
+            cast.canceled += _ => CastSpellReleased?.Invoke();
+            new GameplayKeyRouter(_map, () => _game, "Navigate"); // 액션 이벤트가 붙잡고 있어 따로 보관하지 않음
         }
 
         private void OnEnable()
@@ -56,6 +66,7 @@ namespace VoxelMagic.Gameplay
 
         public MoveIntent Read()
         {
+            if (BlocksMovement) return new MoveIntent(0, false);
             float axis = _move.ReadValue<float>();
             int direction = axis > AxisDeadZone ? 1 : axis < -AxisDeadZone ? -1 : 0;
             return new MoveIntent(direction, _run.IsPressed());

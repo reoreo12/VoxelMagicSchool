@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 2026-12-15 — 복도에 게임 시스템 연결 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-12)
+- 복도 씬에 `GameBootstrap`(설정은 FarmPond 것 복사)·`UI_Root`·`VoiceSpellService`, 복도 캐릭터에 `SpellCaster`·`VoiceSpellInput`. 복도에서도 HUD·퀵슬롯·책·의뢰 목록·치트 대상·주문 시전이 다른 씬과 같다. 복도에서도 시간이 흐름(사용자 결정)
+- 입력: 새 `GameplayKeyRouter`(퀵슬롯 1~5·Q·Esc·Space·화면 위아래, 3D와 공용) — `GameInputReader`는 이걸 쓰게 옮김(동작 같음), `SideScrollInputReader`는 `IGameContextBinder`·`ISpellCastInput` 추가. SideScroll 맵에 Slot1~5·ToggleTracker·Cancel·Submit·Navigate(W/S·↑/↓) 추가
+- 새 `ISpellCastInput`(V 누름·뗌): `VoiceSpellInput._input` 타입을 이것으로(기존 4개 씬 연결 유지 확인). `SpellSetupTools.Connect`가 복도 캐릭터도 처리
+- 화면이 열렸거나 시전 중이면 복도 이동·E 막음, 창이 열려 있으면 E = 화면 진행. `GameBootstrap._playerInteractor`는 없어도 됨
+- 복도 개발 패널(도트·카메라 고정·밤·상태 표시)을 치트 패널 "복도" 탭(`Debug/CorridorCheats`)으로 옮김(사용자 결정), 화면 패널·`SideScrollHintView` 삭제, 상태 적용은 `PixelRenderLink`. `CorridorConfig._showStateDebug` 삭제. 조작법은 복도 HUD의 `ControlsHintView`(문구 `SideScrollTexts.ControlsHint`)
+- 도구: 메뉴 `VoxelMagic/복도/게임 시스템 연결 (부트스트랩·UI·주문)`(`CorridorGameSetup`), "복도 씬 다시 만들기"도 끝에 부름
+- 확인(복도 플레이): HUD·조작법·책(메뉴) 표시, 시계 흐름, 주문 일반 시전 성공, 시전 중·책 열림 중 이동 막힘, 치트 "복도" 탭·상태 줄 표시. 5개 씬 VoiceSpellInput 연결·빠진 스크립트 0. EditMode 291개 통과. **키 입력은 시험 도구로 흉내가 안 돼(기존 P 키도 같음) 직접 눌러 확인 필요**
+- 글꼴 보조 파일 3개(Galmuri Fallback)는 새 글자 표시로 자동 추가
+
 ## 2026-12-15 — 의뢰 페이지 체크 상자 높이 맞춤 · 음성 주문 인수인계 (브랜치 `feature/voice-spell`)
 - 책 "수락한 의뢰" 페이지의 "화면에 의뢰 목록 표시" 체크 상자가 글자보다 2px 아래로 보이던 것: 글자 줄 높이에 아래 여백이 있어서. 테마 값 `Book.CheckboxNudgeY`(기본 -2, `UiTheme.asset`) 추가해 위로 올림. 확인: 상자 중심과 글자 획 중심 차이 0.5px
 - `DESIGN_VOICE_SPELL.md` 9-11 "제작 현황과 다음 대화 인수인계" 추가 (남은 B4~B7, 정할 것, 작업 요령)

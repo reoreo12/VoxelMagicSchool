@@ -9,7 +9,8 @@ namespace VoxelMagic.Gameplay
 {
     public sealed class VoiceSpellInput : MonoBehaviour, IGameContextBinder
     {
-        [SerializeField] private GameInputReader _input;
+        [SerializeField, Tooltip("V 누름·뗌을 알리는 입력 리더 (ISpellCastInput: 3D GameInputReader / 복도 SideScrollInputReader)")]
+        private MonoBehaviour _input;
         [SerializeField] private SpellCaster _caster;
 
         private readonly JamoSimilarityAdapter _similarity = new JamoSimilarityAdapter();
@@ -39,16 +40,16 @@ namespace VoxelMagic.Gameplay
 
         private void OnEnable()
         {
-            if (_input == null) return;
-            _input.CastSpellPressed += OnPressed;
-            _input.CastSpellReleased += OnReleased;
+            if (!(_input is ISpellCastInput input)) return;
+            input.CastSpellPressed += OnPressed;
+            input.CastSpellReleased += OnReleased;
         }
 
         private void OnDisable()
         {
-            if (_input == null) return;
-            _input.CastSpellPressed -= OnPressed;
-            _input.CastSpellReleased -= OnReleased;
+            if (!(_input is ISpellCastInput input)) return;
+            input.CastSpellPressed -= OnPressed;
+            input.CastSpellReleased -= OnReleased;
         }
 
         private void OnDestroy()

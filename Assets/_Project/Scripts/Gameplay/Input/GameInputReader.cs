@@ -1,5 +1,5 @@
-// 새 Input System 액션을 읽는 유일한 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)·V(주문)는 이벤트로 내보내고, 나머지 키는 Core 명령으로 바꾼다.
-// 주문 시전 중(SpellCastGate.IsCasting)에는 퀵슬롯 키를 무시한다 (이동·E는 받는 쪽이 막음).
+// 3D 씬의 Gameplay 액션 맵을 읽는 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)·V(주문)는 이벤트로 내보내고,
+// 퀵슬롯·Q·Esc·Space·화면 선택은 GameplayKeyRouter(복도와 공용)가 Core 명령으로 바꾼다.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,7 +7,7 @@ using VoxelMagic.Core;
 
 namespace VoxelMagic.Gameplay
 {
-    public sealed class GameInputReader : MonoBehaviour, IGameContextBinder
+    public sealed class GameInputReader : MonoBehaviour, IGameContextBinder, ISpellCastInput
     {
         [SerializeField] private InputActionAsset _actions;
         [SerializeField] private string _mapName = "Gameplay";
@@ -15,9 +15,7 @@ namespace VoxelMagic.Gameplay
         private InputActionMap _map;
         private InputAction _move;
         private InputAction _run;
-        private InputAction[] _slots;
         private GameContext _context;
-        private int _navigateHeld; // 화면이 열려 있을 때 위·아래 키를 한 번 누를 때 한 칸만 움직이게
 
         public event Action InteractPressed;
         /// <summary>V(주문) 누름·뗌.</summary>
@@ -37,25 +35,12 @@ namespace VoxelMagic.Gameplay
             _map = _actions.FindActionMap(_mapName, throwIfNotFound: true);
             _move = _map.FindAction("Move", true);
             _run = _map.FindAction("Run", true);
-            _slots = new InputAction[5];
-            for (int i = 0; i < _slots.Length; i++)
-            {
-                int index = i;
-                _slots[i] = _map.FindAction($"Slot{i + 1}", true);
-                _slots[i].performed += _ => { if (_context != null && !_context.SpellGate.IsCasting) _context.Inventory.Select(index); };
-            }
+            new GameplayKeyRouter(_map, () => _context, "Move"); // 액션 이벤트가 붙잡고 있어 따로 보관하지 않음
             _map.FindAction("Interact", true).performed += _ => InteractPressed?.Invoke();
             var cast = _map.FindAction("CastSpell", true);
             cast.started += _ => CastSpellPressed?.Invoke();
             cast.canceled += _ => CastSpellReleased?.Invoke();
             _map.FindAction("Scroll", true).performed += OnScroll;
-            _map.FindAction("ToggleTracker", true).performed += _ => _context?.Hud.ToggleQuestList();
-            _map.FindAction("Cancel", true).performed += _ => OnCancel();
-            // Space: 열린 화면 진행(대사 넘기기 등, UI_SPEC 6-1). E는 PlayerInteractor가 같은 Submit으로 보낸다.
-            _map.FindAction("Submit", true).performed += _ => { if (_context != null && _context.Screens.HasAny) _context.Screens.Submit(); };
-            // 화면이 열려 있으면 W/S·↑/↓ = 선택지 위·아래 (대사창 선택지 등). 누른 방향이 바뀔 때만 한 칸.
-            _move.performed += OnMoveForScreens;
-            _move.canceled += OnMoveForScreens;
         }
 
         private void OnEnable()
@@ -85,24 +70,6 @@ namespace VoxelMagic.Gameplay
             if (_context.Fishing.State == FishingState.Minigame) _context.Fishing.Scroll(Mathf.Sign(value));
             // 마우스가 퀵슬롯 같은 HUD 위에 있으면 휠은 그 HUD가 쓴다(칸 바꾸기). 게임 화면 위일 때만 카메라 줌.
             else if (!_context.Screens.HasAny && !_context.Hud.IsPointerOverScrollHud) ZoomRequested?.Invoke(Mathf.Sign(value));
-        }
-
-        private void OnMoveForScreens(InputAction.CallbackContext ctx)
-        {
-            float y = ctx.ReadValue<Vector2>().y;
-            int dir = y > 0.5f ? -1 : y < -0.5f ? 1 : 0; // 위 = 이전 선택지
-            if (dir == _navigateHeld) return;
-            _navigateHeld = dir;
-            if (dir != 0 && _context != null && _context.Screens.HasAny) _context.Screens.Navigate(dir);
-        }
-
-        private void OnCancel()
-        {
-            if (_context == null) return;
-            // ESC는 열린 화면을 맨 위부터 닫고, 없으면 낚시를 취소하고, 그것도 아니면 책(메뉴 탭)을 연다 (UI_SPEC 5-2).
-            if (_context.Screens.Cancel()) return;
-            if (_context.Fishing.IsBusy) _context.Fishing.Cancel();
-            else _context.Screens.RequestMenu();
         }
     }
 }

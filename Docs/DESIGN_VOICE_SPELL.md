@@ -468,6 +468,11 @@ Core ──► (없음)
 | B6. 설정·대체 입력 | 환경 설정 탭에 음성 켬/끔·누르기 방식(꾹/전환) 추가 (`IVoiceSettingsPort`는 이미 구현), F1~F3 `HotkeySpellInput`(음성 끔일 때만), 마이크 없음 안내 확인 | 3-8. 허용 목록 치트는 B2에서 이미 있음 |
 | B7. 점검·보고 | 완료 기준 전체(과외 제외), 실제 음성 테스트, `SpellAttemptLogger`(개발 빌드·에디터만 시도마다 jsonl, 3-9 — 아직 안 만듦), `SETUP`·`CHANGELOG`·`DEBUG_KEYS` 갱신 | 기획서 12장 양식 |
 
+**사용자 결정 (2026-12-15 추가)**
+- 복도에서도 모든 주문을 쓸 수 있게 한다 (효과가 닿을 대상이 없는 주문도 시전·성공은 된다). 연결 방법은 **(가) 복도에 기존 게임 시스템을 그대로** — 다른 씬처럼 치트도 (설계 9-12).
+- 안 배운 주문은 지금처럼 일반 실패와 같은 문구.
+- 시전 클립은 사용자가 `Assets/_Project/Animations/Magic/Lite Magic Pack/`에 직접 넣음 (Animations 폴더는 Art로 옮기지 않음 — 다른 브랜치와 충돌).
+
 **정해야 할 것**
 - **복도에서 주문을 쓰는 방법**: 복도 씬에는 `GameBootstrap`·`GameContext`가 없어 시전할 곳이 없다. (가) 복도에 기존 부트스트랩·UI 루트를 넣기 (나) 복도 전용 가벼운 시전 연결 (다) 이번엔 복도 빼기 — 사용자 답 대기. SideScroll 맵에 `CastSpell`(V) 액션만 있음. B5 빛나라 복도 효과 전에 정해야 함.
 - 안 배운 주문 실패 문구: 지금은 일반 실패와 같은 "실패 · V로 다시 말하기"(`ui.spell.notLearned`). 따로 알릴지 사용자에게 제안해 둠.
@@ -477,4 +482,29 @@ Core ──► (없음)
 - **사용자가 플레이 중일 때 컴파일하지 않는다** (플레이 중 다시 불러오기로 에러가 쌓임). 컴파일 전에 `EditorApplication.isPlaying` 확인.
 - 주문을 성공시키려면 치트 "주문" 탭 → 전부 배우기(배운 주문 없으면 NotLearned), 2일째 이후(1일째는 시계 멈춤이라 V 무반응).
 - 책 프리팹을 `VoxelMagic/UI/화면 만들기/책`으로 다시 만들면 UI 임포트 규칙이 아이콘 .meta를 바꾼다 → 이번 작업과 무관하면 되돌린다.
+
+### 9-12. 복도에 게임 시스템 넣기 (2026-12-15 제작 완료 — 키 직접 누르기 확인은 사용자)
+
+**지금 복도**: `CorridorBootstrap`(복도 전용 `SideScrollContext`: 픽셀·카메라·밤 토글, 안내)만 있고 `GameBootstrap`·`UI_Root`·`VoiceSpellService`가 없다. 씬 이동(`SceneTransition`, 포털 2개, 치트 스폰 지점)은 이미 있다. 치트 패널은 저절로 생기지만 `GameBootstrap`을 못 찾아 대상(인벤토리·주문 등)이 비어 있다.
+
+**하는 일**
+| 무엇 | 어떻게 |
+|---|---|
+| 게임 부트스트랩 | 복도 씬에 `_Bootstrap`에 `GameBootstrap`을 함께 붙임(다른 씬과 같은 설정 에셋). 3D 전용인 `_playerInteractor`는 **없어도 되게**(null이면 건너뜀). 두 부트스트랩은 서로 모름 |
+| UI | `UI_Root` 프리팹을 넣음(HUD·책·퀵슬롯·시전 HUD·의뢰 목록 전부). 복도 자체 `HUD Canvas`(안내 문구·E 안내)는 그대로. 조작 안내는 `ControlsHintView`의 씬 문구 칸에 복도 조작을 넣고, 복도 자체 안내(`SideScrollHintView`)와 겹치면 하나로 합침 |
+| 입력 | 새 일반 클래스 `GameplayKeyRouter`(Gameplay): 퀵슬롯 1~5·Q 의뢰 목록·Esc·Space·화면 위아래 이동을 한 액션 맵에 연결. `GameInputReader`는 이걸 쓰게 옮기고(동작 같음), `SideScrollInputReader`도 `IGameContextBinder`가 되어 같은 걸 씀. 입력 파일 SideScroll 맵에 Slot1~5·ToggleTracker(Q)·Cancel(Esc)·Submit(Space)·Navigate(W/S·↑/↓) 추가. 겹치는 키 없음(P·C·N·V·E·A/D는 그대로) |
+| 이동 막기 | 화면이 열렸거나·시전 중·씬 이동 중이면 `SideScrollInputReader.Read()`가 움직임 없음을 돌려 줌(3D와 같은 규칙). E도 같은 조건에서 무시 |
+| 주문 | 새 인터페이스 `ISpellCastInput`(V 누름·뗌 이벤트)을 두 입력 리더가 구현. `VoiceSpellInput._input` 타입을 `GameInputReader` → 이 인터페이스로(기존 씬 연결은 그대로 유지됨). 복도 캐릭터에 `SpellCaster`·`VoiceSpellInput`, 씬에 `VoiceSpellService`. `SpellSetupTools`의 "시전 연결" 메뉴가 복도 씬도 처리 |
+| 상호작용 | `SideScrollInteractor`가 포털 등에 넘기는 상호작용 정보에 `GameContext`를 넣음(지금은 null) |
+| 치트 | `GameBootstrap`이 생기므로 다른 씬과 같은 치트 패널이 그대로 동작(인벤토리·시계·주문·의뢰…). **복도 개발 패널(픽셀 P·카메라 따라가기 C·밤 N·캐릭터 상태 표시)은 화면에서 없애고 치트 패널 "복도" 탭으로 옮김** (사용자 결정). P·C·N 키는 그대로. 복도가 아닌 씬에서는 탭이 비어 있음 |
+
+**바뀌는 것 (알아 둘 점)**
+- 게임 시계 구동기가 `GameBootstrap`에 붙어 있으므로 **복도에서도 시간이 흐른다**(지금은 복도에서 멈춤). 책을 열면 다른 씬처럼 멈춤.
+- 저장: 복도에서도 씬 이동·종료 때 진행 상태가 저장된다(다른 씬과 같음).
+
+**제작 메모**: 부트스트랩 설정은 `FarmPond`의 것을 복사(Creature_Cave·BackMountain 부트스트랩은 정의 목록 `_catalog`가 비어 있음 — 이전부터, 저장 경고의 원인). 조작법은 `UI_Root`가 아니라 복도 `HUD Canvas`의 `ControlsHint`(다른 씬도 UI_Root 밖에 있음). 도구: 메뉴 `VoxelMagic/복도/게임 시스템 연결`(`CorridorGameSetup`), 복도 씬 다시 만들기도 끝에 이걸 부름.
+
+**만들지 않는 것**: 시전 동작·지팡이(B4에서 복도 `CharacterStateMachine`에 같은 Id로), 주문 효과(B5), 복도에서의 아이템 사용.
+
+**확인 방법**: 복도 플레이 → HUD·퀵슬롯·책·Esc·Q 동작, 치트 패널 대상 채워짐, V 시전(치트로 배운 뒤 성공 판정), 시전·책 열림 중 이동 막힘, 포털로 텃밭·뒷산 오가며 인벤토리·시각 유지, 다른 4개 씬 회귀 없음, EditMode 테스트.
 

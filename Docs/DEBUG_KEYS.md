@@ -20,7 +20,7 @@
 | 씬 | 키 | 기능 | 위치 |
 |---|---|---|---|
 | Creature_Cave | 마우스 왼쪽 클릭 (F8 자유 카메라 중) | 크리처 반응 동작 재생 | `Scripts/Gameplay/Debug/CreatureReactionClickDebug.cs` |
-| Corridor_SideScroll | P | 도트(픽셀) 렌더 켜기/끄기 | `Input/GameControls.inputactions` SideScroll 맵 → `SideScrollInputReader` |
+| Corridor_SideScroll | P | 도트(픽셀) 렌더 켜기/끄기 (치트 패널 "복도" 탭에도: 크기 슬라이더) | `Input/GameControls.inputactions` SideScroll 맵 → `SideScrollInputReader` |
 | Corridor_SideScroll | ~~V~~ | ~~캐릭터 2D/3D 보기 전환~~ | **2026-12-15 삭제** (V = 주문 키, 복도는 3D 모습 그대로) |
 | Corridor_SideScroll | C | 카메라 따라가기 켜기/끄기 | 〃 |
 | Corridor_SideScroll | N | 낮/밤 전환 | 〃 |
@@ -44,13 +44,13 @@
 | 맵 | 키 |
 |---|---|
 | Gameplay (3D) | WASD/방향키 이동, LShift 달리기, E 상호작용, 1~5 퀵슬롯, 휠, Q 추적, Esc 취소, Space 확인 |
-| SideScroll (복도) | A/D·←/→ 이동, LShift 달리기, E 상호작용 (+ 2장의 P·V·C·N) |
+| SideScroll (복도) | A/D·←/→ 이동, LShift 달리기, E 상호작용, V 주문, 1~5 퀵슬롯, Q 의뢰 목록, Esc, Space, W/S·↑/↓ 화면 선택 (2026-12-15 추가, `GameplayKeyRouter`로 3D와 같은 동작) (+ 2장의 P·C·N) |
 
 ## 5. 예정 (음성 주문 작업, `Docs/DESIGN_VOICE_SPELL.md`)
 
 | 키 | 기능 | 상태 |
 |---|---|---|
-| V | 누르고 말하기 (음성 주문) — 3D·복도 공통 | 3D 플레이 씬 4곳 동작 (2026-12-15 B3). 복도는 액션만 있고 아직 연결 안 됨 (복도에 GameContext 없음) |
+| V | 누르고 말하기 (음성 주문) — 3D·복도 공통 | 플레이 씬 5곳 모두 동작 (복도는 2026-12-15 게임 시스템 연결) |
 | F1 / F2 / F3 | 음성을 껐을 때 임시 시전: 빛나라 / 느려져라 / 숨어라 | 설계 (뒷산 디버그 키 삭제로 충돌 없음) |
 | 치트 패널 | 음성 주문 모두 배우기 / 배운 주문 지우기, 이벤트 허용 목록 켜고 끄기 | 설계 |
 

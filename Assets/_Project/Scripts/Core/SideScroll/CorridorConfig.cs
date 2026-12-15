@@ -123,8 +123,6 @@ namespace VoxelMagic.Core
         [Tooltip("복도 벽 그림이 천장 조명을 받는 배율 (0 = 안 받음, 벽에는 바닥 빛 그림만)")]
         [SerializeField, Min(0f)] private float _lampOnWall = 0f;
 
-        [Header("디버그")]
-        [SerializeField] private bool _showStateDebug = true;
 
         public float PixelsPerUnit => _pixelsPerUnit;
         public FilterMode CorridorFilter => _corridorFilter;
@@ -186,6 +184,5 @@ namespace VoxelMagic.Core
         public float CeilingLightIntensity => _ceilingLightIntensity;
         public Color CeilingLightColor => _ceilingLightColor;
         public float LampOnWall => _lampOnWall;
-        public bool ShowStateDebug => _showStateDebug;
     }
 }

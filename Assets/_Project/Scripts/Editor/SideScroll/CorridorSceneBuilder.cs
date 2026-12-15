@@ -37,7 +37,6 @@ namespace VoxelMagic.EditorTools
 
         private static readonly Vector3 LightEuler = new Vector3(30f, 20f, 0f);
         private static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.45f);
-        private static readonly Vector2 PixelPanelSize = new Vector2(280f, 112f);
 
         [MenuItem("VoxelMagic/복도/복도 씬 다시 만들기")]
         private static void BuildFromMenu()
@@ -129,6 +128,8 @@ namespace VoxelMagic.EditorTools
                 Quaternion.identity);
             camera.backgroundColor = startBackdrop.SkyColor;
 
+            // 다른 씬과 같은 게임 시스템(GameBootstrap·UI_Root·주문·치트 대상)을 붙인다 (2026-12-15).
+            CorridorGameSetup.Connect();
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[CorridorSceneBuilder] {ScenePath} 생성 완료 (복도 폭 {bounds.Width:0.##}, 높이 {bounds.Height:0.##})");
         }
@@ -276,7 +277,7 @@ namespace VoxelMagic.EditorTools
         internal static CharacterAnimationConfig LoadOrCreateAnimationConfig() =>
             LoadOrCreate<CharacterAnimationConfig>("CharacterAnimationConfig");
 
-        // 화면 구석 UI: 왼쪽 아래 조작법, 오른쪽 위 현재 상태 (밝은 벽 위에서도 읽히게 반투명 어두운 판을 깐다)
+        // 복도 전용 화면 UI: 도트 렌더링 출력, 아래 가운데 상호작용 안내. 조작법·HUD는 UI_Root, 개발 패널은 치트 "복도" 탭 (2026-12-15)
         private static GameObject BuildHud(TMP_FontAsset font, Camera camera)
         {
             var canvasGo = new GameObject("HUD Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -300,17 +301,7 @@ namespace VoxelMagic.EditorTools
             var pixelView = camera.gameObject.AddComponent<PixelRenderView>();
             pixelView.SetRef("_output", outputImage);
 
-            var hint = HudText("ControlsHint", canvasGo.transform, font, 22, TextAlignmentOptions.TopLeft,
-                Vector2.zero, new Vector2(24f, 24f), new Vector2(360f, 230f));
-            hint.gameObject.AddComponent<SideScrollHintView>().SetRef("_text", hint);
-
-            var state = HudText("StateLabel", canvasGo.transform, font, 22, TextAlignmentOptions.Center,
-                Vector2.one, new Vector2(-24f, -24f), new Vector2(220f, 48f));
-            state.gameObject.AddComponent<StateDebugView>().SetRef("_text", state);
-
-            BuildPixelPanel(canvasGo.transform, font, pixelView);
-            BuildCameraPanel(canvasGo.transform, font);
-            BuildNightPanel(canvasGo.transform, font);
+            camera.gameObject.AddComponent<PixelRenderLink>(); // 도트 렌더링 상태 → 뷰 (설정 패널은 치트 "복도" 탭)
 
             // 아래 가운데: 상호작용 안내 (대상이 있을 때만)
             var prompt = HudText("InteractionPrompt", canvasGo.transform, font, 28, TextAlignmentOptions.Center,
@@ -319,108 +310,6 @@ namespace VoxelMagic.EditorTools
                 .SetRef("_panel", prompt.transform.parent.gameObject).SetRef("_text", prompt);
             return canvasGo;
         }
-
-        // 오른쪽 위 상태 표시 아래: 도트 렌더링 토글 + 도트 크기 슬라이더 + 표시 글자
-        private static void BuildPixelPanel(Transform canvas, TMP_FontAsset font, PixelRenderView view)
-        {
-            var panel = new GameObject("PixelPanel", typeof(RectTransform), typeof(Image));
-            panel.transform.SetParent(canvas, false);
-            panel.GetComponent<Image>().color = HudPanelColor;
-            var rect = (RectTransform)panel.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-24f, -84f);
-            rect.sizeDelta = PixelPanelSize;
-
-            var resources = new DefaultControls.Resources
-            {
-                standard = BuiltinSprite("UISprite"), background = BuiltinSprite("Background"),
-                knob = BuiltinSprite("Knob"), checkmark = BuiltinSprite("Checkmark")
-            };
-
-            var toggleGo = DefaultControls.CreateToggle(resources);
-            toggleGo.name = "PixelToggle";
-            PlaceTopLeft(toggleGo.transform, panel.transform, new Vector2(14f, -10f), new Vector2(PixelPanelSize.x - 28f, 30f));
-            Object.DestroyImmediate(toggleGo.transform.Find("Label").gameObject);
-            PanelText("Label", toggleGo.transform, font, SideScrollTexts.PixelToggle, new Vector2(26f, -2f), new Vector2(PixelPanelSize.x - 54f, 28f));
-            var toggle = toggleGo.GetComponent<Toggle>();
-
-            var sliderGo = DefaultControls.CreateSlider(resources);
-            sliderGo.name = "PixelSlider";
-            PlaceTopLeft(sliderGo.transform, panel.transform, new Vector2(14f, -50f), new Vector2(PixelPanelSize.x - 28f, 20f));
-            var label = PanelText("SizeLabel", panel.transform, font, "", new Vector2(14f, -78f), new Vector2(PixelPanelSize.x - 28f, 28f));
-
-            panel.AddComponent<PixelRenderPanel>()
-                .SetRef("_view", view).SetRef("_toggle", toggle)
-                .SetRef("_slider", sliderGo.GetComponent<Slider>()).SetRef("_label", label);
-        }
-
-        // 도트 렌더링 패널 아래: 카메라 고정 토글 (1번 자리였던 2D/3D 캐릭터 토글은 2026-12-15 삭제, V = 주문)
-        private const float TogglePanelHeight = 50f;
-        private const float PanelGap = 8f;
-
-        private static void BuildNightPanel(Transform canvas, TMP_FontAsset font)
-        {
-            var toggle = BuildTogglePanel("NightTogglePanel", "NightToggle", SideScrollTexts.NightToggle, 2, canvas, font);
-            toggle.transform.parent.gameObject.AddComponent<NightTogglePanel>().SetRef("_toggle", toggle);
-        }
-
-        private static void BuildCameraPanel(Transform canvas, TMP_FontAsset font)
-        {
-            var toggle = BuildTogglePanel("CameraFollowPanel", "CameraToggle", SideScrollTexts.CameraToggle, 1, canvas, font);
-            toggle.transform.parent.gameObject.AddComponent<CameraFollowPanel>().SetRef("_toggle", toggle);
-        }
-
-        // 도트 렌더링 패널 아래에 index번째로 쌓이는, 토글 하나짜리 패널
-        private static Toggle BuildTogglePanel(string panelName, string toggleName, string label, int index,
-            Transform canvas, TMP_FontAsset font)
-        {
-            var panel = new GameObject(panelName, typeof(RectTransform), typeof(Image));
-            panel.transform.SetParent(canvas, false);
-            panel.GetComponent<Image>().color = HudPanelColor;
-            var rect = (RectTransform)panel.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-24f, -84f - PixelPanelSize.y - PanelGap - index * (TogglePanelHeight + PanelGap));
-            rect.sizeDelta = new Vector2(PixelPanelSize.x, TogglePanelHeight);
-
-            var resources = new DefaultControls.Resources
-            {
-                standard = BuiltinSprite("UISprite"), background = BuiltinSprite("Background"), checkmark = BuiltinSprite("Checkmark")
-            };
-            var toggleGo = DefaultControls.CreateToggle(resources);
-            toggleGo.name = toggleName;
-            PlaceTopLeft(toggleGo.transform, panel.transform, new Vector2(14f, -10f), new Vector2(PixelPanelSize.x - 28f, 30f));
-            Object.DestroyImmediate(toggleGo.transform.Find("Label").gameObject);
-            PanelText("Label", toggleGo.transform, font, label, new Vector2(26f, -2f), new Vector2(PixelPanelSize.x - 54f, 28f));
-            return toggleGo.GetComponent<Toggle>();
-        }
-
-        private static TextMeshProUGUI PanelText(string name, Transform parent, TMP_FontAsset font, string content,
-            Vector2 position, Vector2 size)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
-            PlaceTopLeft(go.transform, parent, position, size);
-            var text = go.GetComponent<TextMeshProUGUI>();
-            // 글자보다 폰트를 먼저 정한다 (기본 폰트로 한글을 그리면 TMP 기본 폴백 폰트 파일이 바뀜).
-            text.font = font;
-            text.text = content;
-            text.fontSize = 20;
-            text.color = Color.white;
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-            text.raycastTarget = false;
-            return text;
-        }
-
-        private static void PlaceTopLeft(Transform child, Transform parent, Vector2 position, Vector2 size)
-        {
-            child.SetParent(parent, false);
-            var rect = (RectTransform)child;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-        }
-
-        private static Sprite BuiltinSprite(string file) =>
-            AssetDatabase.GetBuiltinExtraResource<Sprite>($"UI/Skin/{file}.psd");
 
         private static TextMeshProUGUI HudText(string name, Transform canvas, TMP_FontAsset font, float size,
             TextAlignmentOptions alignment, Vector2 corner, Vector2 offset, Vector2 panelSize)

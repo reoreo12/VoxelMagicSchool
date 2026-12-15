@@ -38,6 +38,7 @@ namespace VoxelMagic.Gameplay
         [Header("연결")]
         [Tooltip("이 아래의 모든 IGameContextBinder에 Core를 연결한다")]
         [SerializeField] private List<GameObject> _bindRoots = new List<GameObject>();
+        [Tooltip("3D 플레이어의 상호작용 (복도처럼 없는 씬은 비워 둠)")]
         [SerializeField] private PlayerInteractor _playerInteractor;
 
         public GameContext Context { get; private set; }
@@ -74,7 +75,7 @@ namespace VoxelMagic.Gameplay
                 foreach (var interactable in root.GetComponentsInChildren<IInteractable>(true))
                     registry.Add(interactable);
             }
-            _playerInteractor.Initialize(registry);
+            if (_playerInteractor != null) _playerInteractor.Initialize(registry); // 복도처럼 3D 상호작용이 없는 씬은 비워 둠
         }
 
         private void OnDestroy()

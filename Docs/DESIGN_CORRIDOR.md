@@ -537,6 +537,7 @@ SideScrollCharacter_<이름> (루트)  [SideScrollCharacter] [CharacterAnimatorV
 - 랩의 `LabPixelView`를 게임 쪽 공용 컴포넌트 `PixelRenderView`(Gameplay)로 옮기고, 랩도 같은 컴포넌트를 쓴다 (코드 한 벌). Gameplay·Sandbox asmdef에 `UnityEngine.UI`·Gameplay 참조 추가
 - 켜기/끄기: **P 키** (`GameControls`의 `SideScroll` 맵에 `TogglePixel` 액션 추가 — 기존 `Gameplay` 맵은 그대로)
 - 화면 오른쪽 위 상태 표시 아래 패널: **도트 렌더링 (P) 토글 + 도트 크기 슬라이더(2~8) + `도트 4배 · 480×222` 표시** (사용자 요청으로 슬라이더 추가)
+  - **2026-12-15**: 복도에 게임 시스템(HUD·책·치트)을 넣으면서 이 패널·카메라·밤 토글·상태 표시는 화면에서 없애고 치트 패널 "복도" 탭(`Debug/CorridorCheats`)으로 옮김. 상태 적용은 카메라의 `PixelRenderLink`. 조작법은 `ControlsHintView` (`DESIGN_VOICE_SPELL.md` 9-12)
 - 상태는 Core의 `PixelRenderState`(켜짐·크기, 바뀌면 이벤트) 하나로, P 키와 패널이 같은 상태를 바꾼다. 공용 컴포넌트는 UI 어셈블리의 `PixelRenderView` (화면 출력이라 UI에 둠)
 - 설정(`CorridorConfig`): 시작할 때 켜기 여부, 도트 크기(기본 4)
 - 캐릭터 이동·카메라·패럴랙스·상태 머신은 그대로
