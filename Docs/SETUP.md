@@ -136,6 +136,12 @@ sha256sum Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin   # ae85e4a9…041
 
 - 설정 에셋: `Assets/_Project/Data/Spells/VoiceSttSettings.asset` (Whisper small-q5_1, GPU 켬, 초기 프롬프트 켬, 녹음 키 V, 주문 빛나라·느려져라·숨어라, 예열 2초)
 - 테스트 씬: `Assets/_Project/Scenes/Tools/VoiceSttTest.unity` (빌드 씬 목록에는 넣지 않음). 기록은 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/STTLogs/`
+## 주문 시전 기록 (2026-12-15, 음성 주문 B7)
+- 에디터·개발 빌드에서만, 주문 판정마다 한 줄: `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/SpellLogs/spell_{실행 시각}.jsonl` (저장소 밖, 게임 한 번 켤 때 파일 하나). 출시 빌드는 자동으로 안 씀
+- 끄기: `Assets/_Project/Data/Spells/SpellConfig.asset`의 `Logging Enabled`. 후보 개수는 플레이어의 `SpellAttemptLogger › Max Candidates`
+- 칸: 시각·씬·게임 날짜/시각·입력 종류·받아쓴 글자·고른 주문·유사도·결과·후보·몇 번째 받아쓰기(`voiceIndex`, 1 = 첫 시전)·받아쓰기 ms·전체 지연 ms·녹음 길이·마이크·엔진 오류. 녹음 소리는 저장 안 함
+- 요약: 메뉴 `VoxelMagic/주문/기록 요약 (가장 최근 파일)` / `(모든 파일)` → 콘솔에 주문별 성공률·실패 이유·받아쓰기 평균/최대·첫 시전 ms·마이크. `기록 폴더 열기`
+
 ## 마법진 모듈 (2026-12-14)
 - `Assets/SpellDrawing/` — Mahojin_Prototype(`spelldrawing-prototype`)의 같은 폴더를 .meta째 복사. 추가 패키지·프로젝트 설정 변경 없음. 모듈 문서: 같은 폴더의 `SETUP.md`·`DESIGN.md`·`TESTING.md`·`CHANGELOG.md`
 - 테스트 씬: `Assets/_Project/Scenes/Tools/SpellDrawingTest.unity` (빌드 씬 목록에 넣지 않음). 다시 만들기: `Tools/SpellDrawing/Build Test Scene`

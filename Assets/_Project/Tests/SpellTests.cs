@@ -359,5 +359,55 @@ namespace VoxelMagic.Tests
             Assert.DoesNotThrow(() => SaveMapper.Apply(old, loaded, catalog));
             Assert.AreEqual(0, loaded.Spells.Learned.Count);
         }
+
+        // ── 시전 기록 (B7) ──
+        [Test]
+        public void AttemptRecord_KeepsTopCandidatesSortedAndRoundTrips()
+        {
+            var attempt = new SpellAttempt(SpellInputKind.Voice, "빛나랴", _glow, 0.9f,
+                new List<SpellCandidate> { new SpellCandidate(_slow, 0.2f), new SpellCandidate(_glow, 0.9f), new SpellCandidate(_hide, 0.4f) },
+                SpellCastOutcome.Success);
+            var record = SpellAttemptRecord.From(attempt, new System.DateTime(2026, 12, 15, 10, 0, 0), "Test", 2, "09:30", 2);
+            record.SetVoice(1, 420, 600, 1.2, "Mic", null);
+            var back = JsonUtility.FromJson<SpellAttemptRecord>(JsonUtility.ToJson(record));
+            Assert.AreEqual(_glow.Id, back.spell);
+            Assert.AreEqual(2, back.candidates.Count);
+            Assert.AreEqual(_glow.Id, back.candidates[0].id);
+            Assert.AreEqual(_hide.Id, back.candidates[1].id);
+            Assert.IsTrue(back.IsVoice && back.IsSuccess);
+            Assert.AreEqual(420, back.transcribeMs, 0.001);
+            Assert.AreEqual("Mic", back.mic);
+        }
+
+        private static SpellAttemptRecord VoiceRecord(string spell, SpellCastOutcome outcome, int index, double ms)
+        {
+            var r = new SpellAttemptRecord { input = "Voice", spell = spell, outcome = outcome.ToString() };
+            r.SetVoice(index, ms, ms, 1, "Mic", null);
+            return r;
+        }
+
+        [Test]
+        public void LogSummary_CountsRatesFailuresAndFirstCast()
+        {
+            var records = new List<SpellAttemptRecord>
+            {
+                VoiceRecord("glow", SpellCastOutcome.Success, 1, 900),
+                VoiceRecord("glow", SpellCastOutcome.LowSimilarity, 2, 300),
+                VoiceRecord("slow", SpellCastOutcome.Success, 3, 500),
+                VoiceRecord("slow", SpellCastOutcome.Cancelled, 4, 100),
+                new SpellAttemptRecord { input = "Hotkey", spell = "hide", outcome = "Success" },
+            };
+            var summary = SpellLogSummary.From(records);
+            Assert.AreEqual(4, summary.Total);
+            Assert.AreEqual(3, summary.VoiceAttempts);
+            Assert.AreEqual(2, summary.VoiceSuccesses);
+            Assert.AreEqual("glow", summary.Rows[0].Spell);
+            Assert.AreEqual(0.5f, summary.Rows[0].Rate, 0.001f);
+            Assert.AreEqual(1, summary.Failures["LowSimilarity"]);
+            Assert.AreEqual(900, summary.FirstTranscribeMs, 0.001);
+            Assert.AreEqual(400, summary.LaterAverageTranscribeMs, 0.001);
+            Assert.AreEqual(900, summary.MaxTranscribeMs, 0.001);
+            StringAssert.Contains("Mic", summary.ToReport());
+        }
     }
 }

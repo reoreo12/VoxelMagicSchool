@@ -5493,6 +5493,7 @@ GameObject:
   - component: {fileID: 666342020}
   - component: {fileID: 666342021}
   - component: {fileID: 666342022}
+  - component: {fileID: 666342023}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -5717,6 +5718,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _input: {fileID: 666342009}
   _caster: {fileID: 666342019}
+--- !u!114 &666342023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666342008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce5d4ea860661f340b094e1c09f0879f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _caster: {fileID: 666342019}
+  _maxCandidates: 3
 --- !u!1 &673581847
 GameObject:
   m_ObjectHideFlags: 0

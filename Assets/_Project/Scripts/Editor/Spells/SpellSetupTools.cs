@@ -1,4 +1,4 @@
-// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster·VoiceSpellInput·HotkeySpellInput을,
+// 주문 에디터 도구: 기본 주문 데이터(음성 주문 3개·목록·설정·허용 목록)를 없을 때만 만들고, 플레이 씬의 플레이어에 SpellCaster·VoiceSpellInput·HotkeySpellInput·SpellAttemptLogger를,
 // 씬에 음성 엔진 호스트(VoiceSpellService, 씬 사이 유지·중복은 자기 삭제)를 붙여 연결한다. 시전 연출은 SpellPresentationSetup.
 // 값은 처음 한 번만 채우고 이미 있는 에셋은 덮어쓰지 않는다 (조정한 값 보존).
 using System.Collections.Generic;
@@ -97,6 +97,12 @@ namespace VoxelMagic.EditorTools
             changed |= SetRef(hotkeySo, "_input", input);
             changed |= SetRef(hotkeySo, "_caster", caster);
             hotkeySo.ApplyModifiedPropertiesWithoutUndo();
+
+            var logger = player.GetComponent<SpellAttemptLogger>(); // 시전 기록 (B7, 에디터·개발 빌드만)
+            if (logger == null) { logger = player.gameObject.AddComponent<SpellAttemptLogger>(); changed = true; }
+            var loggerSo = new SerializedObject(logger);
+            changed |= SetRef(loggerSo, "_caster", caster);
+            loggerSo.ApplyModifiedPropertiesWithoutUndo();
 
             var service = Object.FindFirstObjectByType<VoiceSpellService>(FindObjectsInactive.Include);
             if (service == null)

@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-15 — 음성 주문 B7: 시전 기록 · 완료 기준 점검 (브랜치 `feature/voice-spell`, 설계 `DESIGN_VOICE_SPELL.md` 9-15)
+- Core `SpellAttemptRecord`(jsonl 한 줄)·`SpellLogSummary`(성공률·실패 이유·받아쓰기 시간·첫 시전), Gameplay `SpellAttemptLogger`(플레이어, `SpellCaster.Resolved` + 음성은 직전 받아쓰기 결과), 에디터 `SpellLogMenu`(기록 요약·폴더 열기). 위치·켜고 끄기는 `SETUP.md`
+- `SpellSetupTools.Connect`가 기록기도 붙임 → 5개 플레이 씬 연결(씬 조명 값 그대로인 것 확인)
+- 테스트 2개 추가(기록 왕복·요약 계산), EditMode 293개 통과
+- 완료 기준 점검(FarmPond·복도, MCP): 안 배운 주문 NotLearned, 빛나라 다시 걸면 남은 시간 40→60분, 느려져라 → 낚시 속도 배율 0.5, 책·인벤토리·대화·게시판에서 시전 막힘(ScreenOpen)·장면 예외 허용 시 풀림, 게시판 여는 동안 시계·남은 시간 멈춤, 허용 목록 "마법 대결"에서 빛나라 NotAllowed·느려져라 성공, 기록 파일 줄 수·요약 일치, 콘솔 에러 0. 시험으로 생긴 기록 파일은 지움
+- 남음: 실제 음성 테스트(사용자) — 결과를 최종 보고에 채움
+
 ## 2026-12-15 — 스킬 HUD 아이콘 그림 적용 (브랜치 `feature/voice-spell`)
 - `Art/UI/skill_icons`의 32×32 도트 아이콘 3장(빛나라 `skill_icon_brighten`·느려져라 `skill_icon_slow`·숨어라 `skill_icon_hide`)을 스프라이트(Point, 압축 없음, 밉맵 없음)로 가져와 주문 데이터 `_icon`에 넣음. 아이콘이 있으면 임시 글자 아이콘 대신 그림이 나온다
 - `SpellSetupTools.CreateDefaults`가 같은 일을 함(아이콘이 비어 있을 때만, 가져오기 설정도 맞춤)
