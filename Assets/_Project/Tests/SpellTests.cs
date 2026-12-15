@@ -96,14 +96,27 @@ namespace VoxelMagic.Tests
         }
 
         [Test]
-        public void 판정_점수_차_규칙은_켜면_애매함으로_실패()
+        public void 판정_점수_차_규칙은_마법진만_애매함으로_실패()
         {
-            var config = TestAssets.Create<SpellConfig>(("_minMargin", 0.1f));
+            var config = TestAssets.Create<SpellConfig>(("_circleMinMargin", 0.1f));
+            var judge = new SpellCastJudge(config);
             _learned.Learn(_glow);
-            var attempt = new SpellCastJudge(config).Judge(Voice("?", (_glow, 0.8f), (_hide, 0.75f)), _learned, null);
-            Assert.AreEqual(SpellCastOutcome.Ambiguous, attempt.Outcome);
+            var circle = new SpellCastRequest(SpellInputKind.MagicCircle,
+                new[] { new SpellCandidate(_glow, 0.8f), new SpellCandidate(_hide, 0.75f) });
+            Assert.AreEqual(SpellCastOutcome.Ambiguous, judge.Judge(circle, _learned, null).Outcome);
             Assert.AreEqual(SpellCastOutcome.Success,
-                _judge.Judge(Voice("?", (_glow, 0.8f), (_hide, 0.75f)), _learned, null).Outcome, "기본은 점수 차 검사 꺼짐");
+                judge.Judge(Voice("?", (_glow, 0.8f), (_hide, 0.75f)), _learned, null).Outcome, "음성은 점수 차를 보지 않음");
+            var off = TestAssets.Create<SpellConfig>(("_circleMinMargin", 0f));
+            Assert.AreEqual(SpellCastOutcome.Success, new SpellCastJudge(off).Judge(circle, _learned, null).Outcome, "0이면 끔");
+        }
+
+        [Test]
+        public void 판정_입력의_덧붙인_자료는_결과로_그대로_넘어간다()
+        {
+            _learned.Learn(_glow);
+            var payload = new object();
+            var request = new SpellCastRequest(SpellInputKind.MagicCircle, new[] { new SpellCandidate(_glow, 0.9f) }) { Payload = payload };
+            Assert.AreSame(payload, _judge.Judge(request, _learned, null).Payload);
         }
 
         [Test]

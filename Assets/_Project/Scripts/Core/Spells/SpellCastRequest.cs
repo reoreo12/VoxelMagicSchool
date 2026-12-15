@@ -36,6 +36,8 @@ namespace VoxelMagic.Core
         public bool CheckAllowList { get; set; } = true;
         /// <summary>기준값을 이 요청에서만 바꿈 (null이면 SpellConfig).</summary>
         public float? ThresholdOverride { get; set; }
+        /// <summary>입력이 덧붙이는 자료 (마법진: 그린 획·도안별 점수). 판정은 읽지 않고 SpellAttempt로 그대로 넘긴다.</summary>
+        public object Payload { get; set; }
         /// <summary>판정 전에 이미 정해진 실패 (무음·시간 초과·엔진 오류·취소). null이면 판정한다.</summary>
         public SpellCastOutcome? PresetOutcome { get; set; }
 

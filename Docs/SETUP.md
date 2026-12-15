@@ -44,6 +44,7 @@
 |---|---|---|---|
 | 2026-11-19 | Editor Settings > Sprite Packer Mode: Disabled → **Sprite Atlas V2 - Enabled** | UI 스프라이트를 `Art/UI/UiAtlas.spriteatlasv2` 하나로 묶어 드로우콜을 줄임 (`UI_SPEC.md` 4-A-5) | 사용자 승인 (Claude 선택 위임) |
 | 2026-11-27 | URP 에셋 `Assets/Settings/PC_RPAsset`(품질 PC, 유일한 단계) 그림자: 거리 50 → **30 m**, 캐스케이드 4 → **2**(경계 0.6 = 카메라에서 18 m), 소프트 섀도 지원 **끔**(Hard). 깊이·노멀 바이어스·해상도 2048은 그대로 | 뒷산에서 카메라 14.5 m 캐스케이드 경계가 플레이어 주변에 걸려, 가까운 나무 그림자는 선명하고 조금 뒤 나무는 흐려짐. 구간을 줄이고 첫 구간이 화면 대부분을 덮게 해 선명도를 고르게. 그림자 패스 4 → 2, 그림자 거리 축소, 소프트 필터 없음이라 비용은 줄어듦. **게임 전체(모든 씬)에 적용** — 30 m 밖 그림자는 안 그려짐 | 사용자 승인 ("성능을 해치지 않는 방향이라면 수정") |
+| 2026-12-15 | `.gitignore`에 `Assets/_Project/Animations/Magic/3D Student Character-*.fbx`(+`.meta`) 추가 | 마법진 내리찍기 동작 원본 FBX가 62MB(모델 정점 29만 개)이고 모델은 쓰지 않음. 동작만 `.anim` 클립으로 뽑아 커밋 (`DESIGN_SPELL_DRAWING.md` 9-13 #6). 원본은 사용자 PC에만 있음 | 사용자 승인 |
 | 2026-11-19 | `.gitignore`에 `Assets/_Project/Art/UI/Sprout Lands*/`와 `.meta` 추가 (원본 폴더 + `Sprout Lands (수정본)/`) | Sprout Lands 팩은 재배포 금지(수정본 포함). 팀원 저장소에는 이 스프라이트가 없으므로, 이를 쓰는 UI는 팀원 쪽에서 빈 이미지로 보인다 | 사용자 승인 |
 
 ## 입력 액션
@@ -105,7 +106,7 @@
 | VoxelMagic.Voice (2026-12-11, 음성 주문) | `Assets/VoiceSTT/Runtime` (STT_Prototype에서 가져옴) | Unity.InputSystem, UnityEngine.UI, com.whisper.unity (패키지가 있을 때만 `VOICESTT_WHISPER` 정의). 게임 어셈블리를 참조하지 않음 |
 | VoxelMagic.Voice.Debug (2026-12-11) | `Assets/VoiceSTT/Debug` (테스트 화면·기록. 테스트 씬 `Scenes/Tools/VoiceSttTest`에서만 씀) | VoxelMagic.Voice, Unity.InputSystem, UnityEngine.UI |
 | VoxelMagic.Voice.Editor / VoxelMagic.Voice.Tests (2026-12-11) | `Assets/VoiceSTT/Editor`(유사도 확인 창 `Tools/VoiceSTT/Similarity Check`), `Assets/VoiceSTT/Tests`(EditMode) | Voice (+Debug, NUnit) |
-| VoxelMagic.SpellDrawing (2026-12-14, 마법진) | `Assets/SpellDrawing/Runtime` (Mahojin_Prototype에서 가져옴, 네임스페이스 `VoxelMagic.SpellDrawing`) | Unity.InputSystem. 게임 어셈블리를 참조하지 않음 |
+| VoxelMagic.SpellDrawing (2026-12-14, 마법진) | `Assets/SpellDrawing/Runtime` (Mahojin_Prototype에서 가져옴, 네임스페이스 `VoxelMagic.SpellDrawing`) | Unity.InputSystem. 게임 어셈블리를 참조하지 않음. **2026-12-15: Gameplay·Editor가 이 어셈블리를 참조**(마법진 게임 연결: 분류·그리기 세션) |
 | VoxelMagic.SpellDrawing.Debug (2026-12-14) | `Assets/SpellDrawing/Debug` (테스트 화면·기록·씬 빌더, 네임스페이스 `…DebugUI`. 테스트 씬 `Scenes/Tools/SpellDrawingTest`에서만 씀) | SpellDrawing, Unity.InputSystem, UnityEngine.UI |
 | VoxelMagic.SpellDrawing.Editor / .Tests (2026-12-14) | `Assets/SpellDrawing/Editor`(메뉴 `Tools/SpellDrawing/…`, 도안 미리보기 인스펙터, 네임스페이스 `…EditorTools`), `Assets/SpellDrawing/Tests`(EditMode 34개) | SpellDrawing (+NUnit) |
 

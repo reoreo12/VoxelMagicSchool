@@ -1,6 +1,6 @@
 # 마법진 적용 설계
 
-> 상태: **A단계(이식) 제작 완료 (2026-12-14 "제작 시작" 승인) — 사용자 손 그리기 확인 대기.** B단계(게임 연결)는 A 확인 뒤 이 문서에 이어 적는다
+> 상태: A단계(이식) 완료 (커밋 `36b706b`). **B단계(게임 연결) 설계안 작성 (2026-12-15, 9장) — 질문 1·2·4·5 답 받음, 질문 3 = A안, 질문 6 = 클립만 커밋. "제작 시작" 승인(2026-12-15) — C1 완료, C2 전 확인 대기**
 > 제작 중 바뀐 점: ① `IsAllowed` 단위 테스트는 만들지 않음 (모듈 Tests 어셈블리가 Debug를 참조하지 않아서. `#if` 코드로 확인) ② 프로토타입 세션 테스트 1개가 제한 시간 15초와 맞지 않아 실패 → 남은 시간만큼 흘리도록 고침 ③ 복사 후 비어 있던 `Assets/SpellDrawing/Scenes/` 폴더(+.meta)는 지움 (사용자 결정)
 > 근거: `Docs/SPELLDRAWING_SPEC.md`, Mahojin_Prototype `Assets/SpellDrawing/`(SPELLDRAWING_BRIEF · DESIGN · SETUP · TESTING · CHANGELOG), 음성 주문 A단계(`Docs/DESIGN_VOICE_SPELL.md`, `Assets/VoiceSTT/`)
 > 브랜치: `feature/voice-spell` (새 브랜치 없음)
@@ -179,3 +179,258 @@ SpellDrawingTest  (Assets/_Project/Scenes/Tools/, 빌드 목록에 넣지 않음
 
 ## 8. B단계로 넘기는 것 (이번에 안 함)
 C키 시전·`GameControls` 액션 추가, 복도 `ToggleCameraFollow`(C) 삭제(`SideScrollInputReader.cs:34` 포함), 여러 도안 분류(1·2등 점수 차 처리, 바깥 원 비중), 바깥 원만 보이는 가이드 모드, Galmuri 그리기 화면, 바닥 마법진 연출, 과외·축제·시험, 시간 규칙, `SpellJudge` 이름 별칭.
+
+---
+
+## 9. B단계 설계: 게임 연결 (2026-12-15)
+
+> 근거: `SPELLDRAWING_SPEC.md` 1·2·3·5·6·8·9·12장 B, `VOICE_SPELL_REPORT.md` 8장, `DESIGN_VOICE_SPELL.md` 9-3~9-6(공통 기반·남겨 둔 입구)
+> 범위: C키 시전, 여러 도안 분류, 바깥 원만 보이는 그리기 화면(Galmuri), 바닥 마법진, 찾아라·불꽃 효과, 복도 C 정리, **과외가 부를 입구와 장면이 지정할 자리만**. 과외·축제·시험·보스전 본편은 만들지 않는다.
+> 원칙: 음성 주문의 공통 기반(`SpellCatalog`·`SpellCastJudge`·`SpellCastGate`·`SpellCastChannel`·`SpellCaster`·`SpellCastPresenter`·`ActiveSpellEffects`·허용 목록·치트·기록기)을 **고치지 않고 이어 붙인다.** 고치는 곳은 9-3 표에 모두 적었다.
+
+### 9-1. 지금 상태 (코드 확인 결과)
+
+| 항목 | 상태 | B단계에 주는 영향 |
+|---|---|---|
+| 공통 판정 | `SpellCastJudge`: 1등 → 기준값(`CircleThreshold` 0.75 이미 있음) → 1·2등 점수 차(`MinMargin`, **모든 입력에 적용**, 0 = 끔) → 배움 → 허용 | 점수 차를 마법진에만 걸도록 입력별 값으로 (9-3) |
+| 차단 | `SpellCastGate`: 마법진은 낚시 중도 막음(이미 있음), `IsCasting` 동안 이동·E·퀵슬롯·V가 막힘, `Allow(원인, 범위)`·`PushAllowList` | 그대로 씀. 시전 중 시계가 멈추면 `CheckOngoing`이 시전을 끊음 → 보스전 시간 정지 때 주의 (9-6) |
+| 시전 지휘 | `SpellCaster.TryBegin(kind, state)` → `Resolve(request)` / `Cancel()`. **응답 제한 8초**(`CastTimeoutSeconds`)가 모든 시전에 걸림 | 그리기는 카운트다운 3 + 15초라 8초에 끊긴다 → 그리는 동안은 제한을 세지 않게 (9-3) |
+| 판정과 결과 적용 | `Resolve` 안에서 판정과 효과 적용이 한 번에 일어남 | 기획은 "바닥 마법진이 먼저 그려지고 효과" → 판정과 적용을 둘로 나눔 (9-3) |
+| 연출 | `SpellCastPresenter`: `Began` → 손 당기기·유지, 성공 → 뻗기+지팡이 빛, 실패 → 되돌리기. 시작 없이 성공하면 바로 뻗기 | 마법진은 그리는 동안 **가만히 서 있어야** 함 → 마법진 시작 때는 손을 올리지 않게 (그 외는 그대로) |
+| 효과 | `ActiveSpellEffects`(지속, 게임 분, 재시전 = 시간만 새로), `SpellCaster.OneShotCast` 이벤트(일회성) | 찾아라 = 지속, 불꽃 = 일회성으로 그대로 들어감 |
+| 주문 데이터 | `SpellDefinition`에 `TemplateId`·`FreeDraw`·`EverydayCastable`, `SpellEffectKind.Reveal/Firework` 자리 있음. 카탈로그에는 음성 3개만 | 찾아라·불꽃 에셋 추가. 스킬 HUD는 음성 주문만 읽으므로 **자동으로 마법진 칸이 안 생김**(기획 확정과 같음) |
+| HUD | `SpellCastHudView`: 음성이 아닌 입력의 실패는 `SpellFailKey`/`SpellNotAllowed` 문구 | 마법진 실패 문구 "실패 / 다시 그리기"만 새 키로 |
+| 기록 | `SpellAttemptLogger`가 `Resolved`를 받아 jsonl (입력 종류 칸 있음) | 마법진 시도도 자동으로 남음. 도안별 점수·획 수만 덧붙임 |
+| 입력 | Gameplay 맵에 C 없음. SideScroll 맵 C = `ToggleCameraFollow` (`SideScrollInputReader.cs:40`). 게임에서 마우스 왼쪽을 쓰는 곳 없음(디버그 제외) | C 액션 추가, 복도 C 삭제 |
+| Esc | `GameplayKeyRouter.OnCancel`: 화면 닫기 → 낚시 취소 → 책 열기 | 그리기 화면이 열려 있으면 **먼저** 마법진 취소 |
+| 24시 | `GameClock.DayEndReached` → `DayFlow.EndDay` | 그리는 중이면 즉시 끊기(판정·효과 없음) |
+| 모듈 `DrawingSession` | 도안 **하나**와만 비교, 끝내기는 제한 시간뿐(일찍 끝내기 없음), 도안이 없으면 시작 못 함 | 모듈에 작게 추가 (9-4) |
+| 모듈 화면 | `DrawingAreaView`·`UIPolylineGraphic`은 **Debug 어셈블리**, 레거시 Text·맑은 고딕 | 게임 화면은 UI 어셈블리에 새로 (Galmuri TMP), 모듈 Debug는 테스트 씬 전용으로 둠 |
+| 숨은 대상 | 게임에 "숨은 재료·대상" 개념이 아직 없음 | 찾아라가 찾을 표식 부품을 새로 둠 (9-7) |
+
+### 9-2. 한눈에 보기
+
+```
+ C 키 (Gameplay·SideScroll 맵 새 액션 DrawSpell)        과외·장면 (나중)
+        │ ISpellCastInput.DrawSpellPressed                    │ GameContext.SpellDrawing.Open(SpellDrawingRequest)
+        ▼                                                     ▼
+[Gameplay] DrawingSpellInput ── 그리기 한 번을 지휘 (플레이어에 붙음, 3D·복도 공용)
+        │  ① SpellCaster.TryBegin(MagicCircle, Drawing)   ← 차단·허용은 공통 SpellCastGate
+        │  ② 모듈 DrawingSession: 카운트다운 3초 → 그리기 15초 (C = 일찍 끝내기, Esc = 취소)
+        │  ③ 모듈 SpellCircleClassifier: 배운 마법진 도안 전부와 점수 → SpellCandidate 목록
+        │  ④ SpellCaster.Judge(request)  ← 공통 SpellCastJudge (0.75, 점수 차, 배움, 허용)
+        │  ⑤ 성공: FloorCircleView 바닥 마법진 그리기 → SpellCaster.Complete(attempt) → 효과 + 뻗기 동작
+        │     실패: SpellCaster.Complete(attempt) → HUD "실패 / 다시 그리기"
+        ▼
+[Core]  SpellDrawingPad ── 화면이 읽는 상태 (열림·단계·남은 시간·가이드 획·그린 획) + 화면이 넣는 획 입력
+        SpellDrawingRequest / SpellDrawingRules ── 과외·장면이 바꾸는 값 (가이드·판정 방식, 시간 정지, 자유 그리기 주문)
+[UI]    SpellDrawingPadView ── 그리기 화면 (Galmuri, 바깥 원 0.35, 남은 시간, "C: 끝내기 / Esc: 취소", 3·2·1)
+[Gameplay 효과] RevealSpellEffect(찾아라, 지속) · FireworkSpellEffect(불꽃, 일회성, 그린 선 모양)
+```
+
+- **입력 방식 설정과 상관없이** C는 항상 동작한다 (음성/스킬 어느 쪽이든). 스킬 HUD에는 마법진 칸을 만들지 않는다.
+- 화면(책·대화 등)이 아니라 **HUD 위 오버레이**로 띄운다: 화면 스택에 올리면 시계가 멈추고 시전 차단에 걸리기 때문 (일상 루프는 그리는 동안 시간이 흘러야 함).
+
+### 9-3. 공통 기반에서 고치는 곳 (작게, 음성 동작은 그대로)
+
+| 파일 | 고칠 점 | 이유 |
+|---|---|---|
+| `Core/Spells/SpellConfig` | `_minMargin` → **마법진 전용 값** `CircleMinMargin`(기본 **0.10**, 9-5), `MarginFor(input)` (음성·스킬 = 0) | 지금은 모든 입력에 걸림. 문서상 "마법진 분류용"이므로 의미만 맞춤 |
+| `Core/Spells/SpellCastJudge` | 점수 차 검사에 `MarginFor(request.Input)` 사용 | 위와 같음 |
+| `Core/Spells/SpellCastRequest` | 그린 획 요약을 담을 `Payload`(object, 마법진 = 그린 획·도안별 점수) 추가 | 불꽃이 그린 선을, 시험·기록이 도안별 점수를 읽음 |
+| `Core/Spells/SpellAttempt` | `Payload` 그대로 전달 | 위와 같음 |
+| `Gameplay/Spells/SpellCaster` | `Resolve` = `Complete(Judge(request))`로 둘로 나눔(공개). 응답 제한은 채널 상태가 `Drawing`이면 세지 않음 | 바닥 마법진 연출을 판정과 효과 사이에 끼움. 그리기는 자체 제한 시간(15초)이 있음 |
+| `Gameplay/Spells/SpellCastPresenter` | 마법진(`MagicCircle`)은 음성 동작(당기기·뻗기)을 **쓰지 않음**: 시작 때 손을 올리지 않고, 성공 때 **마법진 전용 동작** `CircleCast`→`CircleRise`(바닥에 손을 내리찍고 일어남)를 튼다. 실패·취소는 아무 동작 없음 | 기획 6-3 + 사용자 결정(2026-12-15): 사용자가 넣은 내리찍기 클립을 씀 (9-6 "마법진 시전 동작") |
+| `Gameplay/Spells/ISpellCastInput` | `event Action DrawSpellPressed` 추가 → `GameInputReader`·`SideScrollInputReader`가 `DrawSpell` 액션에 연결 | V·F1~F3과 같은 방식 |
+| `Gameplay/Input/GameplayKeyRouter.OnCancel` | 맨 앞에 `if (c.SpellDrawing.IsOpen) { c.SpellDrawing.RequestCancel(); return; }` | Esc는 마법진 취소가 먼저 (기획 5-1) |
+| `Gameplay/Spells/SpellAttemptLogger` | 마법진 시도면 `Payload`에서 도안별 점수·획 수·그린 시간 칸 추가 | 기준값·점수 차 조정 자료 |
+| `UI/HUD/SpellCastHudView` | 마법진 실패 문구 = 새 키 `ui.spell.circleFail` "실패 / 다시 그리기" (허용 목록 밖도 같은 문구, 기획 6-1). 채널 `Drawing`이면 숨김(이미 계획) | |
+| `Core/Common/GameContext` | `SpellDrawingPad SpellDrawing`(씬마다), `SpellDrawingRules DrawingRules`(씬마다) | 화면·과외·장면이 쓰는 창구 |
+
+### 9-4. 마법진 모듈에 추가하는 것 (`Assets/SpellDrawing/Runtime`, 모듈 `CHANGELOG.md`에 기록)
+
+| 이름 | 종류 | 내용 |
+|---|---|---|
+| `DrawingSession.FinishNow()` | 메서드 추가 | 그리기 중 C → 바로 끝냄(지금 private `Finish`를 공개 진입점으로). 카운트다운 중에는 무시 |
+| `DrawingSession` 판정 없이 끝내기 | 옵션 추가 | 도안이 null이어도 시작 가능, 끝나면 새 이벤트 `StrokesFinished(StrokeSet drawn, float drawSec)`만 냄. **도안이 있으면 지금과 완전히 같음**(테스트 씬·기존 테스트 영향 없음) |
+| `SpellCircleClassifier` | 일반 클래스 | 그린 획 + 도안 목록 → 도안마다 `JudgeResult`(기존 `SpellJudge` 그대로), 점수 높은 순. 아래 원 빼기 옵션 |
+| `SharedCircleFilter` | 일반 클래스 | "공유 바깥 원 빼기": 점의 80% 이상이 원 띠(중심 (0.5,0.5), 반지름 0.4 ± 0.04) 안에 있는 획을 뺀다. **도안과 그린 그림 양쪽에 같은 규칙** → 도안의 원 획은 저절로 빠지고, 플레이어가 원을 따라 그려도 빠짐. 값은 설정 |
+| 테스트 | EditMode | 분류 1등, 원 빼기(도안·그림), 일찍 끝내기, 판정 없이 끝내기, 기존 34개 통과 |
+
+**원 빼기를 기본으로 제안하는 이유 (기획 5-2 질문에 대한 답)** — 지금 계산을 그대로 흉내 내 찾아라 도안과 비교해 봤다 (64점, 허용 0.08, 조화 평균):
+
+| 그린 것 | 원 포함 비교 | 원 뺀 비교 |
+|---|---|---|
+| 똥 도안 그대로 | 1.00 | 1.00 |
+| 바깥 원만 | 0.33 | 0.00 |
+| 바깥 원 + 삼각형 | **0.70** | 0.00 |
+| 바깥 원 + 하트 | **0.68** | 0.01 |
+
+- 원 포함이면 엉뚱한 모양도 원 덕분에 0.7 근처까지 올라와 기준값 0.75와 거의 붙는다. 사람이 성실히 그린 그림이 0.84~0.86(A단계)이었으니 **여유가 0.1~0.15밖에 없다.** 원을 빼면 점수 차가 안쪽 모양에서만 나서 맞는 그림과 틀린 그림이 크게 벌어진다.
+- 단점: 원을 뺀 점수는 안쪽 모양만 보므로 사람 점수가 원 포함 때보다 낮게 나올 수 있다 → 기준값은 그대로 0.75로 두고 **점수표(9-10) 후 조정**. 설정에서 원 빼기를 끄면 지금 방식으로 돌아간다 (비교용).
+- 찾아라 똥 모양의 가장 바깥 점은 중심에서 0.371 → 원 띠(0.36~0.44)와 살짝 겹치지만 "획의 80% 이상" 조건이라 똥 획이 빠지지 않는다 (테스트로 확인).
+
+#### 9-4-1. 원을 포함하고 변별력을 높이는 방법 (사용자 요청 2026-12-15)
+
+사용자 방향: **원도 채점에 넣는다.** 그 위에서 엉뚱한 그림과 맞는 그림의 점수가 벌어지게 한다.
+
+계산 흉내 (지금 계산식 그대로, 손떨림·크기 어긋남은 코드로 만든 것. 사람 그림이 아니므로 참고용):
+
+| 그린 것 | 지금 (전체 한 번에) | 안쪽만 | 원만 | **A. 원 20% + 안쪽 80%** | B. 지금 ≥ 0.75 그리고 안쪽 ≥ 0.6 |
+|---|---|---|---|---|---|
+| 똥 정확 | 1.00 | 1.00 | 1.00 | **1.00** | 통과 |
+| 똥 성실히 (손떨림) | 0.85 | 0.86 | 0.84 | **0.86** | 통과 |
+| 똥 조금 서툼 | 0.72 | 0.67 | 0.76 | **0.69** | 실패 |
+| 똥 대충 | 0.62 | 0.53 | 0.66 | **0.56** | 실패 |
+| 원 + 삼각형 | 0.65 | 0.00 | 0.86 | **0.17** | 실패 |
+| 원 + 하트 | 0.61 | 0.00 | 0.86 | **0.17** | 실패 |
+| 원 + 낙서 | 0.44 | 0.27 | 0.84 | **0.38** | 실패 |
+| 원만 | 0.32 | 0.00 | 0.84 | **0.17** | 실패 |
+
+- **지금 방식의 문제**: "대충 그린 똥"(0.62)과 "원 + 하트"(0.61)가 같은 점수다. 기준값을 어디에 두어도 둘을 가를 수 없다.
+- **A. 부분별 채점 + 가중치 (기본안)**: 원과 안쪽 모양을 **따로** 채점해 원 20%, 안쪽 80%로 합친다. 원도 점수에 들어가지만, 원만 잘 그려서는 0.2 근처밖에 못 받는다. 엉뚱한 그림은 0.4 아래로, 맞는 그림은 0.55 이상으로 크게 벌어진다 → 기준값을 **0.6 근처로 내려** 서툰 정답에도 너그럽게 할 수 있다 (사람 점수표 뒤 결정). 비율(20:80)·기준값은 설정.
+- B. 두 조건: 지금 점수 기준 0.75는 그대로 두고 "안쪽 점수 0.6 이상"을 하나 더 건다. 엉뚱한 그림은 확실히 막지만 사람에게는 더 엄격해진다 (조금 서툰 똥도 실패).
+- 참고로 덜 효과적인 것: 비교 점을 원·안쪽에 반씩 나누기(원 비중이 여전히 50%), 허용 거리 좁히기(사람 점수도 같이 떨어짐), 1·2등 점수 차(도안이 여럿일 때만 도움 — 그대로 0.10 유지).
+
+**A를 만드는 방법**
+- 도안 쪽: 공유 바깥 원 = 도안의 원 획(설정의 원 모양과 같은 것), 나머지 획 = 안쪽 모양.
+- 그린 쪽: 획마다 "점의 80% 이상이 원 띠(반지름 0.4 ± 0.06) 안"이면 원 획, 아니면 안쪽 획. 원과 안쪽을 **한 획으로 이어 그린 경우**는 점 단위로 나눈다 (띠 안 = 원). 찾아라 똥의 가장 바깥 점(0.371)이 띠에 걸칠 수 있어, 이 경우가 맞게 나뉘는지 테스트로 확인한다.
+- 원을 안 그리면 원 점수 0 → 최대 0.8. 원은 화면에 보이니 따라 그리면 된다 (조작 안내에 "바깥 원부터 그리세요" 한 줄).
+- 판정 결과에 **전체·원·안쪽 점수를 모두** 남긴다 (시험·기록·치트 표시).
+- 모듈: 9-4의 `SharedCircleFilter`를 "빼기"가 아니라 **"나누기"**(`SharedCircleSplitter`)로, `SpellCircleClassifier`가 원·안쪽 점수와 가중 합을 낸다. 기존 `SpellJudge`는 그대로 두 번 부른다.
+
+### 9-5. Core 새 클래스 (`Core/Spells/`)
+
+| 이름 | 종류 | 역할 |
+|---|---|---|
+| `SpellDrawingGuide` | enum | `Full`(도안 전체), `OuterCircle`(바깥 원만), `None` |
+| `SpellDrawingJudgeMode` | enum | `Classify`(배운 마법진 전부 중 1등), `Template`(지정한 주문 하나와만), `None`(판정 없음: 무엇을 그려도 통과, 빈 그림만 `NoInput`) |
+| `SpellDrawingRequest` | 클래스 | **과외·장면이 부르는 입구.** `Guide`, `JudgeMode`, `Spell`(Template·None일 때), `RequireLearned`(기본 true, 과외 false), `CheckAllowList`, `ThresholdOverride`, `TimeLimitOverride`, `UseCountdown`(null = 설정), `PauseClock`, `Cause`(기록용). 기본값 `SpellDrawingRequest.Everyday` = 바깥 원만 + Classify |
+| `ISpellDrawingCommands` | 인터페이스 | `bool Open(SpellDrawingRequest, Action<SpellAttempt> done = null)`, `bool IsOpen`, `RequestFinish()`, `RequestCancel()`. `DrawingSpellInput`이 구현, `GameContext.SpellDrawingCommands`로 연결 (스킬 HUD의 `ISpellSkillCommands`와 같은 방식). **과외는 C 없이 이걸 불러 화면을 연다** |
+| `SpellDrawingPad` | 클래스 (씬마다) | 화면이 읽고 쓰는 창구: `IsOpen`, `Phase`(Countdown/Drawing/Finishing), `CountdownRemaining`, `TimeRemaining`, `GuideStrokes`(0~1 점 배열들), `GuideAlpha`, `Strokes`(그리는 중인 획), 이벤트 `Opened/Closed/Changed/StrokesChanged`. 화면 → `BeginStroke/AddPoint/EndStroke(0~1 좌표)`, Esc·C → `RequestCancel/RequestFinish` |
+| `SpellDrawingRules` | 클래스 (씬마다) | **장면이 지정하는 자리.** `Push(cause, rule)` / `Pop(cause)` (허용 목록과 같은 방식, 가장 최근 것). 규칙: `PauseClockWhileDrawing`(보스전), `FreeDrawSpell`(장면이 불꽃 모드를 켤 때 C로 여는 그리기가 이 주문의 자유 그리기가 됨: 가이드 없음 + 판정 없음), `Guide` 덮어쓰기 |
+
+- 장면 예: 보스전 = `SpellGate.PushAllowList("보스전", Allow_Boss)` + `DrawingRules.Push("보스전", 시간 정지)`. 축제 = `DrawingRules.Push("축제", FreeDrawSpell = 불꽃)` + `SpellGate.Allow("축제", …)`. **이번엔 규칙만 만들고 치트로만 켠다.**
+- 불꽃을 못 배웠을 때 무 모양 불꽃(축제)·첫 수업의 무: 무 모양 획 데이터와 `FireworkSpellEffect.Play(획)`까지만 준비. 언제 무로 바꿀지는 축제·첫 수업 작업이 정한다.
+
+### 9-6. Gameplay (`Gameplay/Spells/`)
+
+| 이름 | 역할 |
+|---|---|
+| `DrawingSpellInput` (플레이어에, `IGameContextBinder`, `ISpellDrawingCommands`) | C: 닫혀 있으면 `Open(장면 규칙 반영한 Everyday 요청)`, 열려 있으면 `RequestFinish`. `Open`: `SpellCaster.TryBegin(MagicCircle, Drawing)`(막히면 무반응) → 가이드 획 만들기 → 모듈 `DrawingSession`(판정 없이 끝내기 모드) 시작 → 매 프레임 `Tick(unscaled dt)`, 패드 획 입력을 세션으로 → 끝나면 후보 만들기 → `SpellCaster.Judge` → 성공이면 바닥 마법진 다음 `Complete`, 아니면 바로 `Complete`. 시간 정지 요청이면 `TimePause.Push("마법진")` + `SpellGate.Allow("마법진", ClockPause)`(정지가 시전을 끊지 않게), 닫을 때 풀기. 24시(`Clock.DayEndReached`)·씬 이동·화면 열림이면 `Cancel` |
+| 후보 만들기 | `Classify`: 카탈로그의 마법진 주문 중 **배운 것 + `EverydayCastable` + 도안 있음** (기획 5-1: 안 배운 도안은 목록에 없음 → `RequireLearned`가 없어도 실패하지만, 판정 결과는 `LowSimilarity`). 후보 0개면 `NoInput`이 아니라 `LowSimilarity`로 실패. `Template`: 그 주문 하나. `None`: 그 주문을 유사도 1로(빈 그림이면 `NoInput`) |
+| `SpellDrawingConfig` (SO, `Data/Spells/`) | 모듈 `DrawingSessionSettings`·`JudgeSettings`·`SpellTemplateLibrary` 참조(모듈 기본 에셋 재사용), 공유 원(중심·반지름·72분할), 원 빼기(켬, 띠 0.04, 80%), 가이드 투명도 0.35, 바닥 마법진·불꽃·찾아라 표시 값, 무 모양 획. 제한 시간·카운트다운·기준값은 각각 모듈 설정·`SpellConfig`에 이미 있으므로 겹쳐 두지 않음 |
+| `FloorCircleView` (플레이어에) | 그린 획(0~1)을 **모든 맵에서 발밑 바닥에** 빛나는 선으로: `LineRenderer` 획마다, 가산 재질(기존 `VoxelMagic/Sprite Additive`), 0.6초 동안 선이 그려지고 → **선을 따라 복셀 빛이 위로 쫙 솟음** → 사라짐. 크기 반지름 1.2m. **도안이 아니라 그린 선 그대로** |
+| `RevealSpellEffect` (`ISpellEffect`, Reveal) | 켜진 동안 범위 안 `RevealTarget`을 "드러남"으로, 끝나 가면 "끝나 감", 꺼지면 끔 (**보이는 효과는 셰이더 단계**). 시계가 멈추면 지속 시간도 멈춤(`ActiveSpellEffects` 그대로) |
+| `RevealTarget` (대상에 붙이는 부품) | 찾아라에 걸리는 표식. 스스로 등록, `IsRevealed`·`IsEndingSoon`, 바뀌면 이벤트. 이번엔 **뒷산 채집물**과 치트로 놓는 시험 표적에 붙임 |
+| `FireworkSpellEffect` (`ISpellEffect`, Firework, 일회성) | `OneShotCast`를 받아 `Payload`의 그린 획을 하늘에 그 모양 그대로 불꽃(파티클을 획 점마다 순서대로 터뜨림). 치트 강제 시전처럼 획이 없으면 하트 시범 도안으로 |
+| `SpellDrawingTemplates` (어댑터) | `SpellDefinition.TemplateId` → 모듈 `SpellTemplateLibrary.FindById`. 책 "마법진 종류" 탭이 쓸 **도안 그림 꺼내기**(`GameContext` 포트 `ISpellCircleGuides.TryGetGuide(spell, out 획)`)도 여기서. 탭 UI는 만들지 않음 |
+
+**바닥 마법진 (기획 6-2, 11장 6번) — 사용자 결정 2026-12-15**
+- **복도를 포함한 모든 맵에서 발밑 바닥(XZ 평면, 살짝 띄움)에 그린다.** 복도 전용 모양(타원·공중)은 만들지 않는다.
+- 연출 순서: 바닥에 그린 선이 그려짐(0.6초) → **선 위 점들에서 작은 복셀(정육면체) 빛 조각이 위로 쫙 솟구침**(1초 안팎, 위로 갈수록 작아지며 사라짐) → 바닥 선이 옅어지며 사라짐. 마법진 전용 동작의 **손이 바닥에 닿는 순간(`CircleImpact` 이벤트)**에 바닥 선이 그려지기 시작한다 (클립이 없으면 설정한 지연 뒤).
+- 복셀 빛: 파티클 시스템(메시 = 정육면체, 가산·발광 재질), 그린 선을 따라 점마다 뿜음. 색·높이·개수·시간은 `SpellDrawingConfig`. 새 셰이더 없이 기존 가산 셰이더로.
+- 복도는 옆에서 보는 카메라라 바닥 선 자체는 얇게 보일 수 있다 → 솟는 복셀 빛이 주로 보이게 된다. 플레이로 보고 선 굵기·빛 높이만 조정.
+
+**마법진 시전 동작 — 사용자 결정 2026-12-15**
+- 음성 주문의 시전 동작(손 당기기·유지·뻗기)과 **다른, 마법진 전용 동작**: 바닥에 손을 내리찍는 동작.
+- 클립: 사용자가 넣은 `Assets/_Project/Animations/Magic/3D Student Character-7dfb50e90ee30e5b9ebab224ca025e0f.fbx` (2026-12-15 확인).
+
+| 확인 항목 | 결과 | 처리 |
+|---|---|---|
+| 리깅 | **Generic**, 아바타 없음. 뼈 이름은 표준 이름(`Hips·Spine·Spine1·Spine2·Neck·Head·LeftShoulder/Arm/ForeArm/Hand·LeftUpLeg/Leg/Foot/ToeBase`, 오른쪽도 같음) + 손가락 `HandLoRA_Bip01_*` | 게임 캐릭터는 **Humanoid**로 동작을 공유한다 → 이 파일을 **Humanoid(이 모델로 아바타 만들기)**로 바꿔 게임 캐릭터(Chibi_v2·Male_v05)에 옮겨 씀. 몸 뼈 이름이 표준이라 자동 연결로 될 것으로 봄. 손가락은 이름이 달라 자동 연결이 안 되면 **손가락은 빼고**(Humanoid에서 손가락은 선택) 몸만 연결 |
+| 클립 | `Take 001`, 228프레임(0~227), 30fps, 7.6초. 제자리 동작(골반 수평 위치 고정) | 루트 모션 없음 그대로 |
+| 동작 구간 (오른손·골반 높이 측정) | 0~54 가만히 서 있음 · **55~70 오른손을 머리 위로 들어 올림** · 70~113 머리 위에 든 채 유지 · **114~135 쪼그려 앉으며 내리찍음** · **136 오른손이 바닥에 닿음** · 136~216 바닥을 짚고 앉아 있음 · 217~227 손을 조금 들기 시작하다 **앉은 채로 끝남(일어나는 부분 없음)** | 아래 구간 표 |
+| 크기 | 모델 키 약 0.7m(머리 높이 0.68), 메시 정점 29만 개, **파일 62MB** | Humanoid로 옮기면 키 차이는 자동으로 맞춰짐. 파일 크기는 [질문 6] |
+
+구간 (모두 `ClipImportPlan` 에셋 값이라 플레이 보고 조정. 기존 시전 클립과 같은 방식: 메뉴로 Humanoid 임포트·자르기·뒤집은 클립 생성)
+
+| 동작 Id | 프레임 | 내용 |
+|---|---|---|
+| `CircleCast` | 56 ~ 170 (약 3.8초) | 손 들어 올림 → 머리 위 유지 → 내리찍기 → 바닥 짚고 잠깐. **클립 이벤트 `CircleImpact` = 136프레임**(손이 바닥에 닿는 순간) |
+| `CircleRise` | 114 ~ 136을 **뒤집은 클립** (약 0.7초) | 일어나기. 원본에 일어나는 부분이 없어서 쪼그려 앉는 구간을 거꾸로 재생 (음성의 `SpellLower`와 같은 방법). 끝나면 Idle |
+
+- 머리 위 유지(70~113, 1.4초)가 길게 느껴지면 시작 프레임을 늦추거나 두 클립으로 나눠 유지 부분을 줄인다 (플레이 보고 결정).
+- 흐름: 그리는 동안 Idle로 가만히 → 성공 → `CircleCast` → `CircleImpact`(136) 순간에 바닥 마법진 선이 그려지기 시작 → 복셀 빛이 솟고 효과 시작 → `CircleRise` → Idle. 실패·취소는 동작 없음.
+- 동작 도중에는 시전 중(`IsCasting`)으로 두어 이동·E·퀵슬롯을 막는다. 끝까지 약 4.5초.
+- 만드는 자리: `CharacterActionId.CircleCast`·`CircleRise`, `AvatarSetup` 동작 칸 2개, 공용 Controller 상태(CircleCast → CircleRise → Idle 자동), 클립 이벤트 이름 `CircleImpact`(`CharacterAnimationEvents`). 3D·복도 캐릭터가 같은 Controller라 둘 다 된다.
+- 클립 칸이 비어 있으면(다른 캐릭터 등) 동작 없이 `SpellDrawingConfig`의 지연(기본 0초) 뒤 바닥 마법진 시작.
+- 지팡이: 기본은 **꺼내지 않음**(맨손으로 바닥을 짚는 동작). 설정으로 켜고 끔.
+
+**찾아라 표시 — 사용자 결정 2026-12-15**
+- 최종 모습은 **모든 것 위에 그려지는 외곽선이나 실루엣**이고, **셰이더 단계(음성 B5 숨어라 외곽선과 같은 때)에 만든다.** 이번에는 보이는 효과를 만들지 않는다.
+- 이번에 만드는 것: 규칙만. 효과가 켜지면 범위 안 `RevealTarget`이 `IsRevealed = true`, 꺼지면 false. 끝나 가는 구간이면 `IsEndingSoon = true`(나중에 **느리게 깜빡이다 사라지는** 연출이 이 값을 읽음). 셰이더 단계는 `RevealTarget`에 보이는 부품만 붙이면 된다.
+- 확인은 치트 "주문" 탭에 "찾아라 걸린 대상 n개" 표시로. 지금 게임에 "숨은" 대상이 없어서 뒷산 채집물과 치트 시험 표적에 붙인다.
+
+### 9-7. UI (`UI/Spells/`, UI → Core만)
+
+| 이름 | 내용 |
+|---|---|
+| `SpellDrawingPadView` | `SpellDrawingPad`만 읽음. 화면 가운데 정사각 그리기 판(테마 크기, 기본 560), 배경 반투명 종이, 가이드 획(투명도 0.35), 그린 획(진한 잉크), 위에 남은 시간, 아래 "C: 끝내기 / Esc: 취소", 카운트다운 3·2·1 크게. 전체 화면 클릭 막기(퀵슬롯·스킬 HUD 클릭 방지). 마우스 왼쪽은 판 안에서만 그려지고, 판 밖으로 나가면 가장자리에 붙임 (uGUI 포인터 이벤트 → 0~1 좌표) |
+| `UiPolylineGraphic` | 선 그리기 그래픽 (모듈 Debug의 `UIPolylineGraphic`을 UI 쪽에 같은 방식으로 새로. UI가 모듈 Debug를 참조하지 않게) |
+| 글꼴·문구 | 도트 TMP Galmuri, 문구는 `Texts_ko.asset` 새 키 (`ui.circle.hint`·`ui.circle.time` 등) |
+| 빌더 | 메뉴 `VoxelMagic/UI/HUD 만들기/마법진 그리기`(다른 HUD 빌더와 같은 방식, `UI_Root`에 넣음) |
+| 점수 | 일상 화면에는 숫자 없음. 개발 빌드의 치트 "주문" 탭 마지막 판정 칸에 도안별 점수 (이미 후보별 점수를 보여 줌) |
+
+- 정식 아트·위치는 UI 작업(`UI_SPEC.md`)과 맞출 때 바꾼다. UI가 바뀌므로 `UI_INTEGRATION_GUIDE.md`에 "마법진 그리기 화면" 항목을 함께 적는다.
+
+### 9-8. 입력과 복도 C 정리
+
+- `GameControls.inputactions`: Gameplay·SideScroll 맵에 `DrawSpell`(C) 추가. SideScroll 맵 `ToggleCameraFollow` 액션·바인딩 **삭제**, `SideScrollInputReader.cs:40` 연결 삭제.
+- 카메라는 지금처럼 고정 따라가기가 기본(`CorridorConfig._cameraLockedAtStart = true`). 치트 "복도" 탭의 카메라 토글은 남김(상태를 직접 바꿈). `CameraFollowState.Toggle()`은 단위 테스트가 쓰므로 **남기고** 주석의 "C 키"만 고친다.
+- 문구: 복도 `SideScrollTexts.ControlsHint`(+ 복도 씬 값) "P 도트 · C 카메라 · N 밤" → "C 마법진 그리기" 줄 추가, "P 도트 · N 밤". 3D `GameTexts` 조작 안내에 "C 마법진 그리기". `DEBUG_KEYS.md` 복도 C 줄 삭제. `CORRIDOR_SIDESCROLL_SPEC.md`·`DESIGN_CORRIDOR.md`의 C 카메라 설명에 "삭제됨(마법진 키)" 한 줄.
+- 그리는 동안: 이동·달리기·E·퀵슬롯·V·F1~F3은 `SpellGate.IsCasting`으로 이미 막힘. 낚시 중·화면·대화·컷씬·시계 멈춤이면 C 무반응(공통 차단, 과외·시험은 `Allow`로 예외).
+
+### 9-9. 데이터 에셋 (`Assets/_Project/Data/Spells/`)
+
+| 에셋 | 값 (임시, 모두 데이터에서 조절) |
+|---|---|
+| `Spell_Find` | id `find`, 이름 찾아라, 마법진, 도안 `spell_find`, 효과 Reveal, **지속 20게임분, 범위 15m**, 끝나 감 3분(**알림 없음** — 나중에 외곽선이 느리게 깜빡이다 사라지는 구간으로만 씀), 배우는 날 3 |
+| `Spell_Firework` | id `firework`, 이름 불꽃, 마법진, `FreeDraw` 켬, `EverydayCastable` 끔, 효과 Firework, 지속 0(일회성), 배우는 날 5 |
+| `SpellCatalog` | 위 두 개 추가 (치트 배우기·잊기·강제 시전 목록에 자동으로 나옴) |
+| `Allow_Boss` | 찾아라만 (보스전용, 치트로 켬) |
+| `SpellConfig` | `CircleThreshold 0.75`, `CircleMinMargin 0.10` |
+| `SpellDrawingConfig` | 9-6 값 |
+| `SpellDefinition` 칸 추가 | `_drawTimeLimit`(0 = 기본 15초): 도안마다 다른 제한 시간 자리 (`Template` 모드·과외에서 씀. 분류 모드는 기본값) |
+
+### 9-10. 치트 (DebugTools, "주문" 탭에 줄 추가)
+
+- 이미 있음: 마법진 주문 배우기·잊기·강제 시전(카탈로그에서 자동), 허용 목록.
+- 추가: **장면 흉내** [없음 / 보스전(찾아라만 + 그리는 동안 시간 정지) / 축제(불꽃 자유 그리기)], **과외 입구 시험** 버튼 2개(전체 가이드 + 찾아라 하나 판정 + 안 배워도 됨 / 가이드 없음 + 판정 없음), **찾아라 시험 표적 놓기**(플레이어 앞 몇 m), 마지막 마법진 판정의 도안별 점수(원 포함·원 뺀 점수 둘 다).
+- 에디터 메뉴 `VoxelMagic/주문/마법진 점수표`: 똥·삼각형·하트·낙서·원만 그림(코드로 만든 모양)을 찾아라 도안과 비교해 원 포함/원 뺀 점수를 콘솔 표로 → 최종 보고 "분류 점수표"의 기계 부분. 사람 손 그림 점수는 개발 빌드 기록(jsonl)에서.
+
+### 9-11. 제작 순서 (단계마다 플레이 확인 · 보고 · 확인 받기)
+
+| 단계 | 내용 | 확인 |
+|---|---|---|
+| C1. 모듈·판정 | 9-4 모듈 추가 + 9-3 Core 고침(점수 차·Payload) + 점수표 메뉴 | EditMode 전체(지금 293개 + 새 테스트), 점수표 출력 |
+| C2. C키·복도 정리 | 입력 액션, 리더, Esc 순서, 복도 C 삭제, 조작 문구·문서 | 복도에서 C로 카메라 안 바뀜, 콘솔 에러 0 (완료 기준 0) |
+| C3. 그리기 화면 | Core 패드·요청·규칙, `DrawingSpellInput`, `SpellDrawingPadView`(빌더로 UI_Root), `SpellCaster` 판정/적용 분리·응답 제한, 연출(가만히 → 성공 시 `CircleCast` 자리, 클립 없으면 Idle) | 3D·복도: C → 바깥 원 화면, 3·2·1, 그리기, C 끝내기·Esc 취소·15초 자동, 실패 문구, 그리는 동안 시계 흐름·이동 막힘, 책·낚시 중 C 무반응 (완료 기준 1 일부, 2, 3, 5, 8) |
+| C4. 바닥 마법진·효과 | `FloorCircleView`(모든 맵 발밑 + 솟는 복셀 빛), 찾아라 규칙(`RevealSpellEffect`·`RevealTarget`, 보이는 효과는 셰이더 단계), 불꽃(`FireworkSpellEffect`) | 완료 기준 1(실루엣 대신 치트의 "걸린 대상" 표시로), 7 |
+| C5. 입구·장면 자리·치트 | `ISpellDrawingCommands`·`SpellDrawingRules`, 치트 장면 흉내·과외 입구 시험, 24시 끊기, 기록기 칸 | 완료 기준 4, 6, 9 |
+| C6. 점검·보고 | 완료 기준 B 0~9, `SETUP`·`CHANGELOG`·`DEBUG_KEYS`·`UI_INTEGRATION_GUIDE`, `QUEST_TIMER_SPEC.md` 시간 정지 규칙 옆에 "보스전 마법진 그리기 중 정지" 한 줄(기획 5-4), 최종 보고(기획 13장) | 사람 손 그림(똥·삼각형·하트·낙서·원만)은 사용자에게 부탁 |
+
+- 확인은 지금처럼 MCP 프레임 넘기기 + 코드로 그린 점 넣기. 실제 마우스 그리기는 사용자 확인.
+- 씬 연결은 `SpellSetupTools.Connect`(5개 플레이 씬)에 `DrawingSpellInput`·`FloorCircleView`·효과 부품을 추가해 한 번에.
+
+#### 제작 결과 C1 (2026-12-15)
+- 9-3의 Core 고침(점수 차·Payload), 9-4 모듈 추가, `SpellDrawingConfig`, 점수표 메뉴, `.gitignore`. 설계와 다른 점: 원 띠 기본 두께 ±0.04 → **±0.05**, 듬성한 도안 선(꼭짓점만 있는 삼각형 등)이 통째로 원으로 빠지는 문제가 있어 나누기 전에 0.01 간격으로 채움.
+- 점수표 (메뉴 출력, 코드로 만든 그림): 똥 정확 1.00 · 성실히 0.83 · 조금 서툼 0.70 · 대충 0.59 · **원+똥 한 획 0.74**(원→똥으로 넘어가는 연결선이 안쪽 점수를 깎음) · 원+삼각형 0.17 · 원+하트 0.17 · 원+낙서 0.38 · 원만 0.17. 기준값은 0.75 그대로(사람 기록 뒤 조정).
+- EditMode 303개 통과, 콘솔 에러 0.
+
+### 9-12. 만들지 않는 것
+찾아라의 보이는 외곽선·실루엣과 깜빡임(셰이더 단계), 과외 흐름(대화·성공 2회·진도), 축제·시험·보스전 본편, 첫 수업 무 연출, 책 "마법진 종류" 탭 UI, 포획 마법진, 등급, 펜·터치, 마력·재사용 대기, 정식 UI 아트, 음성 B5 효과.
+
+### 9-13. 질문과 답
+
+| # | 질문 | 답 (2026-12-15) |
+|---|---|---|
+| 1 | 찾아라 표시 | **모든 것 위에 그려지는 외곽선·실루엣, 셰이더 단계에서.** 이번엔 규칙(`RevealTarget` 드러남·끝나 감)만 |
+| 2 | 바닥 마법진 | **모든 맵(복도 포함) 발밑 바닥에** 그리고, 그린 선에서 **복셀 빛이 위로 쫙 솟는** 연출 |
+| 3 | 분류에서 공유 바깥 원을 빼고 비교할지 (9-4) | **원도 채점에 넣는다. 9-4-1 A안: 원·안쪽을 따로 채점해 원 20% + 안쪽 80%** (사용자 결정). 기준값은 사람 점수표 뒤 조정(0.6 근처 예상, 처음엔 0.75 그대로 두고 기록 보고 내림) |
+| 4 | 찾아라 임시 값 | 지속 20게임분 · 범위 15m. **끝나 감 알림 없음** — 나중에 외곽선·실루엣이 느리게 깜빡이다 사라짐 |
+| 5 | Esc 취소를 음성 시전에도 넣을지 | **넣지 않음.** 음성은 V로만 (꾹 누르기 = 떼기, 눌러서 전환 = 한 번 더 누르기, 지금 동작 그대로). Esc 취소는 UI가 뜨는 마법진만 |
+| 6 | 내리찍기 FBX(62MB, 메시 정점 29만 개) 저장소 처리 | **기본안: 동작만 `.anim` 클립으로 뽑아 `Animations/Magic/Circle/`에 저장하고, FBX 원본은 커밋에서 뺀다**(`.gitignore`에 그 파일 한 줄 — 폴더 밖 파일 수정이라 승인 필요). 공개 저장소이고 GitHub는 50MB 넘는 파일에 경고. 대안: Lite Magic Pack 1H처럼 FBX를 그대로 커밋(62MB, 100MB 제한 안) |
+
+### 9-14. [미정] 항목 기본 처리 (최종 보고에 다시 모음)
+기획 11장: 1 기준값 0.75 유지(점수표 뒤 조정) · 2 찾아라 20분·15m · 3 원 포함 부분별 채점(9-4-1) + 점수 차 0.10 · 4 음성 끔 대체(음성 보고서 6-3과 같이 기획 결정 대기, 이번엔 손대지 않음) · 5 포획 보류 · 6 복도도 다른 맵처럼 발밑 바닥 + 솟는 복셀 빛(질문 2 답).

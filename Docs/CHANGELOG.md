@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 2026-12-15 — 마법진 B단계 C1: 모듈 추가 · 판정 고침 · 점수표 (브랜치 `feature/voice-spell`, 설계 `DESIGN_SPELL_DRAWING.md` 9장)
+- 모듈 `Assets/SpellDrawing/Runtime`: 일찍 끝내기·판정 없이 끝내기, `SharedCircleSplitter`, `SpellCircleClassifier` (모듈 `CHANGELOG.md` 0.1.2)
+- Core: `SpellConfig._minMargin` → `_circleMinMargin`(기본 0.10, 마법진만, `MarginFor(input)`), `SpellCastJudge`가 입력별 점수 차 사용, `SpellCastRequest.Payload` → `SpellAttempt.Payload`(그린 획·도안별 점수를 효과·시험·기록에 넘김)
+- Gameplay `Spells/SpellDrawingConfig`(+ `Data/Spells/SpellDrawingConfig.asset`): 모듈 설정·도안 목록 연결, 공유 원, 원·안쪽 나눠 채점(원 비중 0.2, 띠 0.05, 80%, 90°)
+- 에디터 메뉴 `VoxelMagic/주문/마법진 점수표`(`SpellCircleScoreMenu`)
+- asmdef: Gameplay·Editor → `VoxelMagic.SpellDrawing` 참조 추가 (`SETUP.md`)
+- `.gitignore`: 마법진 내리찍기 원본 FBX(62MB) 제외 (`SETUP.md`)
+- EditMode 303개 통과 (새 10개)
+
 ## 2026-12-15 — 음성 주문 제작 보고서
 - `Docs/VOICE_SPELL_REPORT.md`: 기획 담당에게 주는 요약 — 단계별 결과, 기획서와 달라진 것, 주문 기본값, 완료 기준 결과, [미정] 임시 처리, 미룬 것(B5), 다른 기획서로 넘기는 것, 기획 쪽 질문
 

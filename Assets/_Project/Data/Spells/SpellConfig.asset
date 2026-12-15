@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _voiceThreshold: 0.75
   _circleThreshold: 0.75
-  _minMargin: 0
+  _circleMinMargin: 0.1
   _resultSeconds: 2.5
   _castTimeoutSeconds: 8
   _loggingEnabled: 1

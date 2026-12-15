@@ -33,7 +33,7 @@ namespace VoxelMagic.Core
             float similarity = best != null ? bestScore : 0f;
 
             SpellAttempt Result(SpellCastOutcome outcome)
-                => new SpellAttempt(request.Input, request.Transcript, best, similarity, candidates, outcome);
+                => new SpellAttempt(request.Input, request.Transcript, best, similarity, candidates, outcome, request.Payload);
 
             if (request.PresetOutcome.HasValue) return Result(request.PresetOutcome.Value);
             if (best == null)
@@ -41,7 +41,8 @@ namespace VoxelMagic.Core
 
             float threshold = request.ThresholdOverride ?? _config.ThresholdFor(request.Input);
             if (similarity < threshold) return Result(SpellCastOutcome.LowSimilarity);
-            if (_config.MinMargin > 0f && second != null && similarity - secondScore < _config.MinMargin)
+            float margin = _config.MarginFor(request.Input);
+            if (margin > 0f && second != null && similarity - secondScore < margin)
                 return Result(SpellCastOutcome.Ambiguous);
             if (request.RequireLearned && (learned == null || !learned.Has(best))) return Result(SpellCastOutcome.NotLearned);
             if (request.CheckAllowList && allow != null && !allow.Allows(best)) return Result(SpellCastOutcome.NotAllowed);

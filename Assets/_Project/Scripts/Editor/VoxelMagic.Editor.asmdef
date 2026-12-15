@@ -3,6 +3,7 @@
     "rootNamespace": "VoxelMagic.EditorTools",
     "references": [
         "VoxelMagic.Core",
+        "VoxelMagic.SpellDrawing",
         "VoxelMagic.Gameplay",
         "VoxelMagic.UI",
         "Unity.TextMeshPro",

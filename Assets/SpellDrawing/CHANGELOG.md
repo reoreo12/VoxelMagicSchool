@@ -1,5 +1,11 @@
 # SpellDrawing 변경 기록
 
+## 0.1.2 — 게임 연결 준비 (2026-12-15, 게임 프로젝트 `feature/voice-spell`, 설계 `Docs/DESIGN_SPELL_DRAWING.md` 9-4·9-4-1)
+- `DrawingSession`: `FinishNow()`(그리기 중 바로 끝내기, 카운트다운 중 무시), `Start(제한 시간, 카운트다운)` 덮어쓰기, `SetJudgeEnabled(false)`(도안 없이 시작 → 끝나면 판정 없이 `StrokesFinished`만 알리고 대기로), `StrokesFinished(획, 그린 시간)` 이벤트(판정보다 먼저). 판정을 켜 둔 기존 동작은 그대로
+- `SharedCircleSplitter`: 공유 바깥 원(중심·반지름 ± 띠)과 안쪽 모양을 나눔. 획의 80% 이상이 띠 안이면 원, 원에서 안쪽으로 이어 그린 획은 띠를 90° 이상 따라간 구간만 원. 듬성한 도안 선은 0.01 간격으로 채운 뒤 판정
+- `SpellCircleClassifier`·`CircleMatch`: 여러 도안과 비교해 높은 순. 원이 있는 도안은 원·안쪽을 따로 채점해 가중 합(게임 기본 원 20% + 안쪽 80%), 원이 없는 도안은 전체 비교. 전체 한 번에 비교한 점수도 함께
+- 테스트 `CircleClassifierTests` 9개 (원 나누기 3, 분류 3, 일찍 끝내기 2, 판정 없이 끝내기 1)
+
 ## 0.1.1 — VoxelMagicSchool 이식 (2026-12-14, 게임 프로젝트 `feature/voice-spell`)
 - Mahojin_Prototype `spelldrawing-prototype`의 이 폴더를 .meta째 복사 (GUID 유지, 게임 프로젝트와 GUID 겹침 0)
 - 도안 추가: `Data/Templates/FindSpell.asset`(`spell_find`, 바깥 원 + 원 안의 똥), `FireworkHeartDemo.asset`(`firework_heart_demo`, 하트 한 획). 라이브러리 순서: 자리표시 → 찾아라 → 하트

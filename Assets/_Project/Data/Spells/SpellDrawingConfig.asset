@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 173d04a3826cf8e42a7af453a8a534a7, type: 3}
+  m_Name: SpellDrawingConfig
+  m_EditorClassIdentifier: 
+  _session: {fileID: 11400000, guid: 488f81973a08074469fb35b9b6455c1c, type: 2}
+  _judge: {fileID: 11400000, guid: ef5369deae1f5be478a8e43206c33b9b, type: 2}
+  _templates: {fileID: 11400000, guid: 3ab1f945606de484f8f06f2e141ff1db, type: 2}
+  _circleCenter: {x: 0.5, y: 0.5}
+  _circleRadius: 0.4
+  _circleSegments: 72
+  _scoreCircleSeparately: 1
+  _circleWeight: 0.2
+  _ringBand: 0.05
+  _ringStrokeRatio: 0.8
+  _ringMinArcDegrees: 90
