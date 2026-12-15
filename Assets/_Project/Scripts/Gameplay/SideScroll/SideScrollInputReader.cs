@@ -1,5 +1,5 @@
 // 복도 씬의 SideScroll 액션 맵을 읽는 곳. 이동은 MoveIntent로(화면이 열렸거나 주문 시전 중이면 멈춤), E·V는 이벤트로 알리고,
-// P 도트 렌더링·C 카메라·N 낮/밤은 복도 상태로, 퀵슬롯·Q·Esc·Space·W/S 화면 선택은 GameplayKeyRouter(3D와 공용)로 보낸다.
+// (도트 렌더링·카메라 고정·낮/밤은 치트 패널 "복도" 탭에서만, 2026-12-15 P·C·N 키 삭제) 퀵슬롯·Q·Esc·Space·W/S 화면 선택은 GameplayKeyRouter(3D와 공용)로 보낸다.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -36,9 +36,6 @@ namespace VoxelMagic.Gameplay
             _map = _actions.FindActionMap(_mapName, throwIfNotFound: true);
             _move = _map.FindAction("Move", true);
             _run = _map.FindAction("Run", true);
-            _map.FindAction("TogglePixel", true).performed += _ => _context?.PixelRender.Toggle();
-            _map.FindAction("ToggleCameraFollow", true).performed += _ => _context?.CameraFollow.Toggle();
-            _map.FindAction("ToggleNight", true).performed += _ => _context?.TimeOfDay.Toggle();
             _map.FindAction("Interact", true).performed += _ => InteractPressed?.Invoke();
             var cast = _map.FindAction("CastSpell", true);
             cast.started += _ => CastSpellPressed?.Invoke();

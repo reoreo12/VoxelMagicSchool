@@ -535,7 +535,7 @@ SideScrollCharacter_<이름> (루트)  [SideScrollCharacter] [CharacterAnimatorV
 
 **공통 구성**
 - 랩의 `LabPixelView`를 게임 쪽 공용 컴포넌트 `PixelRenderView`(Gameplay)로 옮기고, 랩도 같은 컴포넌트를 쓴다 (코드 한 벌). Gameplay·Sandbox asmdef에 `UnityEngine.UI`·Gameplay 참조 추가
-- 켜기/끄기: **P 키** (`GameControls`의 `SideScroll` 맵에 `TogglePixel` 액션 추가 — 기존 `Gameplay` 맵은 그대로)
+- 켜기/끄기: **P 키** (`GameControls`의 `SideScroll` 맵에 `TogglePixel` 액션 추가 — 기존 `Gameplay` 맵은 그대로) → **2026-12-15 P 키 삭제, 치트 패널 "복도" 탭에서만**
 - 화면 오른쪽 위 상태 표시 아래 패널: **도트 렌더링 (P) 토글 + 도트 크기 슬라이더(2~8) + `도트 4배 · 480×222` 표시** (사용자 요청으로 슬라이더 추가)
   - **2026-12-15**: 복도에 게임 시스템(HUD·책·치트)을 넣으면서 이 패널·카메라·밤 토글·상태 표시는 화면에서 없애고 치트 패널 "복도" 탭(`Debug/CorridorCheats`)으로 옮김. 상태 적용은 카메라의 `PixelRenderLink`. 조작법은 `ControlsHintView` (`DESIGN_VOICE_SPELL.md` 9-12)
 - 상태는 Core의 `PixelRenderState`(켜짐·크기, 바뀌면 이벤트) 하나로, P 키와 패널이 같은 상태를 바꾼다. 공용 컴포넌트는 UI 어셈블리의 `PixelRenderView` (화면 출력이라 UI에 둠)
@@ -610,6 +610,8 @@ SideScrollCharacter_<이름> (루트)  [SideScrollCharacter] [CharacterAnimatorV
 3. 복도 프리팹 다시 만들기 → 2D로 걷기·달리기·방향 전환·양 끝, V로 3D 전환 확인 → 보고
 
 ## 14. 카메라 따라가기 방식 토글: 부드럽게 ↔ 고정 (2026-11-04 승인, 완료)
+
+> 2026-12-15: **C 키 삭제** (C = 마법진 그리기 키, `DESIGN_SPELL_DRAWING.md` 9-8). 고정/부드럽게는 치트 패널 "복도" 탭 "카메라 고정" 토글로만 바꾼다. 기본은 고정(`CorridorConfig._cameraLockedAtStart`).
 
 지금 카메라는 플레이어를 **SmoothDamp(따라가기 시간 0.15초)**로 늦게 따라간다. 그래서 걷기 시작·멈출 때 캐릭터가 화면 안에서 앞뒤로 밀렸다 돌아오고, 배경이 다리보다 늦게 움직여 발이 미끄러져 보이는 느낌이 생길 수 있다. **플레이어 x를 화면 가운데에 딱 고정하는 방식**을 추가하고, 두 방식을 토글·단축키로 바꿔 비교한다.
 
@@ -716,7 +718,7 @@ SideScrollCharacter_<이름> (루트)  [SideScrollCharacter] [CharacterAnimatorV
 | `CorridorConfig` | 필드 추가 | Core | 밤으로 시작(끔), 밤 배경 세트, 복도 밝기 색(낮/밤), 해 세기·주변광 배율(밤), 점 조명 간격·끝 여유·높이·z·각도·거리·세기·색, 쿠키 크기·단계 |
 | `BackdropSet_Night` | 데이터 | Data | 밤 스프라이트 + 하늘 대체 색 |
 | `CorridorLighting` | MonoBehaviour | Gameplay | 낮/밤에 따라 배경 세트 교체, 복도 밝기 색, 해·주변광, 점 조명 켜고 끄기 |
-| `SideScrollInputReader` + 입력 맵 | 수정 | Gameplay | `SideScroll` 맵에 `ToggleNight`(**N**) |
+| `SideScrollInputReader` + 입력 맵 | 수정 | Gameplay | `SideScroll` 맵에 `ToggleNight`(**N**) → **2026-12-15 삭제, 치트 패널 "복도" 탭에서만** |
 | `NightTogglePanel` | MonoBehaviour | UI | "카메라 고정 (C)" 아래 **"밤 (N)"** 토글 |
 | `CorridorSceneBuilder` | 수정 | Editor | 타일 머테리얼, 점 조명 배치, 쿠키 그림·밤 배경 세트 생성, HUD 토글 |
 | 테스트 | EditMode | Tests | 낮/밤 전환, 점 조명 위치 계산 |

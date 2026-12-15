@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-15 — 복도 디버그 키 P·C·N 삭제 → 치트 패널 "복도" 탭에서만 (마법진 B단계 C2 일부)
+- `GameControls.inputactions` SideScroll 맵 `ToggleCameraFollow`(C) 액션·바인딩 삭제, `SideScrollInputReader` 연결 삭제. C는 마법진 키로 쓴다
+- 카메라 고정/부드럽게는 치트 패널 "복도" 탭 "카메라 고정" 토글로만 (기본 고정 그대로). 토글 이름에서 "(C)" 뺌
+- 사용자 요청으로 P(도트 렌더링)·N(낮/밤)도 같은 방식: `TogglePixel`·`ToggleNight` 액션·바인딩·연결 삭제, 치트 탭 토글 이름에서 "(P)"·"(N)" 뺌
+- 복도 조작 안내에서 "P 도트 · C 카메라 · N 밤" 줄 삭제 (`SideScrollTexts` + 복도 씬 값), `DEBUG_KEYS.md`·`DESIGN_CORRIDOR.md` 14장 메모
+- 확인: C 삭제 뒤 복도 플레이 시작 에러 0, SideScroll 맵에 C 바인딩 없음, 치트 토글로 고정↔부드럽게 바뀜. P·N 삭제 뒤에는 컴파일까지만 확인 (플레이 확인은 사용자가 중단)
+
 ## 2026-12-15 — 마법진 B단계 C1: 모듈 추가 · 판정 고침 · 점수표 (브랜치 `feature/voice-spell`, 설계 `DESIGN_SPELL_DRAWING.md` 9장)
 - 모듈 `Assets/SpellDrawing/Runtime`: 일찍 끝내기·판정 없이 끝내기, `SharedCircleSplitter`, `SpellCircleClassifier` (모듈 `CHANGELOG.md` 0.1.2)
 - Core: `SpellConfig._minMargin` → `_circleMinMargin`(기본 0.10, 마법진만, `MarginFor(input)`), `SpellCastJudge`가 입력별 점수 차 사용, `SpellCastRequest.Payload` → `SpellAttempt.Payload`(그린 획·도안별 점수를 효과·시험·기록에 넘김)

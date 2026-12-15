@@ -20,10 +20,10 @@
 | 씬 | 키 | 기능 | 위치 |
 |---|---|---|---|
 | Creature_Cave | 마우스 왼쪽 클릭 (F8 자유 카메라 중) | 크리처 반응 동작 재생 | `Scripts/Gameplay/Debug/CreatureReactionClickDebug.cs` |
-| Corridor_SideScroll | P | 도트(픽셀) 렌더 켜기/끄기 (치트 패널 "복도" 탭에도: 크기 슬라이더) | `Input/GameControls.inputactions` SideScroll 맵 → `SideScrollInputReader` |
+| Corridor_SideScroll | ~~P~~ | ~~도트(픽셀) 렌더 켜기/끄기~~ | **2026-12-15 삭제**. 치트 패널 "복도" 탭(켜기·크기 슬라이더)에서만 |
 | Corridor_SideScroll | ~~V~~ | ~~캐릭터 2D/3D 보기 전환~~ | **2026-12-15 삭제** (V = 주문 키, 복도는 3D 모습 그대로) |
-| Corridor_SideScroll | C | 카메라 따라가기 켜기/끄기 | 〃 |
-| Corridor_SideScroll | N | 낮/밤 전환 | 〃 |
+| Corridor_SideScroll | ~~C~~ | ~~카메라 따라가기 고정/부드럽게~~ | **2026-12-15 삭제** (C = 마법진 키). 치트 패널 "복도" 탭의 "카메라 고정" 토글로만 바꿈 |
+| Corridor_SideScroll | ~~N~~ | ~~낮/밤 전환~~ | **2026-12-15 삭제**. 치트 패널 "복도" 탭에서만 |
 | Tools/SpellDrawingTest | Space · 마우스 왼쪽 · Esc · Tab(Shift+Tab) | 테스트 시작 · 그리기 · 취소 · 도안 바꾸기 | `Assets/SpellDrawing/Debug/SpellDrawingBootstrap.cs` (`Keyboard.current` 직접, 게임 입력과 무관) |
 | Tools/AnimationLab | Space · ←/→ · 1/2/3 · L · P · E | 일시정지 · 한 프레임 이동 · 대기/걷기/달리기 · 반복 · 도트 · 장착물 표시 | `Scripts/Tools/AnimationLab.cs` |
 
