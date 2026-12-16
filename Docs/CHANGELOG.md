@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-16 — 불꽃 시전 동작: 손 뻗기 (기획 `SPELLDRAWING_SPEC.md` 6-3, 설계 `DESIGN_SPELL_DRAWING.md` 9-11-2)
+- 에셋: `Animations/Magic/Lite Magic Pack/Standing 1H Cast Spell 01.fbx` (Humanoid, 클립 "Firework Cast", 이벤트 `CircleRelease` 22/69). 메뉴 `VoxelMagic/주문/불꽃 동작 클립 준비 (+ 공용 Controller 다시 만들기)`
+- 동작 칸 `CharacterActionId.FireworkCast`(→ Idle), `AvatarSetup._fireworkCast`, `CharacterActionConfig._fireworkCastSpeed`. 주문 데이터 `SpellDefinition._circleAction`(불꽃 = FireworkCast)
+- `SpellCastPresenter.PlayCircle(주문)`, `CircleRelease`도 효과 순간으로. `FireworkSpellEffect`: 손이 꼭대기에 닿는 순간 오른손에서 쏨(`_fireworkFromHand`), 같은 시도의 OneShotCast는 건너뜀
+- `SpellDrawingConfig._fireworkMotionMaxWaitSeconds` 4초, 성공 동작 대기를 게임 시간으로
+- 공용 Controller 다시 만들기: Humanoid가 아닌 모델(동굴 크리처)은 건너뜀
+- 확인: FarmPond·복도 코드 확인, EditMode 310개 통과, 콘솔 에러 0
+
 ## 2026-12-16 — 마법진 C5: 장면 규칙 · 과외 입구 시험 · 24시 끊기 · 불꽃 제한 시간 없음 · 기록기 칸 (설계 `DESIGN_SPELL_DRAWING.md` 9장 "제작 결과 C5")
 - Core `SpellDrawingRules`·`SpellDrawingRule`(`GameContext.DrawingRules`): 보스전 시간 정지, 축제 불꽃 잠금·높이, `SpellDrawingRequest.ResolveTimeLimit`, `SpellDrawingPad.HasTimeLimit`
 - `SpellDefinition` `_drawTimeLimit`·`_noDrawTimeLimit`(불꽃 켬), 제한 없으면 남은 시간 표시 숨김

@@ -33,6 +33,7 @@ MonoBehaviour:
   _spellLower: {fileID: 7400000, guid: 6a045e5b53d143f4db3233bacaa1a781, type: 2}
   _circleCast: {fileID: 7400000, guid: 0fc59b2c783f7fb49af180a8bbeca305, type: 2}
   _circleRise: {fileID: 7400000, guid: e113e5e2f1685cb41995e23edbc927f1, type: 2}
+  _fireworkCast: {fileID: -203655887218126122, guid: df73edc62167ed74487324e2d300f04d, type: 3}
   _sprites: {fileID: 11400000, guid: 1116add3f36b4f4438a458fa6ae231a1, type: 2}
   _socketProfile: {fileID: 0}
   _controller: {fileID: 22100000, guid: 0ef048993f950a24a9e3be0ceeb44ec2, type: 2}

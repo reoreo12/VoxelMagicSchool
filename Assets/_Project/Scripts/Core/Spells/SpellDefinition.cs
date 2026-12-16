@@ -21,6 +21,8 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0f)] private float _drawTimeLimit;
         [Tooltip("켜면 제한 시간 없이 C로 끝낼 때까지 그림 (불꽃처럼 자유 그리기, 사용자 결정 2026-12-16)")]
         [SerializeField] private bool _noDrawTimeLimit;
+        [Tooltip("마법진 성공 때 캐릭터 동작 (CircleCast = 바닥 내리찍기, FireworkCast = 손을 머리 위로 뻗기)")]
+        [SerializeField] private CharacterActionId _circleAction = CharacterActionId.CircleCast;
         [SerializeField] private SpellEffectKind _effectKind;
         [SerializeField] private SpellTargetRule _targetRule = SpellTargetRule.Self;
         [Tooltip("지속 시간 (게임 분). 0이면 한 번 터지고 끝나는 효과")]
@@ -50,6 +52,7 @@ namespace VoxelMagic.Core
         /// <summary>마법진 그리기 제한 시간 (초, 0 = 설정 기본).</summary>
         public float DrawTimeLimit => _drawTimeLimit;
         public bool NoDrawTimeLimit => _noDrawTimeLimit;
+        public CharacterActionId CircleAction => _circleAction;
         public SpellEffectKind EffectKind => _effectKind;
         public SpellTargetRule TargetRule => _targetRule;
         public float DurationMinutes => _durationMinutes;

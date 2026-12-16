@@ -14,6 +14,8 @@ namespace VoxelMagic.Gameplay
         public const string SpellRelease = "SpellRelease";
         /// <summary>마법진 내리찍기에서 손이 바닥에 닿는 순간 (바닥 마법진이 그려지기 시작).</summary>
         public const string CircleImpact = "CircleImpact";
+        /// <summary>불꽃 시전 동작에서 손이 머리 위 꼭대기에 닿는 순간 (불꽃이 손에서 올라감).</summary>
+        public const string CircleRelease = "CircleRelease";
 
         /// <summary>이벤트 이름 (예: CastRelease).</summary>
         public event Action<string> Fired;

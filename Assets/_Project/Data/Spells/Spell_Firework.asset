@@ -21,6 +21,7 @@ MonoBehaviour:
   _everydayCastable: 1
   _drawTimeLimit: 0
   _noDrawTimeLimit: 1
+  _circleAction: 12
   _effectKind: 4
   _targetRule: 1
   _durationMinutes: 0

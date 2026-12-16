@@ -504,6 +504,33 @@ C키 시전·`GameControls` 액션 추가, 복도 `ToggleCameraFollow`(C) 삭제
 - 치트 "주문" 탭: 장면 흉내 [없음 / 보스전(찾아라만·시간 정지) / 축제(불꽃 잠금·높이 12m·크기 8m)], 과외 시험 ①(전체 가이드·찾아라 판정·안 배워도 됨) ②(가이드 없음·판정 없음) + 결과 줄, 마지막 마법진 판정의 도안별 점수(원·안쪽·원 포함). 치트 어셈블리가 모듈(`VoxelMagic.SpellDrawing`)을 참조하게 함.
 - 확인: EditMode 310개(새 2개), FarmPond(코드): 불꽃 열면 제한 없음, 축제 규칙 → 목록 1줄·잠김·안 배워도 불꽃, 보스전 규칙 → 5초 동안 게임 분 그대로·그리기 유지, 닫으면 정지·건너뛰기 풀림, 24시 → 바로 닫힘·시전 끝, 과외 ① 안 배운 찾아라 성공 1.00·결과 콜백·Payload, 기록기 줄에 마법진 칸. 콘솔 에러 0.
 
+### 9-11-2. 설계 (2026-12-16): 불꽃 시전 동작 바꾸기 (기획 6-3 결정) — "제작 시작" 승인, 완료
+
+**지금**: 불꽃도 찾아라와 같은 내리찍기 → 일어나기(약 4.9초)를 하고, 동작이 다 끝난 뒤 `Complete` → `OneShotCast`에서 불꽃이 올라간다.
+**바꾼 뒤**: 오른손을 머리 위로 뻗는 동작(`Standing 1H Cast Spell 01`, 69프레임 ≈ 2.3초). **손이 꼭대기에 닿는 22프레임에 그 손에서 불꽃이 올라가고**, 동작이 끝나면 `Complete`(성공 문구·기록).
+
+| 할 것 | 내용 |
+|---|---|
+| 파일 | `Downloads/Standing 1H Cast Spell 01.fbx` → `Assets/_Project/Animations/Magic/Lite Magic Pack/` (복사 전 확인). 같은 폴더 1H 시전 파일과 같은 Humanoid 임포트. 커밋함 |
+| 동작 칸 | `CharacterActionId.FireworkCast` 추가, `AvatarSetup._fireworkCast`, `CharacterActionConfig._fireworkCastSpeed`. 공용 Controller: FireworkCast → Idle (일어나기 칸 없음) |
+| 클립 자르기 | `ClipImportPlan`에 이 파일 줄 하나: 구간 "Firework Cast" 0~끝, 이벤트 `CircleRelease` 22/69 → **이벤트 위치는 표 에셋 값**(기획 "데이터로"). 메뉴 `VoxelMagic/주문/불꽃 동작 클립 준비 (+ 공용 Controller 다시 만들기)` |
+| 어떤 동작을 할지 | 주문 데이터 `SpellDefinition._circleAction`(기본 `CircleCast` = 내리찍기, 불꽃 = `FireworkCast`). `SpellCastPresenter.PlayCircle(주문)`이 그 칸을 튼다. 클립이 없는 캐릭터는 지금처럼 지연으로 대신 |
+| 순간 이벤트 | 내리찍기의 `CircleImpact`(손이 바닥)와 불꽃의 `CircleRelease`(손이 꼭대기)를 **같은 "순간" 이벤트**로 받음 → `DrawingSpellInput.Land()` → `CircleLanded`. 바닥 마법진은 지금처럼 자유 그리기 주문은 건너뜀 |
+| 불꽃 쏘는 때 | `FireworkSpellEffect`가 `CircleLanded`(불꽃 주문)에서 쏨. 그 뒤 같은 시도의 `OneShotCast`는 건너뜀(같은 그림이면). 그리기 없이 성공한 시전(치트 강제)은 지금처럼 `OneShotCast`에서 바로 |
+| 출발점 | 새 설정 `_fireworkFromHand`(켬): 쏘는 순간 **오른손 위치**에서 올라감 (`Animator` 오른손 뼈). 끄거나 뼈가 없으면 지금처럼 발밑 + 1.6m |
+| 대기 값 | 불꽃 전용 `_fireworkMotionMaxWaitSeconds` 4초(동작 2.3초 + 여유, 끝을 못 알아챌 때 안전장치). 내리찍기는 8초 그대로. 동작 없는 캐릭터 지연 `NoMotionDelaySeconds` 0 그대로 |
+| 화면 맞춤 | 출발점이 손(약 2m)으로 올라가므로 화면 맞춤 계산도 그 출발점 기준 (지금 코드가 출발점을 쓰므로 함께 바뀜) |
+
+- 확인: FarmPond(3D)와 복도에서 불꽃을 그려(코드로 점 넣기) 성공 → 22프레임쯤 손 끝에서 불꽃이 올라가는지 캡처, 동작 끝 → 성공 문구, 그동안 이동 막힘, 콘솔 에러 0. 찾아라 내리찍기는 그대로인지. EditMode 전체.
+- 주의: 공용 Controller 다시 만들기가 동굴 크리처 아바타 설정 2개에도 클립을 채우므로(C3) 커밋 전에 되돌린다. → 아래 결과에서 메뉴를 고침.
+
+**제작 결과 (2026-12-16)**
+- 위 표대로 만듦. 클립 "Firework Cast" 2.27초(30fps), 이벤트 0.72초. 불꽃 주문 데이터 `_circleAction = FireworkCast` (`EnsureCircleRules`가 설정).
+- **공용 Controller 다시 만들기 고침**: Humanoid 아바타가 없는 모델(동굴 크리처 2개, 프리팹 모델)은 건너뜀("Humanoid 모델이 아니라 건너뜀" 줄). 이제 크리처 설정을 되돌릴 일 없음. 학생 설정 6개에는 `_fireworkCast` 칸만 채워짐.
+- **설계와 다른 점**: 성공 동작 대기 시간(`_waitTimer`)을 실제 시간 → **게임 시간**으로. 동작(Animator)이 게임 시간으로 도는데 대기만 실제 시간이라, 게임이 느리게 돌면(확인용 0.1배속) 안전장치 4초가 동작보다 먼저 끝나 손을 뻗기 전에 쏘았음.
+- 확인 (코드로 하트 그림 넣기): FarmPond — 그리기 끝 → 손 뻗기 동작, 0.72초에 손(0.94m, 머리 0.80m 위)에서 불꽃, 1.54초 뒤 동작 끝 → 성공·시전 끝, 불꽃 한 번만. 복도 — 0.1배속에서도 0.72초, 손 0.75m·머리 0.64m, 성공. 찾아라는 내리찍기(대기 8초) 그대로. EditMode 310개 통과, 콘솔 에러 0. **실제 마우스로 그려 보는 것과 1배속 눈 확인은 사용자 확인 필요.**
+- 플레이 캐릭터가 치비(머리 0.8m)라 손이 머리보다 약 14cm 위다 (기획의 "45cm 위"는 원래 Mixamo 체형 기준).
+
 ### 9-12. 만들지 않는 것
 찾아라의 보이는 외곽선·실루엣과 깜빡임(셰이더 단계), 과외 흐름(대화·성공 2회·진도), 축제·시험·보스전 본편, 첫 수업 무 연출, 책 "마법진 종류" 탭 UI, 포획 마법진, 등급, 펜·터치, 마력·재사용 대기, 정식 UI 아트, 음성 B5 효과.
 

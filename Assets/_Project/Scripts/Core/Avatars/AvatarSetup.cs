@@ -41,6 +41,8 @@ namespace VoxelMagic.Core
         [Tooltip("마법진: 바닥 내리찍기 / 일어나기(내리찍기를 뒤집은 클립)")]
         [SerializeField] private AnimationClip _circleCast;
         [SerializeField] private AnimationClip _circleRise;
+        [Tooltip("불꽃 마법진: 손을 머리 위로 뻗어 쏘아 올리기")]
+        [SerializeField] private AnimationClip _fireworkCast;
 
         [Header("2D 버전 (있으면 복도에서 2D/3D 전환)")]
         [SerializeField] private SpriteCharacterSet _sprites;
@@ -79,6 +81,7 @@ namespace VoxelMagic.Core
                 case CharacterActionId.SpellLower: return _spellLower;
                 case CharacterActionId.CircleCast: return _circleCast;
                 case CharacterActionId.CircleRise: return _circleRise;
+                case CharacterActionId.FireworkCast: return _fireworkCast;
                 default: return null;
             }
         }

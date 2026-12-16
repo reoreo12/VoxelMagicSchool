@@ -31,7 +31,8 @@ namespace VoxelMagic.EditorTools
             Debug.Log("[공용 Controller]\n" + string.Join("\n", lines));
         }
 
-        /// <summary>공용 Controller를 만들고, 모든 AvatarSetup의 동작 클립(빈 칸만)을 채운 뒤 Override를 만들어 연결한다. 복도 프리팹의 Animator도 바꾼다.</summary>
+        /// <summary>공용 Controller를 만들고, Humanoid 아바타 설정마다 동작 클립(빈 칸만)을 채운 뒤 Override를 만들어 연결한다. 복도 프리팹의 Animator도 바꾼다.
+        /// Humanoid가 아닌 모델(동굴 크리처 등)은 공용 Controller를 쓸 수 없으므로 건드리지 않는다.</summary>
         public static List<string> RebuildAll()
         {
             var lines = new List<string>();
@@ -40,6 +41,11 @@ namespace VoxelMagic.EditorTools
             foreach (var setup in AvatarPipeline.ScanAvatars())
             {
                 if (setup.Model == null) continue;
+                if (!IsHumanoid(setup.Model))
+                {
+                    lines.Add($"{setup.name}: Humanoid 모델이 아니라 건너뜀");
+                    continue;
+                }
                 FillActionClips(setup);
                 var previous = setup.Controller;
                 var overrideController = BuildOverride(setup, baseController);
@@ -98,6 +104,8 @@ namespace VoxelMagic.EditorTools
             // 마법진: 내리찍기 → 일어나기 → Idle
             Chain(stateByName, CharacterActionId.CircleCast.ToString(), CharacterActionId.CircleRise.ToString(), chain);
             Chain(stateByName, CharacterActionId.CircleRise.ToString(), CharacterStateId.Idle.ToString(), chain);
+            // 불꽃: 손 뻗기 → Idle (일어나기 없음)
+            Chain(stateByName, CharacterActionId.FireworkCast.ToString(), CharacterStateId.Idle.ToString(), chain);
 
             EditorUtility.SetDirty(controller);
             return controller;
@@ -152,6 +160,7 @@ namespace VoxelMagic.EditorTools
                 { CharacterActionId.SpellLower, SpellClipNames.Raise + ActionClipTools.ReversedSuffix },
                 { CharacterActionId.CircleCast, SpellClipNames.CircleCast },
                 { CharacterActionId.CircleRise, SpellClipNames.CircleRise },
+                { CharacterActionId.FireworkCast, SpellClipNames.FireworkCast },
             };
             var clips = AvatarPipeline.ScanClips().Where(c => c.isHuman).Select(c => c.clip).ToList();
             var so = new SerializedObject(setup);
@@ -163,6 +172,18 @@ namespace VoxelMagic.EditorTools
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(setup);
+        }
+
+        // 공용 Controller의 클립은 Humanoid라 Humanoid 아바타가 있는 모델만 쓸 수 있다 (FBX의 아바타, 또는 프리팹 안 Animator의 아바타).
+        private static bool IsHumanoid(GameObject model)
+        {
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(model)).OfType<Avatar>().FirstOrDefault();
+            if (avatar == null)
+            {
+                var animator = model.GetComponentInChildren<Animator>(true);
+                avatar = animator != null ? animator.avatar : null;
+            }
+            return avatar != null && avatar.isHuman;
         }
 
         private static string FieldOf(CharacterActionId action) => "_" + char.ToLowerInvariant(action.ToString()[0]) + action.ToString().Substring(1);

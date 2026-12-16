@@ -85,3 +85,13 @@ MonoBehaviour:
       _loop: 0
       _makeReversed: 0
       _events: []
+  - _file: {fileID: 919132149155446097, guid: df73edc62167ed74487324e2d300f04d, type: 3}
+    _segments:
+    - _name: Firework Cast
+      _firstFrame: 0
+      _lastFrame: -1
+      _loop: 0
+      _makeReversed: 0
+      _events:
+      - _id: CircleRelease
+        _normalizedTime: 0.3188406

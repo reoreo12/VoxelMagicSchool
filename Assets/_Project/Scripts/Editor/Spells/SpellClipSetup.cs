@@ -15,6 +15,8 @@ namespace VoxelMagic.EditorTools
         /// <summary>마법진 내리찍기·일어나기 (Animations/Magic/Circle/*.anim, CircleClipSetup이 만듦)</summary>
         public const string CircleCast = "Circle Cast";
         public const string CircleRise = "Circle Rise";
+        /// <summary>불꽃 손 뻗기 (Lite Magic Pack/Standing 1H Cast Spell 01.fbx 안의 클립, FireworkClipSetup이 자름)</summary>
+        public const string FireworkCast = "Firework Cast";
     }
 
     public static class SpellClipSetup

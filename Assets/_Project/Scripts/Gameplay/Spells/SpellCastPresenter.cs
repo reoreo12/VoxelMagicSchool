@@ -1,5 +1,5 @@
 // 주문 시전 연출 (캐릭터에 붙음, 3D·복도 공용): SpellCaster를 보고 전신 동작을 튼다 — 음성·키는 시작 → 손 당기기·유지, 성공 → 뻗기, 실패·취소 → 되돌리기.
-// 마법진은 그리는 동안 가만히 있고, 성공하면 DrawingSpellInput이 PlayCircle로 내리찍기 → 일어나기를 튼다 (손이 바닥에 닿는 순간·동작 끝을 이벤트로 알림).
+// 마법진은 그리는 동안 가만히 있고, 성공하면 DrawingSpellInput이 PlayCircle(주문)로 그 주문의 동작(내리찍기 → 일어나기, 불꽃은 손 뻗기)을 튼다 (효과 순간·동작 끝을 이벤트로 알림).
 // 시전하는 동안 지팡이를 손에 꺼냈다가 동작이 끝나면 원래 들고 있던 것으로 되돌리고, 지팡이 끝 빛(WandGlow)을 켜고 뻗는 순간(클립 이벤트) 번쩍인다.
 using System;
 using System.Collections.Generic;
@@ -29,12 +29,14 @@ namespace VoxelMagic.Gameplay
             Animator.StringToHash(nameof(CharacterActionId.SpellRelease)),
             Animator.StringToHash(nameof(CharacterActionId.SpellLower)),
             Animator.StringToHash(nameof(CharacterActionId.CircleCast)),
-            Animator.StringToHash(nameof(CharacterActionId.CircleRise))
+            Animator.StringToHash(nameof(CharacterActionId.CircleRise)),
+            Animator.StringToHash(nameof(CharacterActionId.FireworkCast))
         };
         private static readonly int[] CircleStateHashes =
         {
             Animator.StringToHash(nameof(CharacterActionId.CircleCast)),
-            Animator.StringToHash(nameof(CharacterActionId.CircleRise))
+            Animator.StringToHash(nameof(CharacterActionId.CircleRise)),
+            Animator.StringToHash(nameof(CharacterActionId.FireworkCast))
         };
         private readonly List<KeyValuePair<AnimationClip, AnimationClip>> _overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
 
@@ -43,12 +45,12 @@ namespace VoxelMagic.Gameplay
         private AttachmentDefinition _previous; // 꺼내기 전에 그 손에 있던 것
         private WandGlow _glow;
         private float _sinceShown;     // 동작을 튼 뒤 지난 시간 (전환이 시작되기 전에 되돌리지 않게)
-        private bool _circlePlaying;   // 마법진 내리찍기·일어나기 동작 중
+        private bool _circlePlaying;   // 마법진 성공 동작 중 (내리찍기·일어나기 또는 불꽃 손 뻗기)
         private bool _circleEntered;   // 애니메이터가 실제로 마법진 상태에 들어갔는지 (첫 프레임엔 아직 전환 전)
 
-        /// <summary>마법진 동작에서 손이 바닥에 닿는 순간 (클립 이벤트 CircleImpact).</summary>
+        /// <summary>마법진 동작의 효과 순간: 내리찍기는 손이 바닥에 닿을 때(CircleImpact), 불꽃은 손이 머리 위 꼭대기에 닿을 때(CircleRelease).</summary>
         public event Action CircleImpacted;
-        /// <summary>마법진 동작(내리찍기 → 일어나기)이 끝나 이동 상태로 돌아왔을 때.</summary>
+        /// <summary>마법진 동작이 끝나 이동 상태로 돌아왔을 때.</summary>
         public event Action CircleFinished;
         public bool IsCirclePlaying => _circlePlaying;
 
@@ -87,7 +89,7 @@ namespace VoxelMagic.Gameplay
             if (attempt.Input == SpellInputKind.MagicCircle) return; // 성공 동작은 DrawingSpellInput이 판정 직후 PlayCircle로 튼다
             if (attempt.Succeeded && attempt.Best != null && attempt.Best.InputKind == SpellInputKind.MagicCircle)
             {
-                PlayCircle(); // 치트 강제 시전 등 그리기 없이 성공한 마법진
+                PlayCircle(attempt.Best); // 치트 강제 시전 등 그리기 없이 성공한 마법진
                 return;
             }
             if (attempt.Succeeded)
@@ -101,22 +103,24 @@ namespace VoxelMagic.Gameplay
             if (!attempt.Succeeded && Glow() != null) _glow.SetHolding(false);
         }
 
-        /// <summary>마법진 성공 동작(내리찍기 → 일어나기)을 튼다. 애니메이터가 없거나 그 캐릭터에 클립이 없으면 false (부르는 쪽이 지연으로 대신함).</summary>
-        public bool PlayCircle()
+        /// <summary>그 주문의 마법진 성공 동작(주문 데이터 CircleAction, 기본 내리찍기 → 일어나기)을 튼다. 애니메이터가 없거나 그 캐릭터에 클립이 없으면 false (부르는 쪽이 지연으로 대신함).</summary>
+        public bool PlayCircle(SpellDefinition spell)
         {
-            if (_animator == null || !isActiveAndEnabled || !HasClip(CharacterActionId.CircleCast)) return false;
+            var action = spell != null ? spell.CircleAction : CharacterActionId.CircleCast;
+            if (_animator == null || !isActiveAndEnabled || !HasClip(action)) return false;
             if (_config != null && _config.CircleShowsWand) ShowWand();
             _raised = false;
             _circlePlaying = true;
             _circleEntered = false;
-            Play(CharacterActionId.CircleCast); // 끝나면 Controller가 CircleRise → Idle로
+            Play(action); // 끝나면 Controller가 Idle로 (내리찍기는 CircleRise를 거쳐)
             return true;
         }
 
         private void OnAnimationEvent(string id)
         {
             if (id == CharacterAnimationEvents.SpellRelease && Glow() != null) _glow.Flash();
-            else if (id == CharacterAnimationEvents.CircleImpact && _circlePlaying) CircleImpacted?.Invoke();
+            else if ((id == CharacterAnimationEvents.CircleImpact || id == CharacterAnimationEvents.CircleRelease) && _circlePlaying)
+                CircleImpacted?.Invoke();
         }
 
         // 주문 동작이 다 끝나 이동 상태로 돌아가면 지팡이를 되돌리고, 마법진 동작 끝을 알린다.

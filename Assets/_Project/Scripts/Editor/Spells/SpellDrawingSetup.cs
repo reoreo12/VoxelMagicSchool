@@ -98,6 +98,14 @@ namespace VoxelMagic.EditorTools
                 var so = new SerializedObject(firework);
                 var prop = so.FindProperty("_noDrawTimeLimit");
                 if (!prop.boolValue) { prop.boolValue = true; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(firework); }
+                // 불꽃 성공 동작 = 손을 머리 위로 뻗기 (기획 6-3, 2026-12-16)
+                var action = so.FindProperty("_circleAction");
+                if (action.enumValueIndex != (int)CharacterActionId.FireworkCast)
+                {
+                    action.enumValueIndex = (int)CharacterActionId.FireworkCast;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(firework);
+                }
             }
 
             string bossPath = SpellSetupTools.Folder + "/Allow_Boss.asset";
@@ -141,7 +149,7 @@ namespace VoxelMagic.EditorTools
 
             // 마법진 C4: 바닥 마법진·불꽃·찾아라
             changed |= Ensure<FloorCircleView>(player, ("_drawing", drawing));
-            changed |= Ensure<FireworkSpellEffect>(player, ("_caster", caster), ("_config", config));
+            changed |= Ensure<FireworkSpellEffect>(player, ("_caster", caster), ("_config", config), ("_drawing", drawing));
             changed |= Ensure<RevealSpellEffect>(player, ("_config", config));
             EnsureGlowMaterial(config);
             return changed;

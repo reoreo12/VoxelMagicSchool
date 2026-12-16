@@ -2,6 +2,7 @@
 // 성공 연출 대기 시간, 바닥 마법진·불꽃·찾아라 연출 값도 이 에셋에 둔다 (DESIGN_SPELL_DRAWING 9-6).
 using System.Collections.Generic;
 using UnityEngine;
+using VoxelMagic.Core;
 using VoxelMagic.SpellDrawing;
 
 namespace VoxelMagic.Gameplay
@@ -44,6 +45,8 @@ namespace VoxelMagic.Gameplay
         [SerializeField, Min(0f)] private float _noMotionDelaySeconds = 0f;
         [Tooltip("마법진 동작이 끝났다는 걸 이만큼 못 알아채면 그냥 효과를 적용한다 (초, 안전장치)")]
         [SerializeField, Min(0.5f)] private float _motionMaxWaitSeconds = 8f;
+        [Tooltip("불꽃 손 뻗기 동작(약 2.3초)일 때의 같은 안전장치 (초)")]
+        [SerializeField, Min(0.5f)] private float _fireworkMotionMaxWaitSeconds = 4f;
 
         [Header("빛 재질 (바닥 마법진·불꽃 공용, 정점 색 × 더하기)")]
         [SerializeField] private Material _glowMaterial;
@@ -83,6 +86,8 @@ namespace VoxelMagic.Gameplay
         [Header("불꽃 (C4, 머리 위로 쏘아 올려 그린 모양대로 터짐)")]
         [Tooltip("발에서 이 높이(m)에서 출발")]
         [SerializeField, Min(0f)] private float _fireworkStartHeight = 1.6f;
+        [Tooltip("켜면 손 뻗기 동작에서 손이 꼭대기에 닿은 순간의 오른손 위치에서 출발 (손 뼈가 없으면 위 높이)")]
+        [SerializeField] private bool _fireworkFromHand = true;
         [Tooltip("출발점에서 터지는 곳까지 최대 높이 (m). 일상은 화면에 다 들어오는 데까지만 올라감")]
         [SerializeField, Min(0.5f)] private float _fireworkLaunchHeight = 7f;
         [Header("불꽃 — 일상은 화면 안에서 터짐 (사용자 결정 2026-12-16)")]
@@ -166,6 +171,7 @@ namespace VoxelMagic.Gameplay
         public float RiseSpeed => _riseSpeed;
         public float RiseLifetime => _riseLifetime;
         public float FireworkStartHeight => _fireworkStartHeight;
+        public bool FireworkFromHand => _fireworkFromHand;
         public float FireworkLaunchHeight => _fireworkLaunchHeight;
         public bool FireworkFitToView => _fireworkFitToView;
         public float FireworkMinHeight => _fireworkMinHeight;
@@ -190,6 +196,9 @@ namespace VoxelMagic.Gameplay
         public bool EverydayShowsInnerGuide => _everydayShowsInnerGuide;
         public float NoMotionDelaySeconds => _noMotionDelaySeconds;
         public float MotionMaxWaitSeconds => _motionMaxWaitSeconds;
+        /// <summary>그 주문의 성공 동작을 기다리는 최대 시간 (불꽃 손 뻗기는 짧음).</summary>
+        public float MotionMaxWaitFor(SpellDefinition spell) =>
+            spell != null && spell.CircleAction == CharacterActionId.FireworkCast ? _fireworkMotionMaxWaitSeconds : _motionMaxWaitSeconds;
         public JudgeSettings Judge => _judge;
         public SpellTemplateLibrary Templates => _templates;
         public bool ScoreCircleSeparately => _scoreCircleSeparately;

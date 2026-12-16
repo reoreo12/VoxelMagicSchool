@@ -36,6 +36,7 @@
 | 2026-11-20 | Silver(`Silver.ttf`), 네오둥근모 Pro(`NeoDunggeunmoPro-Regular.ttf`) | `Assets/_Project/Art/Font/` | 작은 글씨 후보 비교. 사용자가 직접 넣음. **라이선스 파일 없음 → 확인 필요** | 사용자 제공 |
 | 2026-10-30 | TMP Essential Resources | `Assets/TextMesh Pro/` (Fonts, Resources, Shaders, Sprites) | 한글 TMP 폰트 사용. uGUI 2.0에 포함된 리소스를 가져온 것이라 외부 다운로드 없음 | 사용자 승인 |
 | 2026-12-11 | 음성 인식 모듈 VoiceSTT (Runtime·Debug·Editor·Tests + 문서) | `Assets/VoiceSTT/` | STT_Prototype의 `Assets/VoiceSTT/`를 복사 (.meta 포함, GUID 유지). 게임용으로 예열 기능 추가 (모듈 `CHANGELOG.md`) | 사용자 승인 |
+| 2026-12-16 | Mixamo 동작 `Standing 1H Cast Spell 01.fbx` (518,176 B, 69프레임) | `Assets/_Project/Animations/Magic/Lite Magic Pack/` | 불꽃 마법진 손 뻗기 동작 (기획 6-3). 사용자 PC `Downloads/`에서 복사, 다운로드 없음. 커밋함 | 사용자 승인 ("제작 시작") |
 | 2026-12-11 | Whisper 모델 `ggml-small-q5_1.bin` (190,085,487 B, SHA-256 `ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`, MIT) | `Assets/StreamingAssets/VoiceSTT/` | 다운로드 없이 STT_Prototype 폴더에서 복사. **git 제외** (아래 "음성 인식 모델 받기") | 사용자 승인 |
 
 ## 프로젝트 설정
@@ -86,6 +87,7 @@
 | 2026-11-03 | `Animations/Mixamo/*.fbx` | Rig Humanoid (이 모델로 Avatar 생성), 클립 이름 = `@` 뒤, 반복 재생·Loop Pose 켬, 루트 회전·높이·앞뒤 이동 Bake Into Pose |
 | 2026-11-03 | `Art/Characters/Student_Male/Model/Student_Male_v02.fbx` (11-03 폴더 정리로 Model/로 이동) | Rig Humanoid, 배율 1.58 (목표 키 1.6, `Data/Avatars/Student_Male`) |
 | 2026-11-03 | `Art/Characters/Student_Male/Model/*.png` | Point, 압축 없음, Mip Map 끔 |
+| 2026-12-16 | `Animations/Magic/Lite Magic Pack/Standing 1H Cast Spell 01.fbx` | Rig Humanoid (이 모델로 Avatar 생성), 클립 "Firework Cast" 0~끝, 이벤트 `CircleRelease` 22/69 (`ClipImportPlan` 표, 메뉴 `VoxelMagic/주문/불꽃 동작 클립 준비`) |
 
 ## 조명 그림자 (씬별)
 

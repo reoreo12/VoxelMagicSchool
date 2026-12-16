@@ -269,7 +269,7 @@ namespace VoxelMagic.Gameplay
             }
             if (_pending == null) return;
             if (!_caster.IsCasting) { Close(null); return; } // 연출 도중 끊김 (SpellCaster가 취소로 끝냄)
-            _waitTimer -= Time.unscaledDeltaTime;
+            _waitTimer -= Time.deltaTime; // 동작(Animator)과 같은 게임 시간으로 센다 (느리게 돌아도 동작보다 먼저 끝나지 않게)
             if (_waitTimer <= 0f) CompletePending();
         }
 
@@ -295,11 +295,11 @@ namespace VoxelMagic.Gameplay
                 Close(attempt);
                 return;
             }
-            // 성공: 내리찍기 → 일어나기 동작이 끝나면 효과 (동작이 없으면 설정한 지연 뒤).
+            // 성공: 그 주문의 동작(내리찍기 → 일어나기, 불꽃은 손 뻗기)이 끝나면 효과 (동작이 없으면 설정한 지연 뒤).
             _pending = attempt;
             _landed = false;
-            _waitingMotion = _presenter != null && _presenter.PlayCircle();
-            _waitTimer = _waitingMotion ? _config.MotionMaxWaitSeconds : _config.NoMotionDelaySeconds;
+            _waitingMotion = _presenter != null && _presenter.PlayCircle(attempt.Best);
+            _waitTimer = _waitingMotion ? _config.MotionMaxWaitFor(attempt.Best) : _config.NoMotionDelaySeconds;
             if (!_waitingMotion) Land();
             if (_waitTimer <= 0f) CompletePending();
         }
@@ -314,7 +314,7 @@ namespace VoxelMagic.Gameplay
             if (_pending != null && _waitingMotion) CompletePending();
         }
 
-        // 손이 바닥에 닿음 (클립에 이벤트가 없으면 동작이 끝날 때) → 바닥 마법진
+        // 효과 순간: 손이 바닥에 닿음 / 불꽃은 손이 꼭대기 (클립에 이벤트가 없으면 동작이 끝날 때) → 바닥 마법진·불꽃
         private void Land()
         {
             if (_landed || _pending == null) return;

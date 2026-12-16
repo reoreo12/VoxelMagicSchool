@@ -18,6 +18,7 @@ namespace VoxelMagic.Core
         [Tooltip("마법진 내리찍기·일어나기")]
         [SerializeField, Range(0.1f, 4f)] private float _circleCastSpeed = 1f;
         [SerializeField, Range(0.1f, 4f)] private float _circleRiseSpeed = 1f;
+        [SerializeField, Range(0.1f, 4f)] private float _fireworkCastSpeed = 1f;
 
         [Header("섞기 (초)")]
         [Tooltip("이동 → 동작, 동작 → 동작으로 넘어갈 때")]
@@ -50,6 +51,7 @@ namespace VoxelMagic.Core
                 case CharacterActionId.SpellRelease: return _spellReleaseSpeed;
                 case CharacterActionId.CircleCast: return _circleCastSpeed;
                 case CharacterActionId.CircleRise: return _circleRiseSpeed;
+                case CharacterActionId.FireworkCast: return _fireworkCastSpeed;
                 default: return 1f;
             }
         }
