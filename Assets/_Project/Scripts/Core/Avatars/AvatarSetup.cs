@@ -1,4 +1,4 @@
-// 아바타 한 벌의 데이터: 모델, 목표 키, Idle/Walk/Run 클립과 상태별 재생 속도, 동작(낚시·물 주기) 클립, 생성된 Controller(공용 Controller의 Override)·프리팹.
+// 아바타 한 벌의 데이터: 모델, 목표 키, Idle/Walk/Run 클립과 상태별 재생 속도, 동작(낚시·물 주기·주문·마법진) 클립, 생성된 Controller(공용 Controller의 Override)·프리팹.
 // 새 아바타는 메뉴(VoxelMagic/아바타/1. 선택한 캐릭터 모델 준비)가 이 에셋을 만들고, 재생 속도는 플레이 중 바꿔도 바로 반영된다.
 using UnityEngine;
 
@@ -38,6 +38,9 @@ namespace VoxelMagic.Core
         [SerializeField] private AnimationClip _spellHold;
         [SerializeField] private AnimationClip _spellRelease;
         [SerializeField] private AnimationClip _spellLower;
+        [Tooltip("마법진: 바닥 내리찍기 / 일어나기(내리찍기를 뒤집은 클립)")]
+        [SerializeField] private AnimationClip _circleCast;
+        [SerializeField] private AnimationClip _circleRise;
 
         [Header("2D 버전 (있으면 복도에서 2D/3D 전환)")]
         [SerializeField] private SpriteCharacterSet _sprites;
@@ -74,6 +77,8 @@ namespace VoxelMagic.Core
                 case CharacterActionId.SpellHold: return _spellHold;
                 case CharacterActionId.SpellRelease: return _spellRelease;
                 case CharacterActionId.SpellLower: return _spellLower;
+                case CharacterActionId.CircleCast: return _circleCast;
+                case CharacterActionId.CircleRise: return _circleRise;
                 default: return null;
             }
         }

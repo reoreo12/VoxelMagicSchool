@@ -12,6 +12,8 @@ namespace VoxelMagic.Gameplay
         public const string WaterApply = "WaterApply";
         /// <summary>주문 성공 동작에서 손을 다 뻗은 순간 (지팡이 번쩍, B5 효과 시작점).</summary>
         public const string SpellRelease = "SpellRelease";
+        /// <summary>마법진 내리찍기에서 손이 바닥에 닿는 순간 (바닥 마법진이 그려지기 시작).</summary>
+        public const string CircleImpact = "CircleImpact";
 
         /// <summary>이벤트 이름 (예: CastRelease).</summary>
         public event Action<string> Fired;

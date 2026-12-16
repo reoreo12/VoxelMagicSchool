@@ -23,6 +23,10 @@ namespace VoxelMagic.Core
         /// <summary>주문 성공: 손을 앞으로 뻗고 돌아옴 (이벤트 SpellRelease, 끝나면 Idle)</summary>
         SpellRelease,
         /// <summary>주문 실패·취소: 당긴 손 되돌리기 (올리기를 뒤집은 클립, 끝나면 Idle)</summary>
-        SpellLower
+        SpellLower,
+        /// <summary>마법진 성공: 손을 들었다가 바닥에 내리찍기 (이벤트 CircleImpact, 끝나면 Controller가 CircleRise로)</summary>
+        CircleCast,
+        /// <summary>마법진: 바닥에서 일어나기 (내리찍기 구간을 뒤집은 클립, 끝나면 Idle)</summary>
+        CircleRise
     }
 }

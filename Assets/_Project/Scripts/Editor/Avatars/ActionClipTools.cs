@@ -28,14 +28,21 @@ namespace VoxelMagic.EditorTools
         public static List<string> Prepare(ClipImportPlan plan)
         {
             var report = new List<string>();
-            foreach (var source in plan.Sources)
+            foreach (var source in plan.Sources) PrepareSource(source, report);
+            AssetDatabase.SaveAssets();
+            return report;
+        }
+
+        /// <summary>표의 파일 한 줄만 임포트·자르기·뒤집기 (다른 파일은 다시 임포트하지 않음).</summary>
+        public static void PrepareSource(ClipImportPlan.Source source, List<string> report)
+        {
             {
-                if (source.File == null) continue;
+                if (source.File == null) return;
                 string path = AssetDatabase.GetAssetPath(source.File);
                 if (!(AssetImporter.GetAtPath(path) is ModelImporter importer))
                 {
                     report.Add($"{path}: 모델 파일이 아님 — 건너뜀");
-                    continue;
+                    return;
                 }
                 int totalFrames = TotalFrames(importer, out string takeName);
                 importer.animationType = ModelImporterAnimationType.Human;
@@ -58,43 +65,52 @@ namespace VoxelMagic.EditorTools
                     report.Add(line);
                 }
             }
-            AssetDatabase.SaveAssets();
-            return report;
         }
 
         /// <summary>시간을 거꾸로 한 복사본을 만든다 (Humanoid 근육·루트 곡선 포함). 이미 있으면 덮어쓴다.</summary>
         public static AnimationClip CreateReversed(AnimationClip source)
         {
             EnsureFolder(ReversedFolder);
-            string path = $"{ReversedFolder}/{source.name}{ReversedSuffix}.anim";
-            var reversed = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-            bool isNew = reversed == null;
-            if (isNew) reversed = new AnimationClip();
-            else reversed.ClearCurves();
-            reversed.name = source.name + ReversedSuffix;
-            reversed.frameRate = source.frameRate;
+            return WriteClip(source, $"{ReversedFolder}/{source.name}{ReversedSuffix}.anim", reverse: true);
+        }
+
+        /// <summary>클립(FBX 안의 클립 포함)을 따로 된 .anim 파일로 복사한다. reverse면 시간을 거꾸로, 아니면 이벤트도 옮긴다. 이미 있으면 덮어쓴다.</summary>
+        public static AnimationClip WriteClip(AnimationClip source, string path, bool reverse)
+        {
+            EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            bool isNew = clip == null;
+            if (isNew) clip = new AnimationClip();
+            else clip.ClearCurves();
+            clip.name = Path.GetFileNameWithoutExtension(path);
+            clip.frameRate = source.frameRate;
 
             float length = source.length;
             foreach (var binding in AnimationUtility.GetCurveBindings(source))
             {
                 var curve = AnimationUtility.GetEditorCurve(source, binding);
-                var keys = curve.keys;
-                var flipped = new Keyframe[keys.Length];
-                for (int i = 0; i < keys.Length; i++)
+                if (reverse)
                 {
-                    var k = keys[keys.Length - 1 - i];
-                    flipped[i] = new Keyframe(length - k.time, k.value, -k.outTangent, -k.inTangent, k.outWeight, k.inWeight)
-                        { weightedMode = Swap(k.weightedMode) };
+                    var keys = curve.keys;
+                    var flipped = new Keyframe[keys.Length];
+                    for (int i = 0; i < keys.Length; i++)
+                    {
+                        var k = keys[keys.Length - 1 - i];
+                        flipped[i] = new Keyframe(length - k.time, k.value, -k.outTangent, -k.inTangent, k.outWeight, k.inWeight)
+                            { weightedMode = Swap(k.weightedMode) };
+                    }
+                    curve = new AnimationCurve(flipped);
                 }
-                AnimationUtility.SetEditorCurve(reversed, binding, new AnimationCurve(flipped));
+                AnimationUtility.SetEditorCurve(clip, binding, curve);
             }
             var settings = AnimationUtility.GetAnimationClipSettings(source);
             settings.cycleOffset = 0f;
-            AnimationUtility.SetAnimationClipSettings(reversed, settings);
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AnimationUtility.SetAnimationEvents(clip, reverse ? new AnimationEvent[0] : AnimationUtility.GetAnimationEvents(source));
 
-            if (isNew) AssetDatabase.CreateAsset(reversed, path);
-            else EditorUtility.SetDirty(reversed);
-            return reversed;
+            if (isNew) AssetDatabase.CreateAsset(clip, path);
+            else EditorUtility.SetDirty(clip);
+            return clip;
         }
 
         /// <summary>표 에셋. 없으면 지금 Mixamo 폴더의 낚시·물 주기 파일로 처음 표를 만든다 (2026-11-10 사용자 지정 구간).</summary>

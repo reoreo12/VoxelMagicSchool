@@ -12,6 +12,9 @@ namespace VoxelMagic.EditorTools
         public const string Raise = "Spell Raise";
         public const string Hold = "Spell Hold";
         public const string Release = "Spell Release";
+        /// <summary>마법진 내리찍기·일어나기 (Animations/Magic/Circle/*.anim, CircleClipSetup이 만듦)</summary>
+        public const string CircleCast = "Circle Cast";
+        public const string CircleRise = "Circle Rise";
     }
 
     public static class SpellClipSetup

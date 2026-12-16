@@ -69,3 +69,19 @@ MonoBehaviour:
       _events:
       - _id: SpellRelease
         _normalizedTime: 0.1923077
+  - _file: {fileID: 919132149155446097, guid: 8cd3c1abb5a5f2644b64fe3dbb7e4baf, type: 3}
+    _segments:
+    - _name: Circle Cast Src
+      _firstFrame: 56
+      _lastFrame: 170
+      _loop: 0
+      _makeReversed: 0
+      _events:
+      - _id: CircleImpact
+        _normalizedTime: 0.7017544
+    - _name: Circle Rise Src
+      _firstFrame: 114
+      _lastFrame: 136
+      _loop: 0
+      _makeReversed: 0
+      _events: []

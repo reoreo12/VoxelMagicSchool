@@ -95,6 +95,9 @@ namespace VoxelMagic.EditorTools
             Chain(stateByName, CharacterActionId.SpellRaise.ToString(), CharacterActionId.SpellHold.ToString(), 0f);
             Chain(stateByName, CharacterActionId.SpellRelease.ToString(), CharacterStateId.Idle.ToString(), chain);
             Chain(stateByName, CharacterActionId.SpellLower.ToString(), CharacterStateId.Idle.ToString(), chain);
+            // 마법진: 내리찍기 → 일어나기 → Idle
+            Chain(stateByName, CharacterActionId.CircleCast.ToString(), CharacterActionId.CircleRise.ToString(), chain);
+            Chain(stateByName, CharacterActionId.CircleRise.ToString(), CharacterStateId.Idle.ToString(), chain);
 
             EditorUtility.SetDirty(controller);
             return controller;
@@ -147,6 +150,8 @@ namespace VoxelMagic.EditorTools
                 { CharacterActionId.SpellHold, SpellClipNames.Hold },
                 { CharacterActionId.SpellRelease, SpellClipNames.Release },
                 { CharacterActionId.SpellLower, SpellClipNames.Raise + ActionClipTools.ReversedSuffix },
+                { CharacterActionId.CircleCast, SpellClipNames.CircleCast },
+                { CharacterActionId.CircleRise, SpellClipNames.CircleRise },
             };
             var clips = AvatarPipeline.ScanClips().Where(c => c.isHuman).Select(c => c.clip).ToList();
             var so = new SerializedObject(setup);
