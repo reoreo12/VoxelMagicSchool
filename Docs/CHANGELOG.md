@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-16 — 플레이어 머리 크기 조절
+- `AvatarSetup._headScale`(머리 뼈 배율, 1 = 그대로) 추가, `AvatarAnimationSpeed`가 애니메이션 뒤에 머리 뼈 크기를 맞춤 (Humanoid 애니메이션은 뼈 크기를 쓰지 않음, 플레이 중 바꾸면 바로 보임)
+- 플레이어 `Student_Chibi_v2` 머리 0.85배 (사용자 요청 "조금만"). FarmPond·복도에서 확인
+
 ## 2026-12-16 — 불꽃 시전 동작: 손 뻗기 (기획 `SPELLDRAWING_SPEC.md` 6-3, 설계 `DESIGN_SPELL_DRAWING.md` 9-11-2)
 - 에셋: `Animations/Magic/Lite Magic Pack/Standing 1H Cast Spell 01.fbx` (Humanoid, 클립 "Firework Cast", 이벤트 `CircleRelease` 22/69). 메뉴 `VoxelMagic/주문/불꽃 동작 클립 준비 (+ 공용 Controller 다시 만들기)`
 - 동작 칸 `CharacterActionId.FireworkCast`(→ Idle), `AvatarSetup._fireworkCast`, `CharacterActionConfig._fireworkCastSpeed`. 주문 데이터 `SpellDefinition._circleAction`(불꽃 = FireworkCast)
