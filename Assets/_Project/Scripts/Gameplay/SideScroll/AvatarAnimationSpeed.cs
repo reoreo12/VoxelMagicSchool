@@ -42,8 +42,8 @@ namespace VoxelMagic.Gameplay
         private void LateUpdate()
         {
             if (_setup == null || _head == null) return;
-            float s = _setup.HeadScale;
-            if (_head.localScale.x != s) _head.localScale = new Vector3(s, s, s);
+            Vector3 s = _setup.HeadScale;
+            if (_head.localScale != s) _head.localScale = s;
         }
     }
 }

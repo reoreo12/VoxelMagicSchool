@@ -13,8 +13,8 @@ namespace VoxelMagic.Core
         [Tooltip("임포트 배율을 이 키(유닛)에 맞춰 계산한다")]
         [SerializeField, Min(0.1f)] private float _targetHeight = 1.6f;
         [SerializeField, Min(0.01f)] private float _colliderRadius = 0.25f;
-        [Tooltip("머리 뼈 크기 배율 (1 = 모델 그대로). 플레이 중 바꾸면 바로 보임")]
-        [SerializeField, Range(0.5f, 1.5f)] private float _headScale = 1f;
+        [Tooltip("머리 뼈 크기 배율, 머리 뼈 축 기준 x = 좌우(귀~귀), y = 위아래, z = 앞뒤(얼굴~뒤통수). (1,1,1) = 모델 그대로. 플레이 중 바꾸면 바로 보임")]
+        [SerializeField] private Vector3 _headScale = Vector3.one;
 
         [Header("상태별 클립 (Humanoid)")]
         [SerializeField] private AnimationClip _idle;
@@ -58,7 +58,7 @@ namespace VoxelMagic.Core
 
         public GameObject Model => _model;
         public float TargetHeight => _targetHeight;
-        public float HeadScale => _headScale;
+        public Vector3 HeadScale => _headScale;
         public float ColliderRadius => _colliderRadius;
         public SpriteCharacterSet Sprites => _sprites;
         public SocketProfile SocketProfile => _socketProfile;

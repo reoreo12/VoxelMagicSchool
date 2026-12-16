@@ -15,7 +15,7 @@ MonoBehaviour:
   _model: {fileID: 919132149155446097, guid: cbb686af9c87a164e94d819207dd2df8, type: 3}
   _targetHeight: 1.6
   _colliderRadius: 0.25
-  _headScale: 0.85
+  _headScale: {x: 0.85, y: 0.85, z: 1}
   _idle: {fileID: -203655887218126122, guid: ba063cde4c3d1204b9fa1eb55d719041, type: 3}
   _walk: {fileID: -203655887218126122, guid: b63d668a765ecc24290e2623d24c6ee3, type: 3}
   _run: {fileID: -203655887218126122, guid: c8874b345012a1442b7ba09fee59f10c, type: 3}
