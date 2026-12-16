@@ -11,7 +11,7 @@ namespace VoxelMagic.Core
         public bool RequireLearned { get; set; } = true;
         public bool CheckAllowList { get; set; } = true;
         public float? ThresholdOverride { get; set; }
-        /// <summary>그리기 제한 시간(초). null이면 주문 값·설정 값.</summary>
+        /// <summary>그리기 제한 시간(초). null이면 주문 값·설정 값. 무한대(float.PositiveInfinity)면 제한 없음.</summary>
         public float? TimeLimitOverride { get; set; }
         /// <summary>null이면 설정 값.</summary>
         public bool? UseCountdown { get; set; }
@@ -19,6 +19,15 @@ namespace VoxelMagic.Core
         public bool PauseClock { get; set; }
         /// <summary>누가 열었는지 (기록용).</summary>
         public string Cause { get; set; } = "C키";
+
+        /// <summary>제한 시간: 요청 값 → 주문의 "제한 없음"(무한대) → 주문 값 → null(설정 기본 15초).</summary>
+        public float? ResolveTimeLimit()
+        {
+            if (TimeLimitOverride.HasValue) return TimeLimitOverride;
+            if (Spell == null) return null;
+            if (Spell.NoDrawTimeLimit) return float.PositiveInfinity;
+            return Spell.DrawTimeLimit > 0f ? Spell.DrawTimeLimit : (float?)null;
+        }
 
         /// <summary>일상 C키: 바깥 원만 보이고 배운 마법진 중에서 분류.</summary>
         public static SpellDrawingRequest Everyday() => new SpellDrawingRequest();

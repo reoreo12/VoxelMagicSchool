@@ -106,5 +106,47 @@ namespace VoxelMagic.Tests
             Object.DestroyImmediate(a);
             Object.DestroyImmediate(b);
         }
+
+        [Test]
+        public void 장면_규칙은_가장_최근_것이_적용되고_원인으로_내린다()
+        {
+            var rules = new SpellDrawingRules();
+            int changed = 0;
+            rules.Changed += () => changed++;
+            var boss = new SpellDrawingRule { PauseClockWhileDrawing = true };
+            var festival = new SpellDrawingRule { FireworkHeight = 12f };
+            rules.Push("보스전", boss);
+            rules.Push("축제", festival);
+            Assert.AreSame(festival, rules.Current);
+            rules.Push("보스전", boss); // 같은 원인은 맨 위로
+            Assert.AreEqual("보스전", rules.CurrentCause);
+            rules.Pop("보스전");
+            Assert.AreSame(festival, rules.Current);
+            rules.Pop("없는 원인");
+            rules.Pop("축제");
+            Assert.IsNull(rules.Current);
+            Assert.AreEqual(5, changed);
+        }
+
+        [Test]
+        public void 제한_시간은_요청_주문_없음_설정_순서로_정한다()
+        {
+            var spell = ScriptableObject.CreateInstance<SpellDefinition>();
+            var request = new SpellDrawingRequest { Spell = spell };
+            Assert.IsNull(request.ResolveTimeLimit(), "주문 값 0 → 설정 기본");
+
+            var so = typeof(SpellDefinition).GetField("_noDrawTimeLimit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            so.SetValue(spell, true);
+            Assert.IsTrue(float.IsPositiveInfinity(request.ResolveTimeLimit().Value), "제한 없음");
+            request.TimeLimitOverride = 30f;
+            Assert.AreEqual(30f, request.ResolveTimeLimit(), "요청 값이 먼저");
+
+            var pad = new SpellDrawingPad();
+            pad.Open(null, 0.35f, float.PositiveInfinity);
+            Assert.IsFalse(pad.HasTimeLimit);
+            pad.Open(null, 0.35f, 15f);
+            Assert.IsTrue(pad.HasTimeLimit);
+            Object.DestroyImmediate(spell);
+        }
     }
 }

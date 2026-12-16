@@ -17,6 +17,10 @@ namespace VoxelMagic.Core
         [SerializeField] private bool _freeDraw;
         [Tooltip("일상 루프에서 시전할 수 있는지. 끄면 장면이 지정할 때만 (불꽃)")]
         [SerializeField] private bool _everydayCastable = true;
+        [Tooltip("마법진 그리기 제한 시간 (초). 0이면 설정 기본(15초)")]
+        [SerializeField, Min(0f)] private float _drawTimeLimit;
+        [Tooltip("켜면 제한 시간 없이 C로 끝낼 때까지 그림 (불꽃처럼 자유 그리기, 사용자 결정 2026-12-16)")]
+        [SerializeField] private bool _noDrawTimeLimit;
         [SerializeField] private SpellEffectKind _effectKind;
         [SerializeField] private SpellTargetRule _targetRule = SpellTargetRule.Self;
         [Tooltip("지속 시간 (게임 분). 0이면 한 번 터지고 끝나는 효과")]
@@ -43,6 +47,9 @@ namespace VoxelMagic.Core
         public string TemplateId => _templateId;
         public bool FreeDraw => _freeDraw;
         public bool EverydayCastable => _everydayCastable;
+        /// <summary>마법진 그리기 제한 시간 (초, 0 = 설정 기본).</summary>
+        public float DrawTimeLimit => _drawTimeLimit;
+        public bool NoDrawTimeLimit => _noDrawTimeLimit;
         public SpellEffectKind EffectKind => _effectKind;
         public SpellTargetRule TargetRule => _targetRule;
         public float DurationMinutes => _durationMinutes;

@@ -72,6 +72,13 @@ namespace VoxelMagic.Gameplay
                 record.SetVoice(_voiceCount, _lastStt.TranscribeMs, _lastStt.TotalLatencyMs, _lastStt.AudioSec,
                     _lastStt.MicDevice, _lastStt.Error);
             _lastStt = null;
+            if (attempt.Payload is SpellDrawingResult circle) // 마법진: 그린 시간·획 수·가장 비슷한 도안 점수 (C5)
+            {
+                var best = circle.Matches.Count > 0 ? circle.Matches[0] : null;
+                record.SetCircle(circle.Cause, circle.DrawSeconds, circle.Drawn.StrokeCount, best?.TemplateId,
+                    best != null ? best.Score : -1f, best?.Circle != null ? best.Circle.Similarity : -1f,
+                    best?.Inner != null ? best.Inner.Similarity : -1f);
+            }
             Write(record);
         }
 

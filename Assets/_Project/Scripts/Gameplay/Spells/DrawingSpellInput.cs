@@ -29,6 +29,11 @@ namespace VoxelMagic.Gameplay
         private bool _waitingMotion;
         private bool _openingEveryday;  // C키로 여는 중 (고르기 목록을 유지)
         private bool _landed;           // 이번 성공의 "손이 바닥에 닿음"을 이미 알림
+        private bool _pausingClock;     // 이번 그리기가 게임 시계를 멈춤 (보스전 규칙·요청)
+        private GameClock _clock;
+
+        /// <summary>그리는 동안 시계를 멈출 때 쓰는 원인 이름 (TimePause·시전 차단 건너뛰기 공용).</summary>
+        public const string PauseCause = "마법진 그리기";
 
         public bool IsOpen => _request != null;
         /// <summary>성공한 마법진의 손이 바닥에 닿는 순간 (동작이 없으면 판정 직후): 주문 + 그린 획(0~1). 바닥 마법진이 받는다.</summary>
@@ -51,6 +56,8 @@ namespace VoxelMagic.Gameplay
                 _pad.SelectRequested += OnSelectRequested;
             }
             context.SetSpellDrawingCommands(this);
+            _clock = context.Clock;
+            if (_clock != null) _clock.DayEndReached += OnDayEnd;
         }
 
         private void Unbind()
@@ -65,6 +72,8 @@ namespace VoxelMagic.Gameplay
                 _pad.SelectRequested -= OnSelectRequested;
             }
             if (_context != null && ReferenceEquals(_context.SpellDrawingCommands, this)) _context.SetSpellDrawingCommands(null);
+            if (_clock != null) _clock.DayEndReached -= OnDayEnd;
+            _clock = null;
             _pad = null;
         }
 
@@ -103,7 +112,8 @@ namespace VoxelMagic.Gameplay
         {
             if (IsOpen || _pad == null || _config == null || _caster == null || !_caster.IsBound) return false;
             if (!_context.SpellGate.CanBegin(SpellInputKind.MagicCircle)) return false;
-            var choices = new List<SpellDefinition>(EverydayChoices());
+            var locked = _context.DrawingRules?.Current?.LockedSpell;
+            var choices = locked != null ? new List<SpellDefinition> { locked } : new List<SpellDefinition>(EverydayChoices());
             if (choices.Count == 0)
             {
                 _context.SpellChannel.ShowNotice(SpellNotice.NoCircleLearned);
@@ -117,9 +127,11 @@ namespace VoxelMagic.Gameplay
                 var template = _config.FindTemplate(spell.TemplateId);
                 pictures.Add(template != null ? SpellDrawingConfig.ToArrays(template.Strokes) : new List<Vector2[]>());
             }
-            _pad.SetChoices(choices, pictures, index, locked: false);
+            _pad.SetChoices(choices, pictures, index, locked: locked != null);
+            var request = ForSpell(choices[index]);
+            if (locked != null) request.RequireLearned = false; // 장면이 정한 주문 (축제 불꽃)
             _openingEveryday = true;
-            try { return Open(ForSpell(choices[index])); }
+            try { return Open(request); }
             finally { _openingEveryday = false; }
         }
 
@@ -169,8 +181,9 @@ namespace VoxelMagic.Gameplay
             _request = request;
             _done = done;
             _session.SetAreaPixelSize(_pad.AreaPixels);
-            _pad.Open(guide, _config.Session.GuideAlpha, request.TimeLimitOverride ?? _config.Session.TimeLimitSec);
-            if (!_session.Start(request.TimeLimitOverride, request.UseCountdown))
+            float? limit = request.ResolveTimeLimit();
+            _pad.Open(guide, _config.Session.GuideAlpha, limit ?? _config.Session.TimeLimitSec);
+            if (!_session.Start(limit, request.UseCountdown))
             {
                 _request = null;
                 _done = null;
@@ -178,8 +191,39 @@ namespace VoxelMagic.Gameplay
                 _caster.Cancel();
                 return false;
             }
+            if (request.PauseClock || (_context.DrawingRules?.Current?.PauseClockWhileDrawing ?? false)) PauseClock(true);
             SyncPad();
             return true;
+        }
+
+        // 보스전: 그리는 동안 게임 시계를 멈추고, 그 멈춤 때문에 시전이 끊기지 않게 시계 차단만 건너뜀.
+        private void PauseClock(bool on)
+        {
+            if (on == _pausingClock || _context == null) return;
+            _pausingClock = on;
+            if (on)
+            {
+                _context.SpellGate.Allow(PauseCause, SpellGateBypass.ClockPause);
+                _context.Pause.Acquire(PauseLevel.GameClock, PauseCause);
+            }
+            else
+            {
+                _context.Pause.Release(PauseCause);
+                _context.SpellGate.Release(PauseCause);
+            }
+        }
+
+        // 24시: 그리는 중·성공 동작 중이면 판정·효과 없이 바로 닫는다.
+        private void OnDayEnd()
+        {
+            if (!IsOpen) return;
+            if (_session != null && (_session.State == DrawingState.Countdown || _session.State == DrawingState.Drawing))
+            {
+                _session.Cancel(); // → OnSessionCancelled
+                return;
+            }
+            if (_caster != null && _caster.IsCasting) _caster.Cancel();
+            Close(new SpellAttempt(SpellInputKind.MagicCircle, null, null, 0f, null, SpellCastOutcome.Cancelled));
         }
 
         public void RequestFinish()
@@ -296,6 +340,7 @@ namespace VoxelMagic.Gameplay
             _done = null;
             _pending = null;
             _waitingMotion = false;
+            PauseClock(false);
             _pad?.SetPhase(SpellDrawingPhase.Closed);
             done?.Invoke(attempt);
         }

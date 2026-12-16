@@ -4,6 +4,7 @@
     "references": [
         "VoxelMagic.Core",
         "VoxelMagic.Gameplay",
+        "VoxelMagic.SpellDrawing",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

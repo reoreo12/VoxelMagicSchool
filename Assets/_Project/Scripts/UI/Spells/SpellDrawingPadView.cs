@@ -200,7 +200,12 @@ namespace VoxelMagic.UI
                 _countdown.gameObject.SetActive(counting);
                 if (counting) _countdown.SetText(Mathf.CeilToInt(_pad.CountdownRemaining).ToString());
             }
-            if (_time != null) _time.SetText(string.Format(Text(UiTextKeys.CircleTime), Mathf.CeilToInt(_pad.TimeRemaining)));
+            if (_time != null)
+            {
+                // 제한 시간 없는 그리기(불꽃)는 남은 시간을 숨김
+                _time.gameObject.SetActive(_pad.HasTimeLimit);
+                if (_pad.HasTimeLimit) _time.SetText(string.Format(Text(UiTextKeys.CircleTime), Mathf.CeilToInt(_pad.TimeRemaining)));
+            }
         }
 
         private void RefreshInk()

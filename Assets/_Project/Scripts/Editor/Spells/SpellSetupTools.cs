@@ -162,6 +162,7 @@ namespace VoxelMagic.EditorTools
             });
             SpellDrawingSetup.EnsureFindSpell(catalog); // 마법진 주문 (마법진 C3, 없을 때만)
             SpellDrawingSetup.EnsureFireworkSpell(catalog);
+            SpellDrawingSetup.EnsureCircleRules(catalog); // 불꽃 제한 시간 없음·보스전/축제 허용 목록 (마법진 C5)
             AssetDatabase.SaveAssets();
             return (catalog, config);
         }

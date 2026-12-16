@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Allow_Festival
   m_EditorClassIdentifier: 
   _displayName: "\uBD88\uAF43 \uCD95\uC81C"
-  _allowed: []
+  _allowed:
+  - {fileID: 11400000, guid: 4c6642389da41334689dd7ef50f40af0, type: 2}

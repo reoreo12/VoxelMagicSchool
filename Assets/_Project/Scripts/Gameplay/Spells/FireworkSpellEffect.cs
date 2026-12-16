@@ -1,6 +1,6 @@
 // 불꽃 효과 (플레이어에 붙음, 3D·복도 공용): 불꽃(Firework) 일회성 시전이 성공하면 머리 위에서 빛 덩어리를 쏘아 올리고,
 // 꼭대기에서 그린 선 모양 그대로(카메라를 보는 면에) 획 순서대로 터뜨린다. 그린 획이 없으면(치트 강제 시전) 하트 시범 도안으로.
-// 일상은 카메라 화면 안에 다 들어오는 높이·크기로 맞추고, 축제 등은 PlayAt으로 높이·크기를 정해 쏜다.
+// 일상은 카메라 화면 안에 다 들어오는 높이·크기로 맞추고, 장면 규칙(축제)이 높이를 정했으면 그 높이·크기로 쏜다 (PlayAt).
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,12 +9,15 @@ using VoxelMagic.SpellDrawing;
 
 namespace VoxelMagic.Gameplay
 {
-    public sealed class FireworkSpellEffect : MonoBehaviour
+    public sealed class FireworkSpellEffect : MonoBehaviour, IGameContextBinder
     {
         [SerializeField] private SpellCaster _caster;
         [SerializeField] private SpellDrawingConfig _config;
 
         private SpellGlowParticles _particles;
+        private GameContext _context;
+
+        public void Bind(GameContext context) => _context = context;
         private readonly List<Vector3> _points = new List<Vector3>();
 
         private void OnEnable() { if (_caster != null) _caster.OneShotCast += OnOneShot; }
@@ -27,7 +30,10 @@ namespace VoxelMagic.Gameplay
             if (drawn == null || drawn.IsEmpty)
                 drawn = _config.FindTemplate(_config.FireworkFallbackTemplateId)?.Strokes;
             if (drawn == null || drawn.IsEmpty) return;
-            Play(drawn);
+            var rule = _context?.DrawingRules?.Current;
+            if (rule != null && rule.FireworkHeight.HasValue)
+                PlayAt(drawn, rule.FireworkHeight.Value, rule.FireworkSize ?? _config.FireworkSize);
+            else Play(drawn);
         }
 
         /// <summary>획(0~1) 모양의 불꽃을 쏘아 올린다. 설정이 켜져 있으면 화면 안에 들어오는 높이·크기로 맞춘다.</summary>

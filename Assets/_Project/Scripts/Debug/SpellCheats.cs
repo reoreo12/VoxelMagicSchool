@@ -58,6 +58,8 @@ namespace VoxelMagic.DebugTools
                 GUILayout.EndHorizontal();
             }
 
+            DrawCircleScene(context, caster);
+
             // 찾아라 (마법진 C4): 보이는 효과는 셰이더 단계라 여기서 걸린 수로 확인
             GUILayout.BeginHorizontal();
             GUILayout.Label($"찾아라 걸린 대상 {RevealTarget.RevealedCount}개 / 표식 {RevealTarget.All.Count}개", GUILayout.Width(220f));
@@ -77,6 +79,79 @@ namespace VoxelMagic.DebugTools
             }
             GUILayout.EndHorizontal();
         }
+
+        private const string SceneCause = "치트 장면";
+        private static string _lastTutorResult = "";
+
+        // 마법진 C5: 장면 흉내(보스전·축제 규칙), 과외 입구 시험, 마지막 마법진 판정의 도안별 점수
+        private static void DrawCircleScene(GameContext context, SpellCaster caster)
+        {
+            var rules = context.DrawingRules;
+            var gate = context.SpellGate;
+            var catalog = caster.Catalog;
+            if (rules == null) return;
+            GUILayout.Label($"마법진 장면 흉내 (지금: {rules.CurrentCause ?? "없음"})");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Toggle(rules.CurrentCause == null, "없음", GUI.skin.button) && rules.CurrentCause != null)
+            {
+                rules.Pop(SceneCause);
+                gate.PopAllowList(SceneCause);
+            }
+            bool boss = rules.CurrentCause == SceneCause && rules.Current.PauseClockWhileDrawing;
+            if (GUILayout.Toggle(boss, "보스전 (찾아라만·시간 정지)", GUI.skin.button) && !boss)
+            {
+                rules.Push(SceneCause, new SpellDrawingRule { PauseClockWhileDrawing = true });
+                var list = FindList(catalog, "Allow_Boss");
+                if (list != null) gate.PushAllowList(SceneCause, list); else gate.PopAllowList(SceneCause);
+            }
+            bool festival = rules.CurrentCause == SceneCause && rules.Current.LockedSpell != null;
+            if (GUILayout.Toggle(festival, "축제 (불꽃 잠금·높이)", GUI.skin.button) && !festival)
+            {
+                var firework = catalog.Find("spell_firework");
+                rules.Push(SceneCause, new SpellDrawingRule { LockedSpell = firework, FireworkHeight = 12f, FireworkSize = 8f });
+                var list = FindList(catalog, "Allow_Festival");
+                if (list != null) gate.PushAllowList(SceneCause, list); else gate.PopAllowList(SceneCause);
+            }
+            GUILayout.EndHorizontal();
+
+            var commands = context.SpellDrawingCommands;
+            GUILayout.BeginHorizontal();
+            GUI.enabled = commands != null && !commands.IsOpen;
+            if (GUILayout.Button("과외 시험 ① 전체 가이드·찾아라 판정·안 배워도 됨"))
+                commands.Open(new SpellDrawingRequest
+                {
+                    Guide = SpellDrawingGuide.Full, JudgeMode = SpellDrawingJudgeMode.Template,
+                    Spell = catalog.Find("spell_find"), RequireLearned = false, Cause = "치트 과외①"
+                }, a => _lastTutorResult = Describe(a));
+            if (GUILayout.Button("과외 시험 ② 가이드 없음·판정 없음"))
+                commands.Open(new SpellDrawingRequest
+                {
+                    Guide = SpellDrawingGuide.None, JudgeMode = SpellDrawingJudgeMode.None,
+                    Spell = catalog.Find("spell_find"), RequireLearned = false, Cause = "치트 과외②"
+                }, a => _lastTutorResult = Describe(a));
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+            if (!string.IsNullOrEmpty(_lastTutorResult)) GUILayout.Label("과외 입구 결과: " + _lastTutorResult);
+
+            var last = context.SpellChannel.LastAttempt;
+            if (last != null && last.Payload is SpellDrawingResult drawing)
+            {
+                var line = new StringBuilder($"마지막 마법진: {last.Outcome} · {drawing.DrawSeconds:0.0}초 · 획 {drawing.Drawn.StrokeCount}개");
+                foreach (var m in drawing.Matches)
+                    line.Append($"\n  {m.TemplateId} {m.Score:0.00}")
+                        .Append(m.IsSplit ? $" (원 {m.Circle.Similarity:0.00} · 안쪽 {m.Inner.Similarity:0.00} · 원 포함 {m.WholeScore:0.00})" : "");
+                GUILayout.Label(line.ToString());
+            }
+        }
+
+        private static SpellAllowList FindList(SpellCatalog catalog, string assetName)
+        {
+            foreach (var list in catalog.AllowLists) if (list != null && list.name == assetName) return list;
+            return null;
+        }
+
+        private static string Describe(SpellAttempt a)
+            => a == null ? "열지 못함" : $"{a.Outcome} {(a.Best != null ? a.Best.DisplayName : "-")} {a.Similarity:0.00}";
 
         // 플레이어 앞 몇 m에 작은 상자 + 찾아라 표식. 드러나면 밝은 색, 끝나 가면 주황, 아니면 회색 (치트 확인용).
         private static void PlaceRevealTestTarget(Transform player)

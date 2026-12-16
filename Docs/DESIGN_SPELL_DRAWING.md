@@ -494,6 +494,16 @@ C키 시전·`GameControls` 액션 추가, 복도 `ToggleCameraFollow`(C) 삭제
 - **불꽃 높이 — 사용자 결정 (2026-12-16)**: 7m는 화면 밖이라 안 보임(복도는 천장도 있음). 카메라가 따라가는 대신 **일상은 화면 안에서 터짐**: 쏠 때마다 지금 카메라로 그린 모양의 네 귀퉁이가 화면 여유(8%) 안에 들어오는 가장 높은 높이를 최대 7m부터 0.2m씩 내려가며 찾고, 안 되면 크기를 0.85배씩 줄임(최소 높이 0.3m·최소 크기 0.8m, `_fireworkFitToView` 끄면 예전처럼 최대 높이). 크기를 줄이면 알갱이 크기·간격·퍼짐도 같은 비율로 줄임. **축제처럼 높이 쏘는 장면은 `FireworkSpellEffect.PlayAt(획, 높이, 크기)`**(C5 장면 규칙이 씀, 카메라 연출은 축제 작업). 확인: FarmPond 높이 1.75m·크기 5m, 복도 높이 0.4m·크기 1.6m로 하트가 화면 안에 다 들어옴(밝은 벽 앞에서는 더하기 합성이라 색이 옅게 보임).
 - 확인: EditMode 308개, FarmPond(코드 입력): 찾아라 그림 → 3.0초에 바닥에 닿음 → 바닥 선 2획·폭 2.46m·발 높이 → 성공·찾아라 걸림 → 4m 표적 드러남·40m 표적 안 드러남, 불꽃 → 머리 위 약 8.4m에서 알갱이 189개 폭 약 3m로 터짐. 콘솔 에러 0. 모양·색·속도는 사용자 확인.
 
+**제작 결과 C5 (2026-12-16)**: 장면 규칙·과외 입구·치트·24시·기록기.
+- Core `SpellDrawingRules`(`GameContext.DrawingRules`, 씬마다): `Push(원인, SpellDrawingRule)`/`Pop(원인)`, 가장 최근 것 적용. 규칙: `PauseClockWhileDrawing`(보스전), `LockedSpell`(축제: 이 주문만 골라 두고 목록 잠금, 안 배워도 씀), `FireworkHeight`·`FireworkSize`(있으면 화면 맞춤 없이 그 높이·크기로 `PlayAt`). 설계의 `FreeDrawSpell`·`Guide` 덮어쓰기는 9-11-1 고르기 방식으로 `LockedSpell` 하나로 바뀜.
+- 시계 정지: 요청 `PauseClock` 또는 규칙이면 열 때부터 닫힐 때(성공 동작 끝 포함)까지 `TimePause`(게임 시계만, 원인 "마법진 그리기") + 그 정지로 시전이 끊기지 않게 `SpellGate.Allow(같은 원인, ClockPause)`.
+- **제한 시간 — 사용자 결정 (2026-12-16)**: 불꽃은 제한 시간 없음(C로 끝낼 때까지). `SpellDefinition._noDrawTimeLimit`·`_drawTimeLimit`(0 = 기본 15초). 순서 = 요청 값 → 주문 "없음"(무한대) → 주문 값 → 설정 기본 (`SpellDrawingRequest.ResolveTimeLimit`). 제한이 없으면 "남은 시간" 표시를 숨김. 24시 끊기는 그대로.
+- 24시: `GameClock.DayEndReached`에서 그리는 중·성공 동작 중이면 판정·효과 없이 닫음.
+- 데이터: `Allow_Boss`(보스전, 찾아라만) 새로 만들어 카탈로그에, `Allow_Festival`에 불꽃 추가, 불꽃 제한 시간 없음 (`SpellDrawingSetup.EnsureCircleRules`, 기본값 만들기에 포함).
+- 기록기: 마법진이면 `circleCause`·`drawSeconds`·`strokeCount`·`circleTemplate`·`circleScore`·`circleRingScore`·`circleInnerScore` 칸 추가. 판정 결과(도안별 점수)는 `SpellAttempt.Payload`(`SpellDrawingResult.Matches`)와 과외 입구 `Open(요청, 끝났을 때 콜백)`으로 읽음 (완료 기준 9).
+- 치트 "주문" 탭: 장면 흉내 [없음 / 보스전(찾아라만·시간 정지) / 축제(불꽃 잠금·높이 12m·크기 8m)], 과외 시험 ①(전체 가이드·찾아라 판정·안 배워도 됨) ②(가이드 없음·판정 없음) + 결과 줄, 마지막 마법진 판정의 도안별 점수(원·안쪽·원 포함). 치트 어셈블리가 모듈(`VoxelMagic.SpellDrawing`)을 참조하게 함.
+- 확인: EditMode 310개(새 2개), FarmPond(코드): 불꽃 열면 제한 없음, 축제 규칙 → 목록 1줄·잠김·안 배워도 불꽃, 보스전 규칙 → 5초 동안 게임 분 그대로·그리기 유지, 닫으면 정지·건너뛰기 풀림, 24시 → 바로 닫힘·시전 끝, 과외 ① 안 배운 찾아라 성공 1.00·결과 콜백·Payload, 기록기 줄에 마법진 칸. 콘솔 에러 0.
+
 ### 9-12. 만들지 않는 것
 찾아라의 보이는 외곽선·실루엣과 깜빡임(셰이더 단계), 과외 흐름(대화·성공 2회·진도), 축제·시험·보스전 본편, 첫 수업 무 연출, 책 "마법진 종류" 탭 UI, 포획 마법진, 등급, 펜·터치, 마력·재사용 대기, 정식 UI 아트, 음성 B5 효과.
 

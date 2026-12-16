@@ -55,6 +55,8 @@ namespace VoxelMagic.Core
         public SpellCastChannel SpellChannel { get; private set; }
         /// <summary>마법진 그리기 화면 창구 (씬마다).</summary>
         public SpellDrawingPad SpellDrawing { get; private set; }
+        /// <summary>장면이 거는 마법진 규칙 (보스전 시간 정지·축제 불꽃 잠금 등, 씬마다).</summary>
+        public SpellDrawingRules DrawingRules { get; private set; }
         /// <summary>마법진 그리기를 여는 입구 (과외·장면). 플레이어의 DrawingSpellInput이 SetSpellDrawingCommands로 연결한다. 없으면 null.</summary>
         public ISpellDrawingCommands SpellDrawingCommands { get; private set; }
         public void SetSpellDrawingCommands(ISpellDrawingCommands commands) => SpellDrawingCommands = commands;
@@ -106,6 +108,7 @@ namespace VoxelMagic.Core
                 () => progress.Clock, () => context.Fishing.IsBusy);
             context.SpellChannel = new SpellCastChannel();
             context.SpellDrawing = new SpellDrawingPad();
+            context.DrawingRules = new SpellDrawingRules();
             return context;
         }
     }

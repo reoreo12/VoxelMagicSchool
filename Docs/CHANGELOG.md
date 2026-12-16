@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 2026-12-16 — 마법진 C5: 장면 규칙 · 과외 입구 시험 · 24시 끊기 · 불꽃 제한 시간 없음 · 기록기 칸 (설계 `DESIGN_SPELL_DRAWING.md` 9장 "제작 결과 C5")
+- Core `SpellDrawingRules`·`SpellDrawingRule`(`GameContext.DrawingRules`): 보스전 시간 정지, 축제 불꽃 잠금·높이, `SpellDrawingRequest.ResolveTimeLimit`, `SpellDrawingPad.HasTimeLimit`
+- `SpellDefinition` `_drawTimeLimit`·`_noDrawTimeLimit`(불꽃 켬), 제한 없으면 남은 시간 표시 숨김
+- `DrawingSpellInput`: 규칙 반영(잠금·시계 정지 + 시전 차단 건너뛰기), 24시면 판정 없이 닫음. `FireworkSpellEffect`: 규칙의 높이·크기
+- 데이터 `Allow_Boss`(찾아라만) 추가, `Allow_Festival`에 불꽃
+- 기록기 마법진 칸(`circleCause`·`drawSeconds`·`strokeCount`·`circleTemplate`·`circleScore`·`circleRingScore`·`circleInnerScore`)
+- 치트 "주문" 탭: 장면 흉내·과외 시험 ①②·마지막 판정 도안별 점수. `VoxelMagic.DebugTools` asmdef가 `VoxelMagic.SpellDrawing` 참조
+- 확인: EditMode 310개 통과, FarmPond 코드 확인(위 설계 문서), 콘솔 에러 0
+
 ## 2026-12-16 — 마법진 바닥 선을 두꺼운 픽셀 선으로
 - `FloorCircleView`: 선 대신 격자 칸(0.07m) 3칸 두께로 채운 픽셀 선(메시 하나), 칸 순서대로 채워짐. `SpellDrawingConfig` `_floorLineWidth` → `_floorPixelSize`·`_floorBrushPixels`
 - 찾아라 도안은 그대로 두기로 함 (사용자 결정)

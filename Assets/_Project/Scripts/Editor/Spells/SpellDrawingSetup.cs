@@ -87,6 +87,44 @@ namespace VoxelMagic.EditorTools
             return spell;
         }
 
+        /// <summary>마법진 C5 데이터: 불꽃은 제한 시간 없음, 보스전 허용 목록(찾아라만) 만들기, 축제 허용 목록에 불꽃 넣기. 이미 돼 있으면 그대로.</summary>
+        public static void EnsureCircleRules(SpellCatalog catalog)
+        {
+            if (catalog == null) return;
+            var find = catalog.Spells.FirstOrDefault(s => s != null && s.Id == "spell_find");
+            var firework = catalog.Spells.FirstOrDefault(s => s != null && s.Id == "spell_firework");
+            if (firework != null)
+            {
+                var so = new SerializedObject(firework);
+                var prop = so.FindProperty("_noDrawTimeLimit");
+                if (!prop.boolValue) { prop.boolValue = true; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(firework); }
+            }
+
+            string bossPath = SpellSetupTools.Folder + "/Allow_Boss.asset";
+            var boss = AssetDatabase.LoadAssetAtPath<SpellAllowList>(bossPath);
+            if (boss == null && find != null)
+            {
+                boss = ScriptableObject.CreateInstance<SpellAllowList>();
+                var so = new SerializedObject(boss);
+                so.FindProperty("_displayName").stringValue = "보스전 (찾아라만)";
+                so.ApplyModifiedPropertiesWithoutUndo();
+                boss.SetAllowed(new[] { find });
+                AssetDatabase.CreateAsset(boss, bossPath);
+            }
+            if (boss != null && !catalog.AllowLists.Contains(boss))
+            {
+                catalog.SetAllowLists(catalog.AllowLists.Append(boss).ToList());
+                EditorUtility.SetDirty(catalog);
+            }
+
+            var festival = catalog.AllowLists.FirstOrDefault(l => l != null && l.name == "Allow_Festival");
+            if (festival != null && firework != null && !festival.Allows(firework))
+            {
+                festival.SetAllowed(festival.Allowed.Append(firework).ToList());
+                EditorUtility.SetDirty(festival);
+            }
+        }
+
         /// <summary>플레이어에 DrawingSpellInput을 붙이고 입력·시전·연출·설정을 연결한다. 바꿨으면 true.</summary>
         public static bool Connect(GameObject player, SpellCaster caster, Object input)
         {

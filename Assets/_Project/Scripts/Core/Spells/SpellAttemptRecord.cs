@@ -34,6 +34,14 @@ namespace VoxelMagic.Core
         public double audioSec = -1;
         public string mic;
         public string sttError;
+        // 마법진 (마법진 C5): 누가 열었는지·그린 시간·획 수·가장 비슷한 도안과 점수(전체·원·안쪽, 나누지 않았으면 -1)
+        public string circleCause;
+        public float drawSeconds = -1f;
+        public int strokeCount = -1;
+        public string circleTemplate;
+        public float circleScore = -1f;
+        public float circleRingScore = -1f;
+        public float circleInnerScore = -1f;
 
         public bool IsVoice => input == SpellInputKind.Voice.ToString();
         public bool IsSuccess => outcome == SpellCastOutcome.Success.ToString();
@@ -61,6 +69,17 @@ namespace VoxelMagic.Core
                 if (sorted[i].Spell != null)
                     record.candidates.Add(new SpellCandidateRecord { id = sorted[i].Spell.Id, score = sorted[i].Similarity });
             return record;
+        }
+
+        public void SetCircle(string cause, float drawSec, int strokes, string template, float score, float ring, float inner)
+        {
+            circleCause = cause ?? string.Empty;
+            drawSeconds = drawSec;
+            strokeCount = strokes;
+            circleTemplate = template ?? string.Empty;
+            circleScore = score;
+            circleRingScore = ring;
+            circleInnerScore = inner;
         }
 
         public void SetVoice(int index, double transcribe, double totalLatency, double audio, string micName, string error)

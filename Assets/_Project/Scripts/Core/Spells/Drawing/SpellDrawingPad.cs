@@ -36,6 +36,8 @@ namespace VoxelMagic.Core
         /// <summary>목록 줄마다 작은 견본 그림 (0~1 획).</summary>
         public IReadOnlyList<IReadOnlyList<Vector2[]>> ChoicePictures => _choicePictures;
         public int SelectedIndex { get; private set; } = -1;
+        /// <summary>제한 시간 없음 (남은 시간 표시를 숨김).</summary>
+        public bool HasTimeLimit => !float.IsInfinity(TimeLimit) && TimeLimit > 0f;
         public SpellDefinition Selected => SelectedIndex >= 0 && SelectedIndex < _choices.Count ? _choices[SelectedIndex] : null;
         /// <summary>장면이 주문을 정해 둬서 바꿀 수 없음 (축제 불꽃 등).</summary>
         public bool ChoicesLocked { get; private set; }
