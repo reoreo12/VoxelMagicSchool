@@ -146,6 +146,7 @@ GameBootstrap (씬마다, Gameplay)
 - Core에 연결되는 뷰는 `IGameContextBinder`도 구현한다. `Bind`에서 구독, `OnDestroy`에서 해제, 씬을 넘어 유지되는 서비스의 핸들러는 첫 줄에 `if (this == null) { OnDestroy(); return; }`(1장 참고).
 - `ThemedWidget.OnEnable/OnDisable/OnValidate`를 덮어쓸 때는 **`protected override` + `base.` 호출**(안 하면 테마 구독이 깨진다).
 - 글자는 `ThemedText`(스타일: Body·BodyBold 12px 갈무리11, Small 10px 갈무리9, Tiny 8px 갈무리7, HudTitle·HudLabel 굵게). 직접 문자열 대신 `SetKey` 또는 `Theme.Texts.Get(키)`. 색만 바꿀 때 `SetColorOverride`.
+- 글자 도트 외곽선(2026-12-16): 테마 글자 스타일의 `외곽선 두께(px, 0 = 없음)`·`외곽선 색`. 지금은 **HudLabel만 1px 진갈색**(점수 이름처럼 배경 없이 맵 위에 놓이는 글자). `PixelTextOutline`이 TMP가 글자 메시를 새로 만들 때만(글자·폰트·크기가 바뀔 때) 사방 복사본을 깔아 바꿔 끼운다 — 매 프레임 비용 없음. 대사처럼 계속 바뀌는 글자 스타일에는 켜지 않는다.
 - 한글 긴 문장 줄바꿈은 `UiTextWrap.ByWords`(TMP 기본은 낱말 중간을 끊음).
 - 상속은 2단계까지(예: ThemedWidget → BookPage → QuestBookPage). 꼭 필요하면 3단계, 이유를 적는다.
 

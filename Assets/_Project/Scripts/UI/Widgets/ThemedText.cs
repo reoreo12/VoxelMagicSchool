@@ -1,5 +1,6 @@
 // 테마 글자 스타일(폰트·정수 배 크기·색)을 입히는 TMP 글자. 문구 키가 있으면 문구 표에서 가져온다(직접 문자열 금지, 4-A-3).
 // 바뀌는 글자는 SetText로 넣고, 같은 값이면 다시 그리지 않는다(4-A-5). 클릭을 받지 않으므로 Raycast Target은 끈다.
+// 스타일에 외곽선 두께가 있으면 PixelTextOutline으로 도트 외곽선을 붙인다 (TMP가 글자 메시를 새로 만들 때만 계산).
 using TMPro;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace VoxelMagic.UI
         private string _current;
         private bool _overrideColor;
         private Color _colorOverride;
+        private PixelTextOutline _outline;
 
         private TMP_Text Label => _label != null ? _label : _label = GetComponent<TMP_Text>();
 
@@ -65,6 +67,31 @@ namespace VoxelMagic.UI
                 label.wordSpacing = style.ExtraWordSpacingPx * 100f / Mathf.Max(1, label.fontSize);
             }
             if (!string.IsNullOrEmpty(_textKey) && theme.Texts != null) SetText(theme.Texts.Get(_textKey));
+            ApplyOutline(style);
+        }
+
+        private void ApplyOutline(TextStyleValues style)
+        {
+            int px = style != null ? style.OutlinePx : 0;
+            if (px > 0)
+            {
+                if (_outline == null) _outline = new PixelTextOutline(Label);
+                _outline.Set(px, style.OutlineColor);
+            }
+            else ClearOutline();
+        }
+
+        private void ClearOutline()
+        {
+            if (_outline == null) return;
+            _outline.Dispose();
+            _outline = null;
+        }
+
+        protected override void OnDisable()
+        {
+            ClearOutline();
+            base.OnDisable();
         }
     }
 }

@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-16 — 점수 이름 글자 외곽선 · 불꽃 속도
+- 테마 글자 스타일에 도트 외곽선(`_outlinePx`·`_outlineColor`), `HudLabel` 1px `#2B1D22`. `PixelTextOutline`(UI 일반 클래스): TMP `TEXT_CHANGED` 때만 글자 사각형을 사방 1px 복사해 뒤에 깔고 메시를 바꿔 끼움(한글 Fallback 하위 메시 포함). FarmPond 밝은 맵에서 확인
+- 불꽃: 손 뻗기 동작 1.4배(`CharacterActionConfig._fireworkCastSpeed`, 발사 0.52초·동작 1.62초), 올라가기 1.0 → 1.6초, 터지기 0.5 → 0.8초 (`SpellDrawingConfig`)
+
 ## 2026-12-16 — 플레이어 머리 배율을 방향별로 (앞뒤 길이 맞춤)
 - `AvatarSetup._headScale`을 Vector3로 (머리 뼈 축: x 좌우·y 위아래·z 앞뒤)
 - Student_Chibi_v2 머리 메시가 좌우 0.87·위아래 0.80·앞뒤 0.73이라 얼굴~뒤통수가 귀~귀보다 짧았음 → (0.85, 0.85, 1.00)으로 앞뒤 0.73·좌우 0.74로 맞춤. 앞뒤만 늘려 옆면 복셀이 약 18% 길어짐. 복도 정면·옆면 캡처로 확인

@@ -365,42 +365,56 @@ MonoBehaviour:
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 1
     _bold: 1
     _fontOverride: {fileID: 0}
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 2
     _bold: 1
     _fontOverride: {fileID: 0}
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 3
     _bold: 0
     _fontOverride: {fileID: 11400000, guid: 86c53de135500264886434858a2e1777, type: 2}
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 4
     _bold: 0
     _fontOverride: {fileID: 11400000, guid: e3db84c7608d41e4c90cde92a90f4b58, type: 2}
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 5
     _bold: 1
     _fontOverride: {fileID: 0}
     _sizeMultiplier: 1
     _color: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _extraWordSpacingPx: 2
+    _outlinePx: 0
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 6
     _bold: 1
     _fontOverride: {fileID: 0}
     _sizeMultiplier: 1
     _color: {r: 0.95686275, g: 0.9098039, b: 0.8, a: 1}
     _extraWordSpacingPx: 0
+    _outlinePx: 1
+    _outlineColor: {r: 0.16862746, g: 0.11372549, b: 0.13333334, a: 1}
   _buttons:
   - _id: 0
     _normal: {fileID: 21300000, guid: c87daf77a58f6ff459e3b45ce80236cc, type: 3}

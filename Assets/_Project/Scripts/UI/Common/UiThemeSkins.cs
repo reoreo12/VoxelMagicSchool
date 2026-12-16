@@ -105,6 +105,8 @@ namespace VoxelMagic.UI
         [SerializeField, Min(1), Tooltip("글자 크기 = 폰트 설계 크기 × 이 값 (정수 배만)")] private int _sizeMultiplier = 1;
         [SerializeField] private Color _color = Color.black;
         [SerializeField, Tooltip("띄어쓰기를 이만큼(px, 정수) 더 넓힌다")] private int _extraWordSpacingPx;
+        [SerializeField, Range(0, 3), Tooltip("글자 둘레 도트 외곽선 두께(px). 0 = 없음. 배경 없이 화면 위에 놓이는 글자용 — 글자가 바뀔 때만 다시 계산하지만, 대사처럼 계속 바뀌는 글자에는 켜지 않는다")] private int _outlinePx;
+        [SerializeField, Tooltip("외곽선 색 (다른 외곽선과 같은 진갈색)")] private Color _outlineColor = new Color32(0x2B, 0x1D, 0x22, 0xFF);
 
         public TextStyleValues(UiTextStyle id, bool bold, int sizeMultiplier, Color color, TMP_FontAsset fontOverride = null, int extraWordSpacingPx = 0)
         {
@@ -121,6 +123,8 @@ namespace VoxelMagic.UI
         public int SizeMultiplier => _sizeMultiplier;
         public Color Color => _color;
         public int ExtraWordSpacingPx => _extraWordSpacingPx;
+        public int OutlinePx => _outlinePx;
+        public Color OutlineColor => _outlineColor;
 
         /// <summary>쓰는 폰트의 줄 높이(px, 올림).</summary>
         public int LineHeightFrom(UiTheme.FontValues fonts)
