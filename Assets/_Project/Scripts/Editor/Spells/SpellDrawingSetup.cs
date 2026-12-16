@@ -97,9 +97,68 @@ namespace VoxelMagic.EditorTools
             changed |= Set(so, "_input", input);
             changed |= Set(so, "_caster", caster);
             changed |= Set(so, "_presenter", player.GetComponentInChildren<SpellCastPresenter>(true));
-            changed |= Set(so, "_config", AssetDatabase.LoadAssetAtPath<SpellDrawingConfig>(DrawingConfigPath));
+            var config = AssetDatabase.LoadAssetAtPath<SpellDrawingConfig>(DrawingConfigPath);
+            changed |= Set(so, "_config", config);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 마법진 C4: 바닥 마법진·불꽃·찾아라
+            changed |= Ensure<FloorCircleView>(player, ("_drawing", drawing));
+            changed |= Ensure<FireworkSpellEffect>(player, ("_caster", caster), ("_config", config));
+            changed |= Ensure<RevealSpellEffect>(player, ("_config", config));
+            EnsureGlowMaterial(config);
+            return changed;
+        }
+
+        private static bool Ensure<T>(GameObject player, params (string field, Object value)[] refs) where T : Component
+        {
+            bool changed = false;
+            var component = player.GetComponent<T>();
+            if (component == null) { component = player.AddComponent<T>(); changed = true; }
+            var so = new SerializedObject(component);
+            foreach (var (field, value) in refs) changed |= Set(so, field, value);
             so.ApplyModifiedPropertiesWithoutUndo();
             return changed;
+        }
+
+        public const string GlowMaterialPath = "Assets/_Project/Art/Materials/SpellCircleGlow.mat";
+
+        /// <summary>바닥 마법진·불꽃 빛 재질(정점 색 더하기)을 없을 때만 만들고 설정에 넣는다.</summary>
+        public static Material EnsureGlowMaterial(SpellDrawingConfig config)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(GlowMaterialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("VoxelMagic/Additive Vertex Color")) { name = "SpellCircleGlow" };
+                AssetDatabase.CreateAsset(material, GlowMaterialPath);
+            }
+            if (config != null)
+            {
+                var so = new SerializedObject(config);
+                if (Set(so, "_glowMaterial", material))
+                {
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(config);
+                }
+            }
+            return material;
+        }
+
+        /// <summary>뒷산 채집물 프리팹(서식지)의 줍기 대상마다 찾아라 표식을 붙인다 (없을 때만).</summary>
+        [MenuItem("VoxelMagic/주문/찾아라 표식을 뒷산 채집물에 붙이기")]
+        public static void AddRevealTargetsToGatherPrefabs()
+        {
+            int added = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab Habitat_", new[] { "Assets/_Project/Prefabs/Mountain" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                int before = added;
+                foreach (var pickup in root.GetComponentsInChildren<GatherPickup>(true))
+                    if (pickup.GetComponent<RevealTarget>() == null) { pickup.gameObject.AddComponent<RevealTarget>(); added++; }
+                if (added != before) PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            Debug.Log($"[마법진] 찾아라 표식 {added}개를 뒷산 채집물에 붙였습니다.");
         }
 
         private static bool Set(SerializedObject so, string field, Object value)

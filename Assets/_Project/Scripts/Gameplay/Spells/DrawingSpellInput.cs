@@ -28,8 +28,13 @@ namespace VoxelMagic.Gameplay
         private float _waitTimer;
         private bool _waitingMotion;
         private bool _openingEveryday;  // C키로 여는 중 (고르기 목록을 유지)
+        private bool _landed;           // 이번 성공의 "손이 바닥에 닿음"을 이미 알림
 
         public bool IsOpen => _request != null;
+        /// <summary>성공한 마법진의 손이 바닥에 닿는 순간 (동작이 없으면 판정 직후): 주문 + 그린 획(0~1). 바닥 마법진이 받는다.</summary>
+        public event Action<SpellDefinition, StrokeSet> CircleLanded;
+        /// <summary>마법진 설정 (바닥 마법진·불꽃이 같은 값을 읽음).</summary>
+        public SpellDrawingConfig Config => _config;
 
         public void Bind(GameContext context)
         {
@@ -66,13 +71,21 @@ namespace VoxelMagic.Gameplay
         private void OnEnable()
         {
             if (_input is ISpellCastInput input) input.DrawSpellPressed += OnDrawPressed;
-            if (_presenter != null) _presenter.CircleFinished += OnMotionFinished;
+            if (_presenter != null)
+            {
+                _presenter.CircleFinished += OnMotionFinished;
+                _presenter.CircleImpacted += OnMotionImpact;
+            }
         }
 
         private void OnDisable()
         {
             if (_input is ISpellCastInput input) input.DrawSpellPressed -= OnDrawPressed;
-            if (_presenter != null) _presenter.CircleFinished -= OnMotionFinished;
+            if (_presenter != null)
+            {
+                _presenter.CircleFinished -= OnMotionFinished;
+                _presenter.CircleImpacted -= OnMotionImpact;
+            }
             if (IsOpen) RequestCancel();
         }
 
@@ -240,9 +253,16 @@ namespace VoxelMagic.Gameplay
             }
             // 성공: 내리찍기 → 일어나기 동작이 끝나면 효과 (동작이 없으면 설정한 지연 뒤).
             _pending = attempt;
+            _landed = false;
             _waitingMotion = _presenter != null && _presenter.PlayCircle();
             _waitTimer = _waitingMotion ? _config.MotionMaxWaitSeconds : _config.NoMotionDelaySeconds;
+            if (!_waitingMotion) Land();
             if (_waitTimer <= 0f) CompletePending();
+        }
+
+        private void OnMotionImpact()
+        {
+            if (_pending != null && _waitingMotion) Land();
         }
 
         private void OnMotionFinished()
@@ -250,8 +270,18 @@ namespace VoxelMagic.Gameplay
             if (_pending != null && _waitingMotion) CompletePending();
         }
 
+        // 손이 바닥에 닿음 (클립에 이벤트가 없으면 동작이 끝날 때) → 바닥 마법진
+        private void Land()
+        {
+            if (_landed || _pending == null) return;
+            _landed = true;
+            var drawn = (_pending.Payload as SpellDrawingResult)?.Drawn ?? StrokeSet.Empty;
+            CircleLanded?.Invoke(_pending.Best, drawn);
+        }
+
         private void CompletePending()
         {
+            Land();
             var attempt = _pending;
             _pending = null;
             _waitingMotion = false;

@@ -130,6 +130,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7610239998223087943}
   - component: {fileID: 5674215128525312752}
+  - component: {fileID: 2339609063913597180}
   m_Layer: 0
   m_Name: Slot_2
   m_TagString: Untagged
@@ -170,6 +171,18 @@ MonoBehaviour:
   _defaultAnchorHeight: 0.9
   _itemFilter: {fileID: 3262389274358675095}
   _itemRenderer: {fileID: 537986585261618553}
+--- !u!114 &2339609063913597180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265329613288238068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4aa4b8fa3ea872478d890784120c9d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2016825319619507592
 GameObject:
   m_ObjectHideFlags: 0
@@ -266,6 +279,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7917110684282891875}
   - component: {fileID: 6697303794272403946}
+  - component: {fileID: 7669571738083729334}
   m_Layer: 0
   m_Name: Slot_1
   m_TagString: Untagged
@@ -306,6 +320,18 @@ MonoBehaviour:
   _defaultAnchorHeight: 0.9
   _itemFilter: {fileID: 2312639704362317584}
   _itemRenderer: {fileID: 7573893768211924903}
+--- !u!114 &7669571738083729334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2182091455154009177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4aa4b8fa3ea872478d890784120c9d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2793728402201026341
 GameObject:
   m_ObjectHideFlags: 0
@@ -316,6 +342,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1573634600207858460}
   - component: {fileID: 6622346332830041353}
+  - component: {fileID: 3853063666680354838}
   m_Layer: 0
   m_Name: Slot_0
   m_TagString: Untagged
@@ -356,6 +383,18 @@ MonoBehaviour:
   _defaultAnchorHeight: 0.9
   _itemFilter: {fileID: 139209641185260650}
   _itemRenderer: {fileID: 8043492688638564970}
+--- !u!114 &3853063666680354838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2793728402201026341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4aa4b8fa3ea872478d890784120c9d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4531026288655106926
 GameObject:
   m_ObjectHideFlags: 0

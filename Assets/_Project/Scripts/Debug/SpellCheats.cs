@@ -58,6 +58,12 @@ namespace VoxelMagic.DebugTools
                 GUILayout.EndHorizontal();
             }
 
+            // 찾아라 (마법진 C4): 보이는 효과는 셰이더 단계라 여기서 걸린 수로 확인
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"찾아라 걸린 대상 {RevealTarget.RevealedCount}개 / 표식 {RevealTarget.All.Count}개", GUILayout.Width(220f));
+            if (GUILayout.Button("찾아라 시험 표적 놓기")) PlaceRevealTestTarget(caster.transform);
+            GUILayout.EndHorizontal();
+
             GUILayout.Label("이벤트 허용 목록 (치트로 켜기)");
             var gate = context.SpellGate;
             GUILayout.BeginHorizontal();
@@ -70,6 +76,22 @@ namespace VoxelMagic.DebugTools
                 if (GUILayout.Toggle(on, list.DisplayName, GUI.skin.button) && !on) gate.PushAllowList(AllowCause, list);
             }
             GUILayout.EndHorizontal();
+        }
+
+        // 플레이어 앞 몇 m에 작은 상자 + 찾아라 표식. 드러나면 밝은 색, 끝나 가면 주황, 아니면 회색 (치트 확인용).
+        private static void PlaceRevealTestTarget(Transform player)
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = "Cheat_RevealTarget";
+            Object.Destroy(box.GetComponent<Collider>());
+            box.transform.localScale = Vector3.one * 0.4f;
+            box.transform.position = player.position + player.forward * 4f + Vector3.up * 0.2f;
+            var renderer = box.GetComponent<Renderer>();
+            var target = box.AddComponent<RevealTarget>();
+            void Paint(RevealTarget r) => renderer.material.color =
+                !r.IsRevealed ? Color.gray : r.IsEndingSoon ? new Color(1f, 0.6f, 0.2f) : new Color(0.4f, 1f, 1f);
+            target.Changed += Paint;
+            Paint(target);
         }
 
         private static void AppendLines(StringBuilder text, CheatTargets t)

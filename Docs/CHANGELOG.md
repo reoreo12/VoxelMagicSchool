@@ -1,5 +1,21 @@
 # 변경 기록
 
+## 2026-12-16 — 마법진 바닥 선을 두꺼운 픽셀 선으로
+- `FloorCircleView`: 선 대신 격자 칸(0.07m) 3칸 두께로 채운 픽셀 선(메시 하나), 칸 순서대로 채워짐. `SpellDrawingConfig` `_floorLineWidth` → `_floorPixelSize`·`_floorBrushPixels`
+- 찾아라 도안은 그대로 두기로 함 (사용자 결정)
+- 방향: 카메라 기준 → 플레이어가 바라보는 방향이 판의 위쪽
+- 불꽃: 일상은 카메라 화면 안에 다 들어오는 높이·크기로 자동 맞춤(`_fireworkFitToView`·최소 높이·최소 크기·여유·찾기 간격·줄임 비율), 줄이면 알갱이도 같이 작게. 축제용 `PlayAt(획, 높이, 크기)`
+- 색: 단색 대신 흰색 → 하늘색 그라데이션(`_floorGradient`·`_riseGradient`), 칸마다 붓 가장자리·그린 순서·무작위로 섞음
+- 확인: FarmPond 화면 캡처로 두꺼운 픽셀 원·안쪽 모양 확인(673칸), 콘솔 에러 0
+
+## 2026-12-16 — 마법진 C4: 바닥 마법진 · 찾아라 규칙 · 불꽃 쏘아 올리기 (설계 `DESIGN_SPELL_DRAWING.md` 9장 "제작 결과 C4")
+- `FloorCircleView`: 손이 바닥에 닿는 순간(`DrawingSpellInput.CircleLanded`) 그린 선 그대로 발밑에 빛나는 선(반지름 1.2m) → 복셀 빛이 위로 솟음 → 사라짐
+- `FireworkSpellEffect`: 불꽃 성공 시 머리 위에서 쏘아 올려 그린 모양대로 하늘에서 터짐(획마다 색), 획이 없으면 하트 시범 도안
+- `RevealTarget`·`RevealSpellEffect`: 찾아라가 걸린 동안 범위 안 표식을 드러남/끝나 감으로(보이는 효과는 셰이더 단계). 뒷산 서식지 프리팹 4종 줍기 대상 12개에 표식
+- 공용 `SpellGlowParticles`, 새 셰이더 `Shaders/AdditiveVertexColor.shader` + 재질 `Art/Materials/SpellCircleGlow.mat`, `SpellDrawingConfig`에 바닥·불꽃·찾아라 값
+- 치트 "주문" 탭: 찾아라 걸린 대상 수, 시험 표적 놓기. 5개 플레이 씬 플레이어에 세 부품 연결
+- 확인: EditMode 308개 통과, FarmPond 코드 입력으로 바닥 선·찾아라 범위·불꽃 높이 확인, 콘솔 에러 0
+
 ## 2026-12-16 — 마법진 C3-2: 먼저 고르고 그리기 · 불꽃 평소 사용 (설계 `DESIGN_SPELL_DRAWING.md` 9-11-1)
 - 그리기 판 왼쪽에 배운 마법진 목록(견본 그림 + 번호 + 이름), **숫자 1~5·클릭**으로 고름(그리는 중에도, 그린 선은 유지). 처음엔 마지막으로 쓴 마법진(`SpellBook.LastCircleSpellId`, 저장 `SaveData.LastCircleSpellId` — 필드 추가만, 형식 버전 그대로)
 - 판정: 도안 주문은 고른 도안과만 비교(`Template`), 자유 그리기(불꽃)는 빈 판 + 판정 없음(빈 그림만 실패). 분류 모드는 치트·시험용으로 남김

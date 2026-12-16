@@ -23,3 +23,104 @@ MonoBehaviour:
   _ringBand: 0.05
   _ringStrokeRatio: 0.8
   _ringMinArcDegrees: 90
+  _everydayShowsInnerGuide: 1
+  _noMotionDelaySeconds: 0
+  _motionMaxWaitSeconds: 8
+  _glowMaterial: {fileID: 2100000, guid: 1bbc06b752a134b429f263ce7e49e580, type: 2}
+  _floorRadius: 1.2
+  _floorLift: 0.04
+  _floorPixelSize: 0.07
+  _floorBrushPixels: 3
+  _floorGradient:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 0.75, g: 0.95, b: 1, a: 1}
+    key2: {r: 0.4, g: 0.75, b: 1, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 29491
+    ctime2: 65535
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 3
+    m_NumAlphaKeys: 2
+  _floorEdgeWeight: 0.55
+  _floorAlongWeight: 0.2
+  _floorRandomWeight: 0.35
+  _floorDrawSeconds: 0.6
+  _floorHoldSeconds: 0.8
+  _floorFadeSeconds: 0.8
+  _riseSpacing: 0.12
+  _riseVoxelSize: 0.07
+  _riseSpeed: 2.2
+  _riseLifetime: 0.9
+  _riseGradient:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 0.75, g: 0.95, b: 1, a: 1}
+    key2: {r: 0.4, g: 0.75, b: 1, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 29491
+    ctime2: 65535
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 3
+    m_NumAlphaKeys: 2
+  _fireworkStartHeight: 1.6
+  _fireworkLaunchHeight: 7
+  _fireworkFitToView: 1
+  _fireworkMinHeight: 0.3
+  _fireworkViewMargin: 0.08
+  _fireworkMinSize: 0.8
+  _fireworkLaunchSeconds: 1
+  _fireworkTrailSize: 0.12
+  _fireworkSize: 5
+  _fireworkSpacing: 0.15
+  _fireworkBurstSeconds: 0.5
+  _fireworkParticleSize: 0.16
+  _fireworkLifetime: 1.6
+  _fireworkSpread: 0.35
+  _fireworkGravity: 0.15
+  _fireworkColors:
+  - {r: 1, g: 0.55, b: 0.75, a: 1}
+  - {r: 1, g: 0.85, b: 0.35, a: 1}
+  - {r: 0.55, g: 0.9, b: 1, a: 1}
+  _fireworkFitStep: 0.2
+  _fireworkFitShrink: 0.85
+  _fireworkFallbackTemplateId: firework_heart_demo
+  _revealRefreshSeconds: 0.25
