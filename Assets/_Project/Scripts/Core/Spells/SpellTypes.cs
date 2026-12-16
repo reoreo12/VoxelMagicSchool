@@ -87,7 +87,9 @@ namespace VoxelMagic.Core
         None,
         VoiceDisabled,
         NoMicrophone,
-        EngineLoading
+        EngineLoading,
+        /// <summary>C를 눌렀지만 배운 마법진이 없음</summary>
+        NoCircleLearned
     }
 
     public enum SpellTargetRule

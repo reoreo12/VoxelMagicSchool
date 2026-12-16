@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509ff0de8f3b2304aaf62dd7f7c82baf, type: 3}
+  m_Name: Spell_Firework
+  m_EditorClassIdentifier: 
+  _id: spell_firework
+  _displayName: "\uBD88\uAF43"
+  _inputKind: 1
+  _phrase: "\uBD88\uAF43"
+  _templateId: firework_heart_demo
+  _freeDraw: 1
+  _everydayCastable: 1
+  _effectKind: 4
+  _targetRule: 1
+  _durationMinutes: 0
+  _endingSoonMinutes: 0
+  _magnitude: 1
+  _range: 0
+  _learnDay: 5
+  _icon: {fileID: 0}
+  _description: "\uADF8\uB9B0 \uBAA8\uC591 \uADF8\uB300\uB85C \uD558\uB298\uC5D0
+    \uBD88\uAF43\uC744 \uC3D8\uC544 \uC62C\uB9B0\uB2E4."
+  _placeholderColor: {r: 0.45, g: 0.4, b: 0.75, a: 1}
+  _placeholderLetter: 

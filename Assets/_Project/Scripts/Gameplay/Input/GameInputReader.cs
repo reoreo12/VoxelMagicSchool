@@ -1,4 +1,4 @@
-// 3D 씬의 Gameplay 액션 맵을 읽는 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)·V(주문)는 이벤트로 내보내고,
+// 3D 씬의 Gameplay 액션 맵을 읽는 곳. 이동·E·카메라 줌(스크롤, HUD 위가 아닐 때)·V(주문)·C(마법진)는 이벤트로 내보내고,
 // 퀵슬롯·Q·Esc·Space·화면 선택은 GameplayKeyRouter(복도와 공용)가 Core 명령으로 바꾼다.
 using System;
 using UnityEngine;
@@ -22,6 +22,7 @@ namespace VoxelMagic.Gameplay
         public event Action CastSpellPressed;
         public event Action CastSpellReleased;
         public event Action<int> SkillPressed;
+        public event Action DrawSpellPressed;
         /// <summary>마우스 스크롤 방향 (+1 = 위로 굴림 = 확대).</summary>
         public event Action<float> ZoomRequested;
 
@@ -41,6 +42,7 @@ namespace VoxelMagic.Gameplay
             var cast = _map.FindAction("CastSpell", true);
             cast.started += _ => CastSpellPressed?.Invoke();
             cast.canceled += _ => CastSpellReleased?.Invoke();
+            _map.FindAction("DrawSpell", true).performed += _ => DrawSpellPressed?.Invoke();
             for (int i = 0; ; i++)
             {
                 var skill = _map.FindAction("Skill" + (i + 1)); // Skill1~ (F1~), 맵에 있는 만큼

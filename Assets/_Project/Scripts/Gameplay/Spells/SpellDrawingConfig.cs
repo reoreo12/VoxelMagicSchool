@@ -1,5 +1,5 @@
 // 게임에서 마법진을 그리고 판정하는 값: 모듈 설정(그리기 시간·판정)·도안 목록, 공유 바깥 원 모양, 원·안쪽 나눠 채점(원 비중) 규칙.
-// 바닥 마법진·효과 연출 값은 다음 단계에서 이 에셋에 이어 붙인다 (DESIGN_SPELL_DRAWING 9-6).
+// 성공 연출 대기 시간, 바닥 마법진·효과 연출 값(다음 단계)도 이 에셋에 둔다 (DESIGN_SPELL_DRAWING 9-6).
 using System.Collections.Generic;
 using UnityEngine;
 using VoxelMagic.SpellDrawing;
@@ -35,7 +35,20 @@ namespace VoxelMagic.Gameplay
         [Tooltip("원과 안쪽을 한 획으로 이어 그렸을 때, 원 띠를 이 각도 이상 따라간 구간만 원으로 떼어 낸다")]
         [SerializeField, Range(10f, 360f)] private float _ringMinArcDegrees = 90f;
 
+        [Header("일상 가이드")]
+        [Tooltip("켜면 일상(바깥 원) 가이드에 배운 마법진의 안쪽 모양도 옅게 보여 준다 (사용자 결정 2026-12-16). 끄면 기획서대로 바깥 원만")]
+        [SerializeField] private bool _everydayShowsInnerGuide = true;
+
+        [Header("성공 연출 대기 (C3)")]
+        [Tooltip("캐릭터에 마법진 동작 클립이 없을 때, 판정 뒤 효과까지 기다리는 시간 (초)")]
+        [SerializeField, Min(0f)] private float _noMotionDelaySeconds = 0f;
+        [Tooltip("마법진 동작이 끝났다는 걸 이만큼 못 알아채면 그냥 효과를 적용한다 (초, 안전장치)")]
+        [SerializeField, Min(0.5f)] private float _motionMaxWaitSeconds = 8f;
+
         public DrawingSessionSettings Session => _session;
+        public bool EverydayShowsInnerGuide => _everydayShowsInnerGuide;
+        public float NoMotionDelaySeconds => _noMotionDelaySeconds;
+        public float MotionMaxWaitSeconds => _motionMaxWaitSeconds;
         public JudgeSettings Judge => _judge;
         public SpellTemplateLibrary Templates => _templates;
         public bool ScoreCircleSeparately => _scoreCircleSeparately;

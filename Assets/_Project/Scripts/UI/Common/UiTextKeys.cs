@@ -117,5 +117,17 @@ namespace VoxelMagic.UI
         public const string SpellNoMic = "ui.spell.noMic";
         /// <summary>"음성 주문 준비 중…" — 모델 불러오기·예열 중</summary>
         public const string SpellLoading = "ui.spell.loading";
+        /// <summary>"실패 · C로 다시 그리기" — 마법진 실패 (허용 목록 밖도 같은 문구, 기획 6-1)</summary>
+        public const string SpellCircleFail = "ui.spell.circleFail";
+
+        // ── 마법진 그리기 화면 (마법진 B단계 C3) ──
+        /// <summary>"1~5 고르기 · C 끝내기 · Esc 취소"</summary>
+        public const string CircleHint = "ui.circle.hint";
+        /// <summary>"남은 시간 {0}초"</summary>
+        public const string CircleTime = "ui.circle.time";
+        /// <summary>"마법진" — 왼쪽 목록 제목</summary>
+        public const string CirclePick = "ui.circle.pick";
+        /// <summary>"배운 마법진이 없어요" — 시전 HUD 안내</summary>
+        public const string SpellNoCircle = "ui.spell.noCircle";
     }
 }

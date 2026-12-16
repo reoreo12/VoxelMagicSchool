@@ -56,6 +56,8 @@
 | 2026-11-04 | `SideScroll` 맵에 `ToggleNight`(N) 추가 | 복도 낮/밤 전환 | 사용자 승인 |
 | 2026-11-10 | `Gameplay` 맵에 `Run`(Left Shift, Button) 추가 | 텃밭·연못 달리기 (복도 Run과 같은 키) | 사용자 승인 (설계 9-3) |
 | 2026-11-23 | `Gameplay` 맵에 `Submit`(Space, Button) 추가 | 열린 화면 진행(대사 넘기기, UI_SPEC 6-1). E는 기존 Interact가 같은 Submit으로 보냄 | 사용자 승인 |
+| 2026-12-15 | `SideScroll` 맵 `ToggleCameraFollow`(C)·`TogglePixel`(P)·`ToggleNight`(N) 액션·바인딩 삭제 | C는 마법진 키, 도트·카메라 고정·밤은 치트 패널 "복도" 탭에서만 | 사용자 요청 |
+| 2026-12-16 | `Gameplay`·`SideScroll` 맵에 `DrawSpell`(C, Button) 추가 | 마법진 그리기 열기·일찍 끝내기 (`DESIGN_SPELL_DRAWING.md` 9-8) | 사용자 승인 ("제작 시작") |
 
 ## 빌드 씬 목록 (Build Settings)
 

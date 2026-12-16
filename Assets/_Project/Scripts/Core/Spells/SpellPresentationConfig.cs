@@ -29,7 +29,12 @@ namespace VoxelMagic.Core
         [Tooltip("손을 올리고 빛이 차오르는 시간(초)")]
         [SerializeField, Min(0f)] private float _fadeInSeconds = 0.3f;
 
+        [Header("마법진")]
+        [Tooltip("마법진 내리찍기 동작 동안 지팡이를 꺼낼지 (기본: 맨손으로 바닥을 짚음)")]
+        [SerializeField] private bool _circleShowsWand;
+
         public ToolDefinition Wand => _wand;
+        public bool CircleShowsWand => _circleShowsWand;
         public AttachmentDefinition WandAttachment => _wand != null ? _wand.Attachment : null;
         public Color GlowColor => _glowColor;
         public float HoldIntensity => _holdIntensity;

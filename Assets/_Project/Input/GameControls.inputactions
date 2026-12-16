@@ -148,6 +148,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "DrawSpell",
+                    "type": "Button",
+                    "id": "f3cae779-dd62-48b6-9b8f-061ff92cd7d4",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -425,6 +434,17 @@
                     "action": "Skill3",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b318119a-783b-48ef-a962-664e32f9dd35",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DrawSpell",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -571,6 +591,15 @@
                     "name": "Skill3",
                     "type": "Button",
                     "id": "4b2beebf-228d-42fd-96aa-796b2a239706",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DrawSpell",
+                    "type": "Button",
+                    "id": "8435e4a3-087e-41d3-9b28-5862fbed3705",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -861,6 +890,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Skill3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "91b0198b-a403-410f-8806-f4177c5334c2",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DrawSpell",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

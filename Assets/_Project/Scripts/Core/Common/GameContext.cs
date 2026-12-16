@@ -53,6 +53,11 @@ namespace VoxelMagic.Core
         public SpellCastGate SpellGate { get; private set; }
         /// <summary>시전 HUD가 읽는 상태 창구 (씬마다).</summary>
         public SpellCastChannel SpellChannel { get; private set; }
+        /// <summary>마법진 그리기 화면 창구 (씬마다).</summary>
+        public SpellDrawingPad SpellDrawing { get; private set; }
+        /// <summary>마법진 그리기를 여는 입구 (과외·장면). 플레이어의 DrawingSpellInput이 SetSpellDrawingCommands로 연결한다. 없으면 null.</summary>
+        public ISpellDrawingCommands SpellDrawingCommands { get; private set; }
+        public void SetSpellDrawingCommands(ISpellDrawingCommands commands) => SpellDrawingCommands = commands;
         /// <summary>음성 설정 (켬/끔·마이크). 음성 서비스가 SetVoiceSettings로 연결한다. 없으면 null.</summary>
         public IVoiceSettingsPort VoiceSettings { get; private set; }
 
@@ -100,6 +105,7 @@ namespace VoxelMagic.Core
             context.SpellGate = new SpellCastGate(context.Pause, context.Screens, context.Dialogue,
                 () => progress.Clock, () => context.Fishing.IsBusy);
             context.SpellChannel = new SpellCastChannel();
+            context.SpellDrawing = new SpellDrawingPad();
             return context;
         }
     }

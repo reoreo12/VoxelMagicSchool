@@ -39,6 +39,8 @@ namespace VoxelMagic.Core
 
         /// <summary>배운 주문 id (배운 순서, v3)</summary>
         public List<string> LearnedSpellIds = new List<string>();
+        /// <summary>마법진 그리기에서 마지막으로 고른 주문 id (없으면 빈 문자열, 마법진 C3-2)</summary>
+        public string LastCircleSpellId = "";
     }
 
     [Serializable]

@@ -30,6 +30,7 @@ namespace VoxelMagic.Core
                 data.AbandonedRequestIds.Add(DefinitionCatalog.IdOf(request));
             data.NextRequestId = progress.Requests.NextId;
             data.LearnedSpellIds.AddRange(progress.Spells.Learned.Ids);
+            data.LastCircleSpellId = progress.Spells.LastCircleSpellId ?? "";
             if (progress.Farm != null) progress.CaptureFarm(progress.Farm);
             foreach (var plot in progress.FarmPlots)
             {
@@ -76,6 +77,7 @@ namespace VoxelMagic.Core
             progress.Score.Restore(data.PracticalScore, data.WrittenScore);
             progress.Journal.Restore(data.JournalItemIds);
             progress.Spells.Learned.Restore(data.LearnedSpellIds); // 주문 id는 에셋 없이 문자열로 보관 (모르는 id도 그대로 둠)
+            progress.Spells.LastCircleSpellId = string.IsNullOrEmpty(data.LastCircleSpellId) ? null : data.LastCircleSpellId;
 
             progress.Requests.Restore(Requests(data.AcceptedRequestIds, catalog, unknown),
                 Requests(data.CompletedRequestIds, catalog, unknown), Requests(data.AbandonedRequestIds, catalog, unknown),

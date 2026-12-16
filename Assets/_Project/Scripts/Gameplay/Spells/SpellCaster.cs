@@ -1,4 +1,4 @@
-// 주문 시전 지휘자 (플레이어에 붙음). 입력(음성·임시 키·치트·나중의 마법진)과 상관없이 시작 → 판정 → 효과 → 결과 표시를 맡는다.
+// 주문 시전 지휘자 (플레이어에 붙음). 입력(음성·임시 키·치트·마법진)과 상관없이 시작 → 판정 → 효과 → 결과 표시를 맡는다.
 // 차단 판단은 Core SpellCastGate, 판정은 SpellCastJudge, 지속 시간은 ActiveSpellEffects에 맡기고, 여기서는 순서와 상태 알림만 한다.
 using System;
 using System.Collections.Generic;
@@ -76,10 +76,19 @@ namespace VoxelMagic.Gameplay
         }
 
         /// <summary>입력이 만든 후보로 판정하고 결과를 적용한다. 시작하지 않은 채로 부르면 null.</summary>
-        public SpellAttempt Resolve(SpellCastRequest request)
+        public SpellAttempt Resolve(SpellCastRequest request) => Complete(Judge(request));
+
+        /// <summary>판정만 한다 (시전은 계속 진행 중). 마법진은 판정 → 바닥 마법진 연출 → Complete 순서로 쓴다. 시작하지 않았으면 null.</summary>
+        public SpellAttempt Judge(SpellCastRequest request)
         {
             if (!IsCasting || request == null) return null;
-            var attempt = _judge.Judge(request, _context.Spells?.Learned, _context.SpellGate.AllowList);
+            return _judge.Judge(request, _context.Spells?.Learned, _context.SpellGate.AllowList);
+        }
+
+        /// <summary>Judge 결과를 적용하고 시전을 끝낸다 (효과·결과 표시·Resolved). 시작하지 않았으면 null.</summary>
+        public SpellAttempt Complete(SpellAttempt attempt)
+        {
+            if (!IsCasting || attempt == null) return null;
             Finish(attempt);
             return attempt;
         }
@@ -134,6 +143,8 @@ namespace VoxelMagic.Gameplay
             {
                 // 도중에 책·대화·맵 이동이 생기면 표시 없이 끊는다.
                 if (_context.SpellGate.CheckOngoing() != SpellCastBlock.None) { Cancel(); return; }
+                // 마법진 그리기는 자체 제한 시간(DrawingSession)과 연출 대기 시간이 있어 응답 제한을 세지 않는다.
+                if (_context.SpellChannel.State == SpellCastState.Drawing) return;
                 _castTimer += Time.unscaledDeltaTime;
                 if (_castTimer > _config.CastTimeoutSeconds)
                     Resolve(SpellCastRequest.Failed(_context.SpellGate.CastingInput, SpellCastOutcome.Timeout));

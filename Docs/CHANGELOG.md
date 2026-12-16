@@ -1,5 +1,29 @@
 # 변경 기록
 
+## 2026-12-16 — 마법진 C3-2: 먼저 고르고 그리기 · 불꽃 평소 사용 (설계 `DESIGN_SPELL_DRAWING.md` 9-11-1)
+- 그리기 판 왼쪽에 배운 마법진 목록(견본 그림 + 번호 + 이름), **숫자 1~5·클릭**으로 고름(그리는 중에도, 그린 선은 유지). 처음엔 마지막으로 쓴 마법진(`SpellBook.LastCircleSpellId`, 저장 `SaveData.LastCircleSpellId` — 필드 추가만, 형식 버전 그대로)
+- 판정: 도안 주문은 고른 도안과만 비교(`Template`), 자유 그리기(불꽃)는 빈 판 + 판정 없음(빈 그림만 실패). 분류 모드는 치트·시험용으로 남김
+- 배운 마법진이 없으면 C 무반응 + 시전 HUD "배운 마법진이 없어요"
+- Core `SpellDrawingPad`: `Choices`·`ChoicePictures`·`Selected`·`Select`·`SetChoices`·`SetSelected`, `SpellNotice.NoCircleLearned`. `GameplayKeyRouter`: 그리기 화면이 열려 있으면 Slot1~5 → 고르기
+- 데이터 `Spell_Firework`(불꽃, 자유 그리기, **평소 사용 켬**, 일회성, 배우는 날 5, 견본은 하트 시범 도안). 쏘아 올리는 연출은 C4
+- 문구: 안내 "1~5 고르기 · C 끝내기 · Esc 취소", `ui.circle.pick` "마법진", `ui.spell.noCircle`
+- 확인: EditMode 308개 통과. FarmPond: 안 배움 → 안 열림·안내, 둘 배움 → 목록 2줄·찾아라 먼저(가이드 6선), 2 고름 → 불꽃·빈 판·마지막 주문 기억, 아무 선 그리고 끝 → 불꽃 성공(동작 뒤). 콘솔 에러 0
+
+## 2026-12-16 — 마법진 일상 가이드에 안쪽 모양 · 그리기 판 키움 (사용자 요청)
+- 일상(C키) 그리기 가이드: 바깥 원 + **배운 마법진의 안쪽 모양도 옅게** (투명도 0.35 그대로). `SpellDrawingConfig._everydayShowsInnerGuide`(켬)로 끄면 기획서대로 바깥 원만. 도안의 원 선은 공유 원과 겹치므로 빼고 안쪽만 그림
+- 그리기 판 240 → **300 가상 px** (기준 높이 360 안에 위·아래 글자까지 들어감)
+- 확인: 컴파일 에러 0, FarmPond에서 안 배움 = 가이드 선 1개(원), 찾아라 배움 = 6개(원 + 똥 모양), 판 300
+
+## 2026-12-16 — 마법진 B단계 C3: C키 그리기 화면 · 판정/적용 분리 · 내리찍기 동작 (설계 `DESIGN_SPELL_DRAWING.md` 9장)
+- 입력: `Gameplay`·`SideScroll` 맵 `DrawSpell`(C), `ISpellCastInput.DrawSpellPressed`, Esc는 그리기 취소가 먼저 (`GameplayKeyRouter`). 조작 안내에 "C 마법진 그리기" (3D `GameTexts`, 복도 `SideScrollTexts` + 복도 씬 값)
+- Core `Spells/Drawing/`: `SpellDrawingPad`(화면 창구, `GameContext.SpellDrawing`), `SpellDrawingRequest`(가이드·판정 방식·배움·허용·시간), `ISpellDrawingCommands`(`GameContext.SpellDrawingCommands`, 과외 입구), 종류 enum
+- Gameplay: `DrawingSpellInput`(지휘, 모듈 `DrawingSession` 판정 없이 끝내기 + 분류 → `SpellCaster.Judge` → 성공이면 내리찍기 동작 끝에 `Complete`), `SpellDrawingResult`(Payload: 그린 획·시간·도안별 점수). `SpellCaster.Resolve` = `Complete(Judge())`, 그리는 중·연출 대기 중엔 8초 응답 제한을 세지 않음. `SpellCastPresenter`: 마법진은 시작 때 손을 안 올리고 `PlayCircle`(내리찍기 → 일어나기, 이벤트 `CircleImpacted`·`CircleFinished`), 치트 강제 시전도 같은 동작
+- 동작: `CharacterActionId.CircleCast`·`CircleRise`, `AvatarSetup` 칸, 공용 Controller 이어짐, 이벤트 `CircleImpact`. 메뉴 `주문/마법진 동작 클립 준비`: 내리찍기 FBX를 Humanoid로(아바타 자동 연결 성공) 잘라 `Animations/Magic/Circle/Circle Cast.anim`(3.8초, 2.67초에 CircleImpact)·`Circle Rise.anim`(0.73초, 뒤집음)으로 뽑음. `ActionClipTools.WriteClip`·`PrepareSource` 추가
+- UI: `SpellDrawingPadView`·`UiPolylineGraphic`(UI_Root Popup 층 `HUD_SpellDrawing`), 문구 `ui.circle.hint/time`, 마법진 실패 `ui.spell.circleFail` "실패 · C로 다시 그리기"
+- 데이터: `Spell_Find`(찾아라, 도안 `spell_find`, 20분·15m·끝나 감 3분, 배우는 날 3) 카탈로그에 추가. 효과는 C4. `SpellDrawingConfig` 성공 연출 대기 값
+- 연결: 5개 플레이 씬 플레이어에 `DrawingSpellInput` (`SpellSetupTools.Connect`)
+- 확인: EditMode 307개 통과(새 4개). FarmPond 플레이: 빈 그림 → NoInput 실패, 카운트다운 중 Esc → 취소·시전 풀림, 찾아라 도안대로 그림 → 성공 1.00, 내리찍기 동작 3.0초에 손이 바닥, 4.9초에 동작 끝 → 효과 켜짐·시전 풀림. 콘솔 에러 0
+
 ## 2026-12-15 — 복도 디버그 키 P·C·N 삭제 → 치트 패널 "복도" 탭에서만 (마법진 B단계 C2 일부)
 - `GameControls.inputactions` SideScroll 맵 `ToggleCameraFollow`(C) 액션·바인딩 삭제, `SideScrollInputReader` 연결 삭제. C는 마법진 키로 쓴다
 - 카메라 고정/부드럽게는 치트 패널 "복도" 탭 "카메라 고정" 토글로만 (기본 고정 그대로). 토글 이름에서 "(C)" 뺌

@@ -74,6 +74,7 @@ namespace VoxelMagic.UI
                 SpellNotice.VoiceDisabled => UiTextKeys.SpellVoiceOff,
                 SpellNotice.NoMicrophone => UiTextKeys.SpellNoMic,
                 SpellNotice.EngineLoading => UiTextKeys.SpellLoading,
+                SpellNotice.NoCircleLearned => UiTextKeys.SpellNoCircle,
                 _ => null
             };
             _noticeTimer = _noticeKey != null ? _noticeSeconds : 0f;
@@ -124,6 +125,7 @@ namespace VoxelMagic.UI
         private static string FailKey(SpellAttempt attempt)
         {
             if (attempt == null) return UiTextKeys.SpellFail;
+            if (attempt.Input == SpellInputKind.MagicCircle) return UiTextKeys.SpellCircleFail;
             if (attempt.Input != SpellInputKind.Voice) return attempt.Outcome == SpellCastOutcome.NotAllowed ? UiTextKeys.SpellNotAllowed : UiTextKeys.SpellFailKey;
             return attempt.Outcome switch
             {

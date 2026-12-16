@@ -98,6 +98,8 @@ namespace VoxelMagic.EditorTools
             changed |= SetRef(hotkeySo, "_caster", caster);
             hotkeySo.ApplyModifiedPropertiesWithoutUndo();
 
+            changed |= SpellDrawingSetup.Connect(player.gameObject, caster, input); // 마법진 그리기 C키·과외 입구 (마법진 C3)
+
             var logger = player.GetComponent<SpellAttemptLogger>(); // 시전 기록 (B7, 에디터·개발 빌드만)
             if (logger == null) { logger = player.gameObject.AddComponent<SpellAttemptLogger>(); changed = true; }
             var loggerSo = new SerializedObject(logger);
@@ -158,6 +160,8 @@ namespace VoxelMagic.EditorTools
                 c.SetSpells(new[] { glow, slow, hide });
                 c.SetAllowLists(new[] { duel, race, festival });
             });
+            SpellDrawingSetup.EnsureFindSpell(catalog); // 마법진 주문 (마법진 C3, 없을 때만)
+            SpellDrawingSetup.EnsureFireworkSpell(catalog);
             AssetDatabase.SaveAssets();
             return (catalog, config);
         }

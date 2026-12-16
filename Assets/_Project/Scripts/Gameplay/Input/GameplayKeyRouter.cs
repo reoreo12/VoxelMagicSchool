@@ -30,10 +30,11 @@ namespace VoxelMagic.Gameplay
             navigate.canceled += OnNavigate;
         }
 
-        // 주문 시전 중에는 퀵슬롯 키 무시.
+        // 주문 시전 중에는 퀵슬롯 키 무시. 마법진 그리기 화면이 열려 있으면 숫자 키는 마법진 고르기.
         private void SelectSlot(int index)
         {
             var c = _context();
+            if (c != null && c.SpellDrawing != null && c.SpellDrawing.IsOpen) { c.SpellDrawing.Select(index); return; }
             if (c != null && !c.SpellGate.IsCasting) c.Inventory.Select(index);
         }
 
@@ -41,6 +42,8 @@ namespace VoxelMagic.Gameplay
         {
             var c = _context();
             if (c == null) return;
+            // ESC는 마법진 그리기 중이면 그것부터 취소한다 (DESIGN_SPELL_DRAWING 9-3).
+            if (c.SpellDrawing != null && c.SpellDrawing.IsOpen) { c.SpellDrawing.RequestCancel(); return; }
             // ESC는 열린 화면을 맨 위부터 닫고, 없으면 낚시를 취소하고, 그것도 아니면 책(메뉴 탭)을 연다 (UI_SPEC 5-2).
             if (c.Screens.Cancel()) return;
             if (c.Fishing.IsBusy) c.Fishing.Cancel();

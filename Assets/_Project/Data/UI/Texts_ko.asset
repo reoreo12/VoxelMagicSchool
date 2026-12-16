@@ -131,3 +131,13 @@ MonoBehaviour:
     _text: "\uAFB9 \uB204\uB974\uAE30"
   - _key: ui.book.settings.pushToggle
     _text: "\uB20C\uB7EC\uC11C \uC804\uD658"
+  - _key: ui.spell.circleFail
+    _text: "\uC2E4\uD328 \xB7 C\uB85C \uB2E4\uC2DC \uADF8\uB9AC\uAE30"
+  - _key: ui.circle.hint
+    _text: "1~5 \uACE0\uB974\uAE30 \xB7 C \uB05D\uB0B4\uAE30 \xB7 Esc \uCDE8\uC18C"
+  - _key: ui.circle.time
+    _text: "\uB0A8\uC740 \uC2DC\uAC04 {0}\uCD08"
+  - _key: ui.circle.pick
+    _text: "\uB9C8\uBC95\uC9C4"
+  - _key: ui.spell.noCircle
+    _text: "\uBC30\uC6B4 \uB9C8\uBC95\uC9C4\uC774 \uC5C6\uC5B4\uC694"
