@@ -16,6 +16,11 @@ MonoBehaviour:
   _fishReelSpeed: 1
   _fishHookSpeed: 2.5
   _waterSpeed: 1
+  _spellRaiseSpeed: 1
+  _spellReleaseSpeed: 1
+  _circleCastSpeed: 1
+  _circleRiseSpeed: 1
+  _fireworkCastSpeed: 1.4
   _enterBlendSeconds: 0.2
   _exitBlendSeconds: 0.25
   _chainBlendSeconds: 0.25

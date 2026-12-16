@@ -26,6 +26,7 @@ MonoBehaviour:
   _everydayShowsInnerGuide: 1
   _noMotionDelaySeconds: 0
   _motionMaxWaitSeconds: 8
+  _fireworkMotionMaxWaitSeconds: 4
   _glowMaterial: {fileID: 2100000, guid: 1bbc06b752a134b429f263ce7e49e580, type: 2}
   _floorRadius: 1.2
   _floorLift: 0.04
@@ -102,16 +103,17 @@ MonoBehaviour:
     m_NumColorKeys: 3
     m_NumAlphaKeys: 2
   _fireworkStartHeight: 1.6
+  _fireworkFromHand: 1
   _fireworkLaunchHeight: 7
   _fireworkFitToView: 1
   _fireworkMinHeight: 0.3
   _fireworkViewMargin: 0.08
   _fireworkMinSize: 0.8
-  _fireworkLaunchSeconds: 1
+  _fireworkLaunchSeconds: 1.6
   _fireworkTrailSize: 0.12
   _fireworkSize: 5
   _fireworkSpacing: 0.15
-  _fireworkBurstSeconds: 0.5
+  _fireworkBurstSeconds: 0.8
   _fireworkParticleSize: 0.16
   _fireworkLifetime: 1.6
   _fireworkSpread: 0.35
