@@ -103,7 +103,7 @@
 | VoxelMagic.Editor | `Assets/_Project/Scripts/Editor` (에디터 전용) | Core, Unity.TextMeshPro |
 | VoxelMagic.Tests | `Assets/_Project/Tests` (EditMode 테스트) | Core, **UI**(2026-11-19 추가: 정수 배율 계산 테스트), Test Runner, NUnit |
 | VoxelMagic.Tools (2026-11-03, 11-06 `VoxelMagic.Sandbox`에서 이름 변경) | `Assets/_Project/Scripts/Tools` (애니메이션 랩, 자동 참조 끔) | Core, **Gameplay**(2026-11-06 추가: 농장과 같은 소켓·장착 부품을 랩에서 그대로 사용), Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI |
-| VoxelMagic.DebugTools (2026-11-24, 의뢰·타이머 작업) | `Assets/_Project/Scripts/Debug` (치트·디버그 표시, 자동 참조 끔. 모든 파일을 `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`로 감싸 정식 빌드에서는 빈 어셈블리. 어느 어셈블리도 참조하지 않음) | Core, Gameplay, Unity.InputSystem |
+| VoxelMagic.DebugTools (2026-11-24, 의뢰·타이머 작업) | `Assets/_Project/Scripts/Debug` (치트·디버그 표시, 자동 참조 끔. 모든 파일을 `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`로 감싸 정식 빌드에서는 빈 어셈블리. 어느 어셈블리도 참조하지 않음) | Core, Gameplay, Unity.InputSystem, **VoxelMagic.SpellDrawing**(2026-12-16 추가: 치트에 마법진 도안별 점수 표시) |
 | VoxelMagic.Tools.Editor (2026-11-03, 11-06 `VoxelMagic.Sandbox.Editor`에서 이름 변경) | `Assets/_Project/Scripts/Tools/Editor` (에디터 전용) | Tools, Core, Gameplay, Editor, TMP, UI, InputSystem, **Unity.2D.Sprite.Editor**(2026-11-19 추가: UI 시트 자르기) |
 | VoxelMagic.Voice (2026-12-11, 음성 주문) | `Assets/VoiceSTT/Runtime` (STT_Prototype에서 가져옴) | Unity.InputSystem, UnityEngine.UI, com.whisper.unity (패키지가 있을 때만 `VOICESTT_WHISPER` 정의). 게임 어셈블리를 참조하지 않음 |
 | VoxelMagic.Voice.Debug (2026-12-11) | `Assets/VoiceSTT/Debug` (테스트 화면·기록. 테스트 씬 `Scenes/Tools/VoiceSttTest`에서만 씀) | VoxelMagic.Voice, Unity.InputSystem, UnityEngine.UI |
@@ -151,6 +151,7 @@ sha256sum Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin   # ae85e4a9…041
 - 도안: `Assets/SpellDrawing/Data/Templates/` (자리표시·찾아라·하트, 목록은 `SpellTemplateLibrary.asset`). 원본 점 목록은 `Docs/SpellDrawingTemplates/*.json`
 - 기록: 에디터·개발 빌드에서만 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/VoxelMagicSchool/DrawingLogs/{세션 시각}/` (저장소 밖). 출시 빌드는 기록하지 않음
 - 한글: 테스트 화면만 OS 맑은 고딕(레거시 Text). 게임 그리기 화면은 B단계에서 Galmuri
+- B단계 게임 연결 (2026-12-16): 셰이더 `Assets/_Project/Shaders/AdditiveVertexColor.shader`(`VoxelMagic/Additive Vertex Color`, 바닥 마법진·불꽃 빛) + 재질 `Art/Materials/SpellCircleGlow.mat`. 메뉴 `VoxelMagic/주문/플레이 씬 플레이어에 시전 연결`이 마법진 부품(그리기·바닥 마법진·불꽃·찾아라)까지 붙임, `찾아라 표식을 뒷산 채집물에 붙이기`. 시전 기록 jsonl에 마법진 칸(`circleCause`·`drawSeconds`·`strokeCount`·`circleTemplate`·`circleScore`·`circleRingScore`·`circleInnerScore`). 패키지·프로젝트 설정 변경 없음
 
 - GPU(Vulkan)가 없으면 whisper가 조용히 CPU로 동작한다(small은 1~2초). 실제 장치는 Editor.log의 `whisper_backend_init_gpu` 줄로 확인
 
