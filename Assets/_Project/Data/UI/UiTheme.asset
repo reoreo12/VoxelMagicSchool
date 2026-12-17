@@ -357,6 +357,20 @@ MonoBehaviour:
     _choiceDimmedColor: {r: 0.5882353, g: 0.47058824, b: 0.32941177, a: 1}
     _choicePressDrop: 1
     _choiceCursor: {fileID: 21300000, guid: 6f781ba6ea660f24b90109e2dc96656b, type: 3}
+  _prompt:
+    _key: {fileID: 21300000, guid: 15baa07d575b34d4a99ec327869df204, type: 3}
+    _keyBlocked: {fileID: 21300000, guid: efbdff5c1a17c004982ea5f1713adce8, type: 3}
+    _keyStyle: 3
+    _keyColor: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
+    _keyBlockedColor: {r: 0.5568628, g: 0.5137255, b: 0.4392157, a: 1}
+    _keyTextOffset: {x: 0, y: 1}
+    _actionStyle: 6
+    _blockedColor: {r: 0.76862746, g: 0.7254902, b: 0.6431373, a: 1}
+    _gap: 1
+    _lift: 4
+    _risePx: 2
+    _riseSeconds: 0.12
+    _screenMargin: 4
   _texts: {fileID: 11400000, guid: 352cc08e03e545b4c8f802b1ffd4165f, type: 2}
   _textStyles:
   - _id: 0

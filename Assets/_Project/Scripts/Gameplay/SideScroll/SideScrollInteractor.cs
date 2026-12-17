@@ -1,6 +1,7 @@
 // 복도 캐릭터 위치(발에서 설정한 높이)가 겹친 트리거 중 IInteractable을 지금 대상으로 두고 안내 상태에 알린다.
 // 캐릭터는 Rigidbody 없이 움직이므로 트리거 이벤트 대신 매 프레임 겹침 검사를 한다. E 입력 때 대상을 실행한다.
 // 게임 시스템이 있으면 3D와 같은 규칙: 창이 열려 있으면 E = 화면 진행, 창·주문 시전 중에는 안내를 끄고 대상을 실행하지 않는다.
+// 게임 시스템이 있으면 안내를 게임 공용 창구(GameContext.Prompt)에도 보내 3D와 같은 상호작용 안내 HUD(UI_Root)가 그린다.
 using UnityEngine;
 using VoxelMagic.Core;
 
@@ -31,7 +32,11 @@ namespace VoxelMagic.Gameplay
         }
 
         private void OnEnable() => _input.InteractPressed += OnInteract;
-        private void OnDisable() => _input.InteractPressed -= OnInteract;
+        private void OnDisable()
+        {
+            _input.InteractPressed -= OnInteract;
+            _game?.Prompt?.Clear();
+        }
 
         private void Update()
         {
@@ -39,11 +44,17 @@ namespace VoxelMagic.Gameplay
             if (_input.BlocksMovement)
             {
                 _target = null;
-                _focus.Set(InteractionPrompt.None);
+                SetPrompt(InteractionPrompt.None);
                 return;
             }
             _target = FindTarget();
-            _focus.Set(_target != null ? _target.GetPrompt(CreateContext()) : InteractionPrompt.None);
+            SetPrompt(_target != null ? _target.GetPrompt(CreateContext()) : InteractionPrompt.None);
+        }
+
+        private void SetPrompt(InteractionPrompt prompt)
+        {
+            _focus.Set(prompt);
+            _game?.Prompt?.Set(prompt);
         }
 
         private IInteractable FindTarget()

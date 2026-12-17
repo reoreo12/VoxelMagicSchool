@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2026-12-17 — 상호작용 안내를 게임 UI로 교체 (B안, `UI_SPEC.md` 14장)
+- 새 HUD `UI_Root › HudDynamic › HUD_InteractionPrompt` (`UI/HUD/InteractionPromptHud`, 메뉴 `VoxelMagic/UI/HUD 만들기/상호작용 안내`): 대상 위 키캡 + 외곽선 행동 글자, 할 수 없으면 회색 키캡 + 흐린 이유. 정수 px 위치·화면 안쪽으로 밀기·나타날 때 2px 올라옴. 값은 테마 `Prompt`
+- 새 에셋 `Art/UI/prompt_ui/prompt_key.png`·`prompt_key_blocked.png`(13×14, Claude 제작) + 시안 `_preview/mock_A_B.png`
+- 굴·농장·뒷산의 예전 검은 안내 상자와 복도의 아래 가운데 안내 글자를 지움. 복도 상호작용 감지도 게임 공용 창구(`GameContext.Prompt`)로 보냄
+- `Prototype_FarmFishing`(UI_Root 없음)은 예전 안내 그대로
+
 ## 2026-12-17 — UI 전체 크기 1.5배 (Game 화면 최대화 기준)
 - UI 테마 `Data/UI/UiTheme.asset` 캔버스 기준 높이 480 → 400: 2880×1418 Game 화면에서 배율 2 → 3 (1080p는 그대로 2배). 정수 배율·Pixel Perfect·정렬(앵커)은 그대로
 - 예전 HUD 캔버스(`HUDCanvas`, 5개 씬)의 기준 해상도 1920×1080 → 1280×720 (같은 1.5배), 씬 생성 도구(`PrototypeSceneBuilder`·`CorridorSceneBuilder`)도 같은 값

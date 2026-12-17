@@ -129,6 +129,15 @@ GameBootstrap (씬마다, Gameplay)
 
 ---
 
+### 2-10. 상호작용 안내 (대상 머리 위 "E 말 걸기", 2026-12-17)
+| 항목 | 내용 |
+|---|---|
+| 모양 | B안: 키캡(`Art/UI/prompt_ui/prompt_key*.png`)만 띄우고 그 아래 행동 글자를 외곽선 글씨(`HudLabel`)로. 할 수 없으면 회색 키캡 + 흐린 이유 글자 |
+| UI가 읽는 창구 | `Core/Common/PromptChannel`(`GameContext.Prompt`): `Set(InteractionPrompt)`, `Clear()`. 안내 한 건은 `InteractionPrompt.Available(행동, 표시 위치)` / `Blocked(행동, 이유, 표시 위치)` |
+| 연결 방법 | 대상은 `IInteractable.GetPrompt`에서 안내를 돌려주기만 하면 된다. 3D는 `PlayerInteractor`, 복도는 `SideScrollInteractor`가 창구에 넣는다. 표시 위치(`WorldAnchor`)는 대상의 머리 위 점(`InteractableBase.PromptAnchor`) |
+| UI 코드 | `UI/HUD/InteractionPromptHud.cs` (`UI_Root › HudDynamic › HUD_InteractionPrompt`), 만들기 메뉴 `VoxelMagic/UI/HUD 만들기/상호작용 안내`. 테마 `Prompt`(키캡·색·키 글자 위치·띄움·올라오는 연출·화면 여백) |
+| 알아 둘 것 | 위치는 가상 px 정수로 맞춰 떨리지 않고, 화면 밖이면 가장자리 안쪽으로 밀어 넣는다. 키 글자는 스프라이트가 아니라 `GameTexts.InteractKey`를 얹어 키를 바꿔도 그림은 그대로. `UI_Root`가 없는 `Prototype_FarmFishing`은 예전 검은 상자(`InteractionPromptView`)가 그대로 |
+
 ## 3. UI 제작 틀 (새 UI를 만들 때)
 
 ### 3-1. 파일 위치
