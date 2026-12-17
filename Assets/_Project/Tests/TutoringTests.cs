@@ -160,6 +160,57 @@ namespace VoxelMagic.Tests
             Assert.IsFalse(_session.IsVoiceTurn);
         }
 
+        private sealed class SamePhrase : IPhraseSimilarity
+        {
+            public float Similarity(string recognized, string target) => recognized == target ? 1f : 0.1f;
+        }
+
+        [Test]
+        public void 음성_판정요청_차례가_아니면_null()
+        {
+            _session.Begin(_config, _lessonGlow, 2);
+            Assert.IsNull(_session.BuildVoiceRequest("빛나라", new SamePhrase()));
+        }
+
+        [Test]
+        public void 음성_판정요청_그날_주문_하나만_배움_허용_검사_끔()
+        {
+            _session.Begin(_config, _lessonGlow, 2);
+            _session.SetStep(TutoringStep.Turn);
+            var request = _session.BuildVoiceRequest("빛나라", new SamePhrase());
+            Assert.IsNotNull(request);
+            Assert.AreEqual(1, request.Candidates.Count);
+            Assert.AreSame(_glow, request.Candidates[0].Spell);
+            Assert.AreEqual(1f, request.Candidates[0].Similarity);
+            Assert.IsFalse(request.RequireLearned);
+            Assert.IsFalse(request.CheckAllowList);
+            Assert.AreEqual(0.75f, request.ThresholdOverride);
+        }
+
+        [Test]
+        public void 음성_판정요청을_평소_판정에_넣으면_안_배운_주문도_성공()
+        {
+            _session.Begin(_config, _lessonGlow, 2);
+            _session.SetStep(TutoringStep.Turn);
+            var request = _session.BuildVoiceRequest("빛나라", new SamePhrase());
+            var config = TestAssets.Create<SpellConfig>();
+            var attempt = new SpellCastJudge(config).Judge(request, _learned, null);
+            Assert.AreEqual(SpellCastOutcome.Success, attempt.Outcome);
+            Assert.AreSame(_glow, attempt.Best);
+        }
+
+        [Test]
+        public void 차례_결과는_차례_중_같은_입력_방식만()
+        {
+            var voice = new SpellAttempt(SpellInputKind.Voice, "빛나라", _glow, 1f, null, SpellCastOutcome.Success);
+            var circle = new SpellAttempt(SpellInputKind.MagicCircle, "", _find, 1f, null, SpellCastOutcome.Success);
+            _session.Begin(_config, _lessonGlow, 2);
+            Assert.IsFalse(_session.IsTurnAttempt(voice)); // 대사 중
+            _session.SetStep(TutoringStep.Turn);
+            Assert.IsTrue(_session.IsTurnAttempt(voice));
+            Assert.IsFalse(_session.IsTurnAttempt(circle));
+        }
+
         // ── 나가기 · 이어 하기 · 날 바뀜 ──
 
         [Test]

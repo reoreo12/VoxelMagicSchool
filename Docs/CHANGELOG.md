@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2026-12-17 — 과외 T4: 음성 차례 (설계 `DESIGN_TUTORING.md` 6장)
+- 과외 음성 차례 판정: 후보를 그날 주문 하나로, 배움·허용 목록 검사 끔 (`TutoringSession.BuildVoiceRequest`, `VoiceSpellInput`). 전에는 평소 규칙으로 판정돼 "배우지 않은 주문"으로 실패했음
+- 과외 중 음성 차례가 아닐 때(대사·마법진 차례) V는 무시
+- `TutoringRunner`가 `SpellChannel.Judged`를 듣고 성공 → 잠깐 뒤 차례 통과, 실패 → 같은 차례 다시. 설정 `TutoringConfig._voiceThreshold`(0.75)·`_passDelaySeconds`(1.2초)
+- 테스트 4개 추가 (판정 요청·안 배운 주문도 성공·차례 결과 구분)
+
 ## 2026-12-17 — 과외 자리 연출: 방석에 앉기 (설계 `DESIGN_TUTORING.md` 15장)
 - 동작: UAL1 Standard(Quaternius, CC0)의 `Sitting_Enter/Idle_Loop/Exit` → `Animations/Sitting/Sit Down·Sit Idle(반복)·Stand Up.anim`. 메뉴 `VoxelMagic/아바타/앉기 동작 클립 준비` (원본 FBX 23MB는 `Animations/UAL/`에 잠시 두고 뽑은 뒤 지움, 저장소에 넣지 않음). Mixamo `Male Sitting Pose`와 비교해 상체가 곧고 앉기·숨쉬기·일어나기가 있는 UAL1을 고름
 - 동작 칸 `CharacterActionId.SitDown`(→ SitIdle)·`SitIdle`·`StandUp`(→ Idle), `AvatarSetup._sitDown/_sitIdle/_standUp`, `CharacterActionConfig._sitDownSpeed/_standUpSpeed/_upperBodyFadeSeconds`

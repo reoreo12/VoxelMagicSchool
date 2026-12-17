@@ -33,6 +33,30 @@ namespace VoxelMagic.Core
         /// <summary>플레이어가 음성 주문을 말할 차례 (VoiceSpellInput이 판정 후보를 이 주문 하나로 바꾼다).</summary>
         public bool IsVoiceTurn => IsActive && Step == TutoringStep.Turn && Lesson.IsVoice;
 
+        /// <summary>
+        /// 음성 차례의 판정 요청: 후보는 그날 주문 하나, 배움·허용 목록 검사는 끄고 기준값은 과외 설정(0이면 평소 기준).
+        /// 음성 차례가 아니면 null (평소대로 판정).
+        /// </summary>
+        public SpellCastRequest BuildVoiceRequest(string transcript, IPhraseSimilarity similarity)
+        {
+            if (!IsVoiceTurn || similarity == null) return null;
+            var spell = Lesson.Spell;
+            var candidates = new List<SpellCandidate>();
+            if (!string.IsNullOrWhiteSpace(transcript)) candidates.Add(new SpellCandidate(spell, similarity.Similarity(transcript, spell.Phrase)));
+            var request = new SpellCastRequest(SpellInputKind.Voice, candidates, transcript)
+            {
+                RequireLearned = false,
+                CheckAllowList = false
+            };
+            if (Config != null && Config.VoiceThreshold > 0f) request.ThresholdOverride = Config.VoiceThreshold;
+            return request;
+        }
+
+        /// <summary>이 판정이 지금 과외 차례의 결과인지 (차례 중 + 과외 주문의 입력 방식).</summary>
+        public bool IsTurnAttempt(SpellAttempt attempt) =>
+            attempt != null && IsActive && Step == TutoringStep.Turn &&
+            attempt.Input == (Lesson.IsVoice ? SpellInputKind.Voice : SpellInputKind.MagicCircle);
+
         /// <summary>시범·가이드로 보여 줄 도안 획 (0~1 좌표, 마법진 과외만). Gameplay가 도안을 찾아 넣고 과외 HUD가 그린다.</summary>
         public IReadOnlyList<Vector2[]> DemoStrokes { get; set; }
 

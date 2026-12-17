@@ -22,6 +22,12 @@ namespace VoxelMagic.Core
         [Tooltip("실패 표시 뒤 마법진 판을 다시 열 때까지 (실제 초)")]
         [SerializeField, Min(0f)] private float _retryDelaySeconds = 1.5f;
 
+        [Header("음성 차례")]
+        [Tooltip("과외 음성 판정 기준 (0~1, 0이면 평소 주문 설정 기준)")]
+        [SerializeField, Range(0f, 1f)] private float _voiceThreshold = 0.75f;
+        [Tooltip("차례 성공 뒤 시전 동작·효과를 보여 주고 다음 대사로 넘어갈 때까지 (초)")]
+        [SerializeField, Min(0f)] private float _passDelaySeconds = 1.2f;
+
         [Header("자리 (방석에 앉기)")]
         [Tooltip("자리로 옮길 때 화면을 가리는 시간 / 가린 채 두는 시간 / 다시 보이는 시간 (초)")]
         [SerializeField, Min(0f)] private float _seatFadeOutSeconds = 0.35f;
@@ -61,6 +67,8 @@ namespace VoxelMagic.Core
         public int LastDay => Mathf.Max(_firstDay, _lastDay);
         public int PracticalScore => _practicalScore;
         public float RetryDelaySeconds => _retryDelaySeconds;
+        public float VoiceThreshold => _voiceThreshold;
+        public float PassDelaySeconds => _passDelaySeconds;
         public float SeatFadeOutSeconds => _seatFadeOutSeconds;
         public float SeatHoldSeconds => _seatHoldSeconds;
         public float SeatFadeInSeconds => _seatFadeInSeconds;

@@ -254,6 +254,7 @@ context.SpellDrawingCommands.Open(new SpellDrawingRequest {
 | T1 | `f9a9cc0` | EditMode 328 통과 (과외 18개) |
 | T2 | (이 커밋) | 굴 플레이: 방과 후 "과외는 밤에만 한다."(선택지 흐림) · 밤에 의뢰 없음 "가져온 게 없네." · 빛나라 과외 설명 → V 안내 → 1차(치트 통과) → "이번엔 글자 없이" → 2차 → 칭찬 → 배움·실기 +10·오늘 기록 · 같은 밤 "오늘 과외는 끝났다." · 음성 끄고 3일 밤 느려져라 설명만으로 배움(실기 20). 과외 중 시계 멈춤, 끝나면 화면·예외 해제 |
 
+- T4 (T3보다 먼저, 사용자 요청 2026-12-17): 앉아서 V로 "빛나라"를 정확히 말해도 "배우지 않은 주문"으로 실패하던 문제를 고침. `TutoringSession.BuildVoiceRequest`(후보 = 그날 주문 하나, 배움·허용 검사 끔, 기준 `TutoringConfig._voiceThreshold` 0.75)를 `VoiceSpellInput`이 쓰고, 과외 중 음성 차례가 아닐 때의 V는 무시. 결과는 `TutoringRunner`가 `SpellChannel.Judged`로 받아 성공 → `_passDelaySeconds`(1.2초) 동안 시전 동작·빛 효과를 보여 준 뒤 다음 차례, 실패 → 기존 실패 표시 뒤 같은 차례. 확인: 받아쓴 글자를 음성 입력 경로에 넣어 "빛나"(LowSimilarity 실패) → "빛나라" 성공 → 2차 "빛나라" 성공 → 배움. EditMode 332 통과(과외 +4). **사용자 헤드셋 확인은 아직.**
 - T2에서 만든 것: `Gameplay/Tutoring/TutoringRunner`(굴 `Requests/Tutoring`, 크리처 `_tutoring`에 연결), `UI/Tutoring/TutoringHudView` + 메뉴 `HUD 만들기/과외 (임시)`, 치트 탭 "과외"(`Debug/TutoringCheats`), 데이터 `Data/Tutoring/TutoringConfig`·`Lesson_*`(임시 대사).
 - 과외 화면(`GameScreen.Tutoring`)은 대사창이 떠 있지 않을 때만 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문.
 - 알아 둘 것: 굴 씬 부트스트랩의 `_catalog`가 비어 있어 굴에서 바로 플레이하면 저장 파일을 불러오지 않고 새 게임으로 시작하며, 플레이를 끝낼 때 자동 저장으로 슬롯을 덮어쓴다 (과외 전부터 있던 동작).

@@ -1,5 +1,5 @@
 // 과외 진행기 (크리처 굴에 하나): 크리처 메뉴·치트가 Begin을 부르면 설명 → 시범 → 차례 → 칭찬 → 배움을 대사창과 과외 화면으로 이어 간다.
-// 규칙(차례 수·배움·점수·기록)은 Core TutoringSession, 입력별 차례(음성 V·마법진 판)는 TurnStarted를 듣는 쪽이 맡고 PassTurn/FailTurn으로 결과를 알린다.
+// 규칙(차례 수·배움·점수·기록)은 Core TutoringSession. 차례의 시전 결과는 주문 창구(SpellChannel.Judged)로 받아 성공 → 동작을 보여 준 뒤 PassTurn, 실패 → FailTurn.
 // 과외 화면(GameScreen.Tutoring)은 대사창이 떠 있지 않을 때 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문 (대사창이 닫히면 과외 화면이 시계를 이어서 멈춘다).
 // 자리 연출(TutoringSeating)이 있으면 시작할 때 방석에 앉힌 뒤 설명을 시작하고, 끝나면 일어나 자리를 정리한 뒤 과외 화면을 닫는다.
 using System;
@@ -23,6 +23,7 @@ namespace VoxelMagic.Gameplay
         private GameContext _context;
         private SpeakerProfile _currentSpeaker;
         private Coroutine _retry;
+        private Coroutine _pass;
         private bool _closing;
 
         public TutoringConfig Config => _config;
@@ -40,12 +41,14 @@ namespace VoxelMagic.Gameplay
         {
             _context = context;
             _context.Screens.Closed += OnScreenClosed;
+            _context.SpellChannel.Judged += OnJudged;
         }
 
         private void OnDestroy()
         {
             if (_context == null) return;
             _context.Screens.Closed -= OnScreenClosed;
+            _context.SpellChannel.Judged -= OnJudged;
             if (IsActive) Close();
             if (_seating != null) _seating.ResetNow();
         }
@@ -160,6 +163,25 @@ namespace VoxelMagic.Gameplay
             TurnStarted?.Invoke(Session.Lesson, Session.CurrentTurn);
         }
 
+        // 차례 중 시전 판정: 성공이면 시전 동작·효과를 잠깐 보여 준 뒤 통과, 실패면 실패 표시 뒤 같은 차례.
+        private void OnJudged(SpellAttempt attempt)
+        {
+            if (!Session.IsTurnAttempt(attempt) || _pass != null) return;
+            if (attempt.Succeeded && attempt.Best == Session.Lesson.Spell)
+            {
+                Session.SetStep(TutoringStep.TurnResult);
+                _pass = StartCoroutine(PassAfterDelay());
+            }
+            else FailTurn();
+        }
+
+        private IEnumerator PassAfterDelay()
+        {
+            yield return new WaitForSecondsRealtime(_config.PassDelaySeconds);
+            _pass = null;
+            PassTurn();
+        }
+
         /// <summary>지금 차례 성공 (입력 쪽·치트). 남은 차례가 있으면 다음 차례, 없으면 칭찬 → 배움.</summary>
         public void PassTurn()
         {
@@ -188,6 +210,11 @@ namespace VoxelMagic.Gameplay
 
         private void StopRetry()
         {
+            if (_pass != null)
+            {
+                StopCoroutine(_pass);
+                _pass = null;
+            }
             if (_retry == null) return;
             StopCoroutine(_retry);
             _retry = null;

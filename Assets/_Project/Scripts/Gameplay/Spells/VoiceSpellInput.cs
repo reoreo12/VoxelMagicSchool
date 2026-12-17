@@ -1,4 +1,5 @@
 // 음성 주문 입력 (플레이어에 붙음): V 누름 → 시전 가능하면 SpellCaster 시작 + 녹음, V 뗌 → 알아듣는 중, 받아쓴 글자 → 음성 주문 전체와 비교한 후보로 판정.
+// 과외 음성 차례면 그날 주문 하나로만 판정하고(TutoringSession.BuildVoiceRequest), 과외 중 다른 때의 V는 무시한다.
 // 꾹 누르기 / 한 번 눌러 시작·다시 눌러 끝 두 방식. 시전이 도중에 끊기면(책·대화·시간 초과) 녹음·변환을 취소하고 늦게 온 결과는 버린다.
 using UnityEngine;
 using VoxelMagic.Core;
@@ -66,6 +67,9 @@ namespace VoxelMagic.Gameplay
             AttachService();
             if (_recording && _service != null && _service.Mode == PushToTalkMode.Toggle) { StopRecording(); return; }
             if (_caster.IsCasting || !_context.SpellGate.CanBegin(SpellInputKind.Voice, out _)) return;
+            // 과외 중엔 음성 차례에만 말한다 (대사·마법진 차례 중 V는 무시).
+            var tutoring = _context.Tutoring;
+            if (tutoring != null && tutoring.IsActive && !tutoring.IsVoiceTurn) return;
 
             var channel = _context.SpellChannel;
             if (_service == null || !_service.IsVoiceEnabled) { channel.ShowNotice(SpellNotice.VoiceDisabled); return; }
@@ -113,9 +117,14 @@ namespace VoxelMagic.Gameplay
             SpellCastRequest request;
             if (result.Succeeded)
             {
-                var voiceSpells = _caster.Catalog != null ? _caster.Catalog.ByInput(SpellInputKind.Voice) : null;
-                request = new SpellCastRequest(SpellInputKind.Voice,
-                    VoiceSpellCandidates.Build(voiceSpells, result.RawText, _similarity), result.RawText);
+                // 과외 음성 차례면 그날 주문 하나로만 판정 (배움·허용 검사 끔).
+                request = _context?.Tutoring?.BuildVoiceRequest(result.RawText, _similarity);
+                if (request == null)
+                {
+                    var voiceSpells = _caster.Catalog != null ? _caster.Catalog.ByInput(SpellInputKind.Voice) : null;
+                    request = new SpellCastRequest(SpellInputKind.Voice,
+                        VoiceSpellCandidates.Build(voiceSpells, result.RawText, _similarity), result.RawText);
+                }
             }
             else
             {
