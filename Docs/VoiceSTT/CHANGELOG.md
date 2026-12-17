@@ -1,5 +1,7 @@
 # CHANGELOG
 
+> 2026-12-17: 게임 프로젝트에서 이 모듈을 `Assets/VoiceSTT/`에서 옮겼다. 코드 `Assets/_Project/Scripts/Voice`(Runtime)·`Scripts/Debug/Voice`·`Scripts/Editor/Voice`·`Tests/Voice`, 프리팹 `Prefabs/Voice`, 문서는 이 폴더(`Docs/VoiceSTT/`). 아래 기록의 `Assets/VoiceSTT/...` 경로는 옮기기 전 위치다.
+
 ## 2026-10-29 — 1단계: 환경 확인
 - MCP for Unity 패키지 `com.coplaydev.unity-mcp` 추가. 처음에는 버전이 고정되지 않은 Git URL로 들어가 main(10.3.1-beta.11)으로 받아졌기 때문에, MCP 서버 버전에 맞춰 `#v10.3.0` 태그로 고정함 (`Packages/manifest.json`, `packages-lock.json`)
 - Unity 버전, 렌더 파이프라인, 플랫폼, 마이크, 언어를 확인하고 SETUP.md의 "환경" 항목에 기록함

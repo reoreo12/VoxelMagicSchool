@@ -18,7 +18,7 @@
 - 모든 스크립트 맨 위에 주석으로 스크립트의 용도와 의도를 적는다. 최대 3줄, 짧게 쓸 수 있으면 1줄로 충분하다.
 - 설계 원칙: 캡슐화(private 필드 + 읽기 전용 공개, 이벤트로 상태 알림), 상속(공통 동작은 추상 기반 클래스, 깊이 2단계 이하), 다형성(상호작용 대상은 `IInteractable` 같은 인터페이스로 통일), 데이터는 ScriptableObject, 핵심 로직은 일반 C# 클래스.
 - 의존 방향: `UI → Core`, `Gameplay → Core`. Core는 다른 어셈블리를 참조하지 않는다.
-- 작업 파일은 `Assets/_Project/`와 `Docs/` 안에만 만든다. `Assets/VoiceSTT/`는 나중에 가져올 STT 모듈 자리로 비워 둔다. `Assets/SpellDrawing/`은 Mahojin_Prototype에서 가져올 마법진 모듈 자리다.
+- 작업 파일은 `Assets/_Project/`와 `Docs/` 안에만 만든다. 음성 인식 모듈 VoiceSTT는 `Assets/_Project/Scripts/Voice`(실행)·`Scripts/Debug/Voice`·`Scripts/Editor/Voice`·`Tests/Voice`로 옮겨졌고 모듈 문서는 `Docs/VoiceSTT/`에 있다 (2026-12-17). `Assets/SpellDrawing/`은 Mahojin_Prototype에서 가져올 마법진 모듈 자리다.
 - 패키지 설치, 외부 파일 다운로드, 프로젝트 설정 변경, 위 폴더 밖의 파일 생성·수정 전에는 반드시 사용자에게 묻는다.
 - 설정이나 패키지를 바꾸면 즉시 `Docs/SETUP.md`와 `Docs/CHANGELOG.md`에 기록한다.
 - 숫자 값은 코드에 박지 말고 데이터나 설정에서 조절 가능하게 한다.

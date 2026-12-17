@@ -241,7 +241,7 @@ context.SpellDrawingCommands.Open(new SpellDrawingRequest {
 | T5 | 나가기·이어 하기·날 바뀜·1일 밤 임시 진입점 + 세이브 v4 | 1차 후 나갔다 2차부터, 다음 날 처음부터, 배운 뒤 저장·불러오기 후 같은 밤 과외 막힘 |
 | T6 | 완료 기준 11개 점검, `CHANGELOG`·`UI_INTEGRATION_GUIDE`·이 문서 갱신, 최종 보고(기획서 10장) | 콘솔 에러 없음 |
 
-### 13-1. VoiceSTT 폴더 옮기기 (허락됨 2026-12-17, 과외와 별개)
+### 13-1. VoiceSTT 폴더 옮기기 (허락됨 2026-12-17, 과외와 별개) — 완료 2026-12-17 (`CHANGELOG.md` 참고)
 - 사용자가 `Assets/VoiceSTT/`를 프로젝트 폴더 구조에 맞게 옮겨도 된다고 함. 과외는 이 폴더를 고치지 않으므로 **과외 단계에는 넣지 않는다.**
 - 옮길 때 할 일: `.meta`와 함께 옮겨 GUID 유지(에디터 안에서 이동), 어셈블리 정의·Whisper 모델 경로(`whisperModelFolder`)·`CLAUDE.md`의 "VoiceSTT 자리" 문구·`SETUP.md`·`CHANGELOG.md` 갱신, 음성 테스트 씬 확인. 따로 한 커밋.
 

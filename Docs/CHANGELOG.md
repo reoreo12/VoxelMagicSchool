@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2026-12-17 — VoiceSTT 폴더를 프로젝트 구조로 옮김 (사용자 허락, 설계 `DESIGN_TUTORING.md` 13-1)
+- `Assets/VoiceSTT/Runtime` → `Assets/_Project/Scripts/Voice`, `Debug` → `Scripts/Debug/Voice`, `Editor` → `Scripts/Editor/Voice`, `Tests` → `Tests/Voice`, 테스트 패널 프리팹 → `Prefabs/Voice`, 모듈 문서 5개 → `Docs/VoiceSTT/`
+- 에디터 안에서 옮겨 GUID 유지. 어셈블리 정의 4개는 이름·참조 그대로 폴더와 함께 이동. Whisper 모델(`Assets/StreamingAssets/VoiceSTT/`)과 설정 값 `whisperModelFolder`는 그대로
+- 확인: EditMode 333 통과(음성 모듈 테스트 포함), 음성 테스트 씬 빠진 스크립트·참조 없음, Whisper 모델 불러옴
+- `CLAUDE.md`의 "VoiceSTT 자리" 문구 갱신
+
 ## 2026-12-17 — 과외 T6: 완료 기준 점검 · 최종 보고 (`Docs/TUTORING_REPORT.md`)
 
 ## 2026-12-17 — 과외 T5: 세이브 v4 (과외 기록)
