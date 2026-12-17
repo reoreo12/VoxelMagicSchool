@@ -363,7 +363,7 @@ MonoBehaviour:
     _keyStyle: 1
     _keyColor: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _keyBlockedColor: {r: 0.5568628, g: 0.5137255, b: 0.4392157, a: 1}
-    _keyTextOffset: {x: 0, y: 2}
+    _keyTextOffset: {x: 0, y: 1}
     _actionStyle: 7
     _blockedColor: {r: 0.76862746, g: 0.7254902, b: 0.6431373, a: 1}
     _gap: 1
