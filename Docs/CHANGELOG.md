@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-17 — 상호작용 안내 흔들림 고침
+- 위치를 `LateUpdate` 대신 캔버스를 그리기 직전(`Canvas.willRenderCanvases`)에 계산: 카메라 따라가기(`LateUpdate`)보다 먼저 돌면 한 프레임 전 카메라를 써서 흔들렸음
+- 반올림을 가상 px(3배면 화면 3px씩 뜀) 대신 화면 1px 단위로. 확인: 움직이는 400프레임 동안 대상 실제 화면 위치와 차이 최대 0.5px
+
 ## 2026-12-17 — 상호작용 안내를 게임 UI로 교체 (B안, `UI_SPEC.md` 14장)
 - 새 HUD `UI_Root › HudDynamic › HUD_InteractionPrompt` (`UI/HUD/InteractionPromptHud`, 메뉴 `VoxelMagic/UI/HUD 만들기/상호작용 안내`): 대상 위 키캡 + 외곽선 행동 글자, 할 수 없으면 회색 키캡 + 흐린 이유. 정수 px 위치·화면 안쪽으로 밀기·나타날 때 2px 올라옴. 값은 테마 `Prompt`
 - 새 에셋 `Art/UI/prompt_ui/prompt_key.png`·`prompt_key_blocked.png`(13×14, Claude 제작) + 시안 `_preview/mock_A_B.png`

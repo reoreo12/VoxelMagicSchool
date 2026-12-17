@@ -1,5 +1,5 @@
 // 상호작용 안내 (B안, UI_SPEC 14장): 대상 머리 위에 키캡("E")을 띄우고 그 아래 행동 글자를 외곽선 글씨로 둔다. 할 수 없으면 키캡이 회색, 글자는 이유.
-// PromptChannel만 읽는다. 위치는 대상 점을 화면 → 가상 px(정수)로 바꿔 픽셀 격자에 맞추고, 화면 밖이면 가장자리 안쪽으로 밀어 넣는다. 나타날 때 몇 px 올라온다.
+// PromptChannel만 읽는다. 위치는 카메라가 움직인 뒤(캔버스를 그리기 직전) 대상 점을 화면 픽셀 단위로 맞춰 세상과 같이 부드럽게 움직이고, 화면 밖이면 가장자리 안쪽으로 밀어 넣는다. 나타날 때 몇 px 올라온다.
 using UnityEngine;
 using UnityEngine.UI;
 using VoxelMagic.Core;
@@ -94,7 +94,20 @@ namespace VoxelMagic.UI
             rect.anchoredPosition = position;
         }
 
-        private void LateUpdate()
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            Canvas.willRenderCanvases += OnWillRenderCanvases;
+        }
+
+        protected override void OnDisable()
+        {
+            Canvas.willRenderCanvases -= OnWillRenderCanvases;
+            base.OnDisable();
+        }
+
+        // 모든 LateUpdate(카메라 따라가기 포함)가 끝난 뒤에 위치를 정한다. LateUpdate끼리는 순서가 정해져 있지 않아 한 프레임 전 카메라를 쓰면 흔들린다.
+        private void OnWillRenderCanvases()
         {
             if (_body != null && _body.gameObject.activeSelf) Reposition();
         }
@@ -114,9 +127,9 @@ namespace VoxelMagic.UI
             var size = _body.sizeDelta;
             int margin = values.ScreenMargin;
 
-            // 대상 점의 가상 px에서 몸통 왼쪽 아래 (정수).
-            float x = Mathf.Round(screen.x / scale) - Mathf.Floor(size.x / 2f);
-            float y = Mathf.Round(screen.y / scale) + values.Lift - RiseOffset(values);
+            // 대상 점을 화면 픽셀 단위로 맞춘 뒤 가상 px로 (가상 px로 반올림하면 배율만큼 툭툭 뛴다). 몸통 크기·띄움은 가상 px 정수.
+            float x = Mathf.Round(screen.x) / scale - Mathf.Floor(size.x / 2f);
+            float y = Mathf.Round(screen.y) / scale + values.Lift - RiseOffset(values);
             x = Mathf.Clamp(x, margin, Mathf.Max(margin, Mathf.Floor(virtualSize.x) - margin - size.x));
             y = Mathf.Clamp(y, margin, Mathf.Max(margin, Mathf.Floor(virtualSize.y) - margin - size.y));
             _body.anchoredPosition = new Vector2(x, y);
