@@ -355,7 +355,7 @@ namespace VoxelMagic.EditorTools
             var canvas = canvasGo.transform;
 
             // 조작법 (왼쪽 아래)
-            var hint = Text("ControlsHint", canvas, font, "", 22, TextAlignmentOptions.BottomLeft);
+            var hint = Text("ControlsHint", canvas, font, "", 14, TextAlignmentOptions.BottomLeft); // 조작 안내는 작게 (2026-12-17 사용자 요청, 기준 해상도 1280×720)
             Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(24f, 24f), new Vector2(460f, 220f));
             var hintBg = hint.gameObject.AddComponent<Outline>();
             hintBg.effectColor = new Color(0f, 0f, 0f, 0.6f);
