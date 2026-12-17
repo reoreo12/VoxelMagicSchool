@@ -14,7 +14,9 @@ namespace VoxelMagic.Core
         /// <summary>쓰지 않음(2026-11-26): 의뢰 고르기는 대사창 선택지로 옮김. 뒤 번호(Confirm)가 밀리지 않게 남겨 둔다.</summary>
         DeliveryChoice,
         /// <summary>예/아니요 확인 창 (포기 등, 임시 UI)</summary>
-        Confirm
+        Confirm,
+        /// <summary>과외 (DESIGN_TUTORING): 게임 시계 멈춤·이동 막기. 대사창·그리기 판이 위에 올라온다</summary>
+        Tutoring
     }
 
     public readonly struct ScreenPolicy
@@ -45,6 +47,9 @@ namespace VoxelMagic.Core
                 case GameScreen.DeliveryChoice:
                     // 대화의 일부라 대화와 같게 게임 시계만 멈춤(QUEST_TIMER 7-7). ESC = 고르지 않고 대화 끝.
                     return new ScreenPolicy(PauseLevel.GameClock, closesOnCancel: true, blocksInputBehind: true, blocksGameplay: true);
+                case GameScreen.Tutoring:
+                    // 대화처럼 게임 시계만 멈춤(TUTORING 5장). ESC = 과외 나가기, HUD 버튼은 그대로 눌림.
+                    return new ScreenPolicy(PauseLevel.GameClock, closesOnCancel: true, blocksInputBehind: false, blocksGameplay: true);
                 case GameScreen.None:
                     return default;
                 default: // 책, 가방, 의뢰 게시판, 자세히 패널: 전체 정지 + 입력 막기

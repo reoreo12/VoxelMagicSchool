@@ -61,6 +61,8 @@ namespace VoxelMagic.Core
         public RequestLog Requests { get; }
         /// <summary>배운 주문과 걸린 주문 효과 (효과는 EnsureWorld 뒤에 생김).</summary>
         public SpellBook Spells { get; } = new SpellBook();
+        /// <summary>과외 진행 기록 (오늘 밤 배운 주문, 하다 만 차례).</summary>
+        public TutoringProgress Tutoring { get; } = new TutoringProgress();
         /// <summary>저장용 밭 보관본 (밭 격자가 생기면 격자가 원본).</summary>
         public IReadOnlyList<FarmPlotState> FarmPlots => _farmPlots;
 

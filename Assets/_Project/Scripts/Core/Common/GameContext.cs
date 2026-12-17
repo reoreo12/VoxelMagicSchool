@@ -51,6 +51,8 @@ namespace VoxelMagic.Core
         public SpellBook Spells => Progress?.Spells;
         /// <summary>지금 시전을 시작해도 되는지 판단 (씬마다).</summary>
         public SpellCastGate SpellGate { get; private set; }
+        /// <summary>과외 한 번의 상태 (DESIGN_TUTORING).</summary>
+        public TutoringSession Tutoring { get; private set; }
         /// <summary>시전 HUD가 읽는 상태 창구 (씬마다).</summary>
         public SpellCastChannel SpellChannel { get; private set; }
         /// <summary>마법진 그리기 화면 창구 (씬마다).</summary>
@@ -109,6 +111,7 @@ namespace VoxelMagic.Core
             context.SpellChannel = new SpellCastChannel();
             context.SpellDrawing = new SpellDrawingPad();
             context.DrawingRules = new SpellDrawingRules();
+            context.Tutoring = new TutoringSession(progress.Tutoring, progress.Spells.Learned, progress.Score);
             return context;
         }
     }
