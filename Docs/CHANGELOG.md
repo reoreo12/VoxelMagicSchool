@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-17 — UI 전체 크기 1.5배 (Game 화면 최대화 기준)
+- UI 테마 `Data/UI/UiTheme.asset` 캔버스 기준 높이 480 → 400: 2880×1418 Game 화면에서 배율 2 → 3 (1080p는 그대로 2배). 정수 배율·Pixel Perfect·정렬(앵커)은 그대로
+- 예전 HUD 캔버스(`HUDCanvas`, 5개 씬)의 기준 해상도 1920×1080 → 1280×720 (같은 1.5배), 씬 생성 도구(`PrototypeSceneBuilder`·`CorridorSceneBuilder`)도 같은 값
+- 치트 창(IMGUI)은 개발용이라 그대로
+
 ## 2026-12-17 — VoiceSTT 폴더를 프로젝트 구조로 옮김 (사용자 허락, 설계 `DESIGN_TUTORING.md` 13-1)
 - `Assets/VoiceSTT/Runtime` → `Assets/_Project/Scripts/Voice`, `Debug` → `Scripts/Debug/Voice`, `Editor` → `Scripts/Editor/Voice`, `Tests` → `Tests/Voice`, 테스트 패널 프리팹 → `Prefabs/Voice`, 모듈 문서 5개 → `Docs/VoiceSTT/`
 - 에디터 안에서 옮겨 GUID 유지. 어셈블리 정의 4개는 이름·참조 그대로 폴더와 함께 이동. Whisper 모델(`Assets/StreamingAssets/VoiceSTT/`)과 설정 값 `whisperModelFolder`는 그대로

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: UiTheme
   m_EditorClassIdentifier: 
   _canvas:
-    _referenceHeight: 480
+    _referenceHeight: 400
     _referencePixelsPerUnit: 16
     _minScale: 1
   _layers:

@@ -152,7 +152,7 @@ GameBootstrap (씬마다, Gameplay)
 - 상속은 2단계까지(예: ThemedWidget → BookPage → QuestBookPage). 꼭 필요하면 3단계, 이유를 적는다.
 
 ### 3-3. 픽셀 규칙
-- 캔버스: 기준 높이 480, 배율 = floor(화면 높이 ÷ 480)(1080p = 2배, 가상 960×540). PPU 16, Pixel Perfect.
+- 캔버스: 기준 높이 400(2026-12-17 480에서 바꿈), 배율 = floor(화면 높이 ÷ 400)(1080p = 2배, 가상 960×540, 1440p = 3배). 새 화면은 가상 높이 400 안에 들어가게 만든다. 예전 씬의 `HUDCanvas`(Scale With Screen Size)는 기준 해상도 1280×720. PPU 16, Pixel Perfect.
 - 배치는 `PixelLayout`(PlaceTopLeft·TopRight·BottomLeft·BottomRight·Stretch)로 **정수 px**. 가운데 정렬은 0.5 앵커 대신 왼쪽 끝에서 내림 계산.
 - 확대는 정수 배가 원칙. 0.5 단위(1.5배)는 1080p에서만 고르게 보이고, 그 밖의 소수 배율은 도트 폭이 고르지 않고 조각 사이 틈이 생긴다(시간대 UI에서 확인됨).
 - 9-slice가 필요한 그림은 임포트 규칙에 경계(왼·위·오·아래)를 넣고 `Image.Type.Sliced`(또는 반복 종이는 Tiled).
