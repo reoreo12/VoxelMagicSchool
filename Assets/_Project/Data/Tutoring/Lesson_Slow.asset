@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a37be0e779147dd48a4346746538d262, type: 3}
+  m_Name: Lesson_Slow
+  m_EditorClassIdentifier: 
+  _spell: {fileID: 11400000, guid: f2a1ff831de6cc54ebb755d5584ef8f5, type: 2}
+  _introLines:
+  - "\uC624\uB298\uC740 \uB290\uB824\uC838\uB77C."
+  - "\uB3C4\uB9DD\uAC00\uB294 \uB2ED \uC7A1\uC73C\uB824\uACE0 \uB9CC\uB4E0 \uC8FC\uBB38\uC774\uB2E4.
+    \uBB3C\uACE0\uAE30\uD55C\uD14C\uB3C4 \uBA39\uD788\uC9C0."
+  _demoLine: "\uB530\uB77C \uD574 \uBD10. \u300C{0}\u300D"
+  _demoTemplateId: 
+  _turns:
+  - _showGuide: 1
+    _beforeLine: 
+  - _showGuide: 0
+    _beforeLine: "\uC88B\uC544. \uC774\uBC88\uC5D4 \uAE00\uC790 \uC5C6\uC774."
+  _praiseLines:
+  - "\uC81C\uBC95\uC774\uAD70."
+  - "\uAE09\uD560\uC218\uB85D \uB290\uB824\uC838\uB77C, \uAE30\uC5B5\uD574 \uB46C."

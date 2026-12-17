@@ -2221,6 +2221,7 @@ Transform:
   m_Children:
   - {fileID: 750634276}
   - {fileID: 2008666502}
+  - {fileID: 843620503}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &475656317
@@ -3436,6 +3437,7 @@ MonoBehaviour:
   _defaultAnchorHeight: 2
   _reactions: {fileID: 750634280}
   _speaker: {fileID: 11400000, guid: e8257e78983176f4b83c79f5e132cee2, type: 2}
+  _tutoring: {fileID: 843620504}
 --- !u!114 &750634280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3634,6 +3636,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 3, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &843620502
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 843620503}
+  - component: {fileID: 843620504}
+  m_Layer: 0
+  m_Name: Tutoring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &843620503
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843620502}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 426444908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &843620504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843620502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42961c8f862933042ab645f9bd5deca1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _config: {fileID: 11400000, guid: f078382f128763143a9e07d1b088a124, type: 2}
+  _speaker: {fileID: 11400000, guid: e8257e78983176f4b83c79f5e132cee2, type: 2}
 --- !u!1 &845392818
 GameObject:
   m_ObjectHideFlags: 0
@@ -7472,6 +7520,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _caster: {fileID: 1540661514}
   _config: {fileID: 11400000, guid: 82fe5e362df14f7489a1b4d4dbe87427, type: 2}
+  _drawing: {fileID: 0}
 --- !u!114 &1540661522
 MonoBehaviour:
   m_ObjectHideFlags: 0

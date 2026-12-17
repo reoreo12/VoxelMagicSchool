@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a37be0e779147dd48a4346746538d262, type: 3}
+  m_Name: Lesson_Hide
+  m_EditorClassIdentifier: 
+  _spell: {fileID: 11400000, guid: c7533df04e03e7e42a40a8258208d11a, type: 2}
+  _introLines:
+  - "\uC624\uB298\uC740 \uC228\uC5B4\uB77C."
+  - "\uC219\uC81C \uAC80\uC0AC \uB54C \uC228\uC73C\uB824\uACE0 \uB9CC\uB4E0 \uC8FC\uBB38\uC774\uB2E4.
+    \uB530\uB77C \uD558\uC9C0 \uB9C8\uB77C."
+  _demoLine: "\uB530\uB77C \uD574 \uBD10. \u300C{0}\u300D"
+  _demoTemplateId: 
+  _turns:
+  - _showGuide: 1
+    _beforeLine: 
+  - _showGuide: 0
+    _beforeLine: "\uC88B\uC544. \uC774\uBC88\uC5D4 \uAE00\uC790 \uC5C6\uC774."
+  _praiseLines:
+  - "\u2026\uC5B4\uB514 \uAC14\uC9C0? \uC544, \uAC70\uAE30 \uC788\uC5C8\uAD70."
+  - "\uC798\uD588\uB2E4."

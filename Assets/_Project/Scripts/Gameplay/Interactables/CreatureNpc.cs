@@ -1,6 +1,6 @@
 // 크리처. E로 말을 걸면 대사창 안 메뉴(이야기하기·과외 받기·의뢰 전달하기·그만두기, UI_SPEC 6-4)를 연다. 전달은 DeliverySession을 따라
 // 완료 가능 의뢰를 대사창 선택지로 고르고(둘 이상일 때) → 전달 대사 → 마지막 대사 뒤 전달 → 남았으면 다시 고르기 → 메뉴로. 대사 도중 끊기면 아무것도 바뀌지 않는다(6-1).
-// 대사창·화자가 없는 씬은 메뉴 없이 예전처럼 바로 전달(첫 의뢰부터)하거나 안내만 띄운다.
+// 과외 받기는 TutoringRunner의 판정(밤·오늘 배움·다 배움)대로 안내 대사를 하거나 과외를 시작한다 (DESIGN_TUTORING 4장). 대사창·화자가 없는 씬은 메뉴 없이 바로 전달하거나 안내만 띄운다.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -14,6 +14,8 @@ namespace VoxelMagic.Gameplay
         [SerializeField] private CreatureReactions _reactions;
         [Tooltip("대사창에 나올 화자(이름·초상화·잡담). 비우면 메뉴·대사 없이 바로 납품한다")]
         [SerializeField] private SpeakerProfile _speaker;
+        [Tooltip("과외 진행기 (비우면 '과외 받기'는 '다음에 하자' 대사만)")]
+        [SerializeField] private TutoringRunner _tutoring;
 
         /// <summary>이 크리처의 화자 데이터(대사창 이름·초상화).</summary>
         public SpeakerProfile Speaker => _speaker;
@@ -33,7 +35,7 @@ namespace VoxelMagic.Gameplay
         {
             if (HasMenu)
             {
-                if (!Context.Delivery.IsActive && !Context.Dialogue.IsPlaying) new Conversation(Context, _speaker, _reactions).ShowMenu();
+                if (!Context.Delivery.IsActive && !Context.Dialogue.IsPlaying) new Conversation(Context, _speaker, _reactions, _tutoring).ShowMenu();
                 return;
             }
             if (StartDelivery(Context, _speaker)) return;
@@ -89,14 +91,16 @@ namespace VoxelMagic.Gameplay
             private readonly GameContext _context;
             private readonly SpeakerProfile _speaker;
             private readonly CreatureReactions _reactions;
+            private readonly TutoringRunner _tutoring;
             private readonly bool _returnToMenu;
             private bool _aborted;
 
-            public Conversation(GameContext context, SpeakerProfile speaker, CreatureReactions reactions, bool returnToMenu = true)
+            public Conversation(GameContext context, SpeakerProfile speaker, CreatureReactions reactions, TutoringRunner tutoring = null, bool returnToMenu = true)
             {
                 _context = context;
                 _speaker = speaker;
                 _reactions = reactions;
+                _tutoring = tutoring;
                 _returnToMenu = returnToMenu;
             }
 
@@ -106,7 +110,7 @@ namespace VoxelMagic.Gameplay
                 var options = new[]
                 {
                     new DialogueOption(GameTexts.MenuTalk),
-                    new DialogueOption(GameTexts.MenuLesson),
+                    new DialogueOption(GameTexts.MenuLesson, dimmed: !CanLesson()),
                     new DialogueOption(GameTexts.MenuDeliver, dimmed: BlockedReason(_context.Requests) != null),
                     new DialogueOption(GameTexts.MenuLeave)
                 };
@@ -122,15 +126,34 @@ namespace VoxelMagic.Gameplay
                         Say(SmallTalk());
                         break;
                     case MenuLesson:
-                        Say(GameTexts.LessonNotReady); // 과외 시스템이 생기면 여기서 연다
+                        StartLesson();
                         break;
                     case MenuDeliver:
                         string blocked = BlockedReason(_context.Requests);
-                        if (blocked != null) Say(blocked);
+                        if (blocked != null) Say(NothingBrought() ?? blocked);
                         else StartDelivery();
                         break;
                     // MenuLeave: 아무것도 열지 않으면 대사창이 닫힌다
                 }
+            }
+
+            private bool CanLesson() => _tutoring != null && _tutoring.Check(out _) == TutoringAvailability.Ok;
+
+            // 과외: 판정이 통과하면 과외를 시작하고(끝나면 대화도 끝), 아니면 그 이유를 말하고 메뉴로.
+            private void StartLesson()
+            {
+                if (_tutoring == null || _tutoring.Config == null) { Say(GameTexts.LessonNotReady); return; }
+                var availability = _tutoring.Check(out var lesson);
+                if (availability != TutoringAvailability.Ok) { Say(_tutoring.Config.LineFor(availability)); return; }
+                if (!_tutoring.Begin(lesson, _speaker)) Say(GameTexts.LessonNotReady);
+            }
+
+            // 밤인데 받은 의뢰가 하나도 없으면 크리처 말투 안내 (과외 설정의 문구, 없으면 null).
+            private string NothingBrought()
+            {
+                if (_tutoring == null || _tutoring.Config == null) return null;
+                if (_context.Requests.DeliveryAccess() != QuestAccess.Open || _context.Requests.AcceptedCount > 0) return null;
+                return _tutoring.Config.NothingBroughtLine;
             }
 
             // 한 줄 말하고 메뉴로 돌아간다.

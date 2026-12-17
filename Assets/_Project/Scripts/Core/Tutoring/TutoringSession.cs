@@ -1,6 +1,8 @@
 // 과외 한 번의 상태 (GameContext 소속): 어떤 과외를 몇 번째 차례까지 했는지, 지금 단계. 순서 진행은 Gameplay의 TutoringRunner가 하고,
 // 차례 통과·배움(배운 주문 추가, 실기 점수, 진행 기록)은 여기서 한 번에 처리해 규칙이 한 곳에 모이게 한다. UI는 StepChanged만 듣는다.
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace VoxelMagic.Core
 {
@@ -30,6 +32,9 @@ namespace VoxelMagic.Core
         public TutoringTurn CurrentTurn => HasTurnLeft ? Lesson.Turns[TurnIndex] : default;
         /// <summary>플레이어가 음성 주문을 말할 차례 (VoiceSpellInput이 판정 후보를 이 주문 하나로 바꾼다).</summary>
         public bool IsVoiceTurn => IsActive && Step == TutoringStep.Turn && Lesson.IsVoice;
+
+        /// <summary>시범·가이드로 보여 줄 도안 획 (0~1 좌표, 마법진 과외만). Gameplay가 도안을 찾아 넣고 과외 HUD가 그린다.</summary>
+        public IReadOnlyList<Vector2[]> DemoStrokes { get; set; }
 
         public event Action StepChanged;
         /// <summary>주문을 배웠을 때 (과외, 오른 실기 점수).</summary>
@@ -81,6 +86,7 @@ namespace VoxelMagic.Core
             if (!IsActive) return;
             Lesson = null;
             Config = null;
+            DemoStrokes = null;
             TurnIndex = 0;
             IsResuming = false;
             Step = TutoringStep.Idle;

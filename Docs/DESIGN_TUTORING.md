@@ -244,3 +244,16 @@ context.SpellDrawingCommands.Open(new SpellDrawingRequest {
 ### 13-1. VoiceSTT 폴더 옮기기 (허락됨 2026-12-17, 과외와 별개)
 - 사용자가 `Assets/VoiceSTT/`를 프로젝트 폴더 구조에 맞게 옮겨도 된다고 함. 과외는 이 폴더를 고치지 않으므로 **과외 단계에는 넣지 않는다.**
 - 옮길 때 할 일: `.meta`와 함께 옮겨 GUID 유지(에디터 안에서 이동), 어셈블리 정의·Whisper 모델 경로(`whisperModelFolder`)·`CLAUDE.md`의 "VoiceSTT 자리" 문구·`SETUP.md`·`CHANGELOG.md` 갱신, 음성 테스트 씬 확인. 따로 한 커밋.
+
+---
+
+## 14. 제작 기록
+
+| 단계 | 커밋 | 확인 |
+|---|---|---|
+| T1 | `f9a9cc0` | EditMode 328 통과 (과외 18개) |
+| T2 | (이 커밋) | 굴 플레이: 방과 후 "과외는 밤에만 한다."(선택지 흐림) · 밤에 의뢰 없음 "가져온 게 없네." · 빛나라 과외 설명 → V 안내 → 1차(치트 통과) → "이번엔 글자 없이" → 2차 → 칭찬 → 배움·실기 +10·오늘 기록 · 같은 밤 "오늘 과외는 끝났다." · 음성 끄고 3일 밤 느려져라 설명만으로 배움(실기 20). 과외 중 시계 멈춤, 끝나면 화면·예외 해제 |
+
+- T2에서 만든 것: `Gameplay/Tutoring/TutoringRunner`(굴 `Requests/Tutoring`, 크리처 `_tutoring`에 연결), `UI/Tutoring/TutoringHudView` + 메뉴 `HUD 만들기/과외 (임시)`, 치트 탭 "과외"(`Debug/TutoringCheats`), 데이터 `Data/Tutoring/TutoringConfig`·`Lesson_*`(임시 대사).
+- 과외 화면(`GameScreen.Tutoring`)은 대사창이 떠 있지 않을 때만 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문.
+- 알아 둘 것: 굴 씬 부트스트랩의 `_catalog`가 비어 있어 굴에서 바로 플레이하면 저장 파일을 불러오지 않고 새 게임으로 시작하며, 플레이를 끝낼 때 자동 저장으로 슬롯을 덮어쓴다 (과외 전부터 있던 동작).

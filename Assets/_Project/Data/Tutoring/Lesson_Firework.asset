@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a37be0e779147dd48a4346746538d262, type: 3}
+  m_Name: Lesson_Firework
+  m_EditorClassIdentifier: 
+  _spell: {fileID: 11400000, guid: 4c6642389da41334689dd7ef50f40af0, type: 2}
+  _introLines:
+  - "\uB9C8\uC9C0\uB9C9\uC740 \uBD88\uAF43\uC774\uB2E4."
+  - "\uCD95\uC81C\uC758 \uAF43\uC774\uC9C0. \uD558\uB298\uC5D0 \uC544\uBB34 \uBAA8\uC591\uC774\uB098
+    \uADF8\uB824\uB77C."
+  _demoLine: "\uB098\uB294 \uC774\uB807\uAC8C \uADF8\uB9B0\uB2E4. \uD558\uD2B8."
+  _demoTemplateId: firework_heart_demo
+  _turns:
+  - _showGuide: 0
+    _beforeLine: "\uC774\uC81C \uB124 \uCC28\uB840\uB2E4. \uC544\uBB34\uAC70\uB098
+      \uADF8\uB824 \uBD10. \uB2E4 \uADF8\uB9AC\uBA74 C."
+  _praiseLines:
+  - "\uC88B\uC740 \uBD88\uAF43\uC774\uAD70."
+  - "\uCD95\uC81C \uB0A0 \uD558\uB298\uC774 \uAE30\uB300\uB418\uB294\uB370."
