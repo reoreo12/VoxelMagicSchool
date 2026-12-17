@@ -17,6 +17,11 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
         public static void Build()
         {
             var theme = UiWidgetPresetBuilder.FillThemeDefaults();
+            // 행동 글자: HudLabel(점수·시간 등에서 같이 씀)의 굵지 않은 판. 색·외곽선은 HudLabel과 같게.
+            var label = theme.TextStyle(UiTextStyle.HudLabel);
+            if (label != null)
+                theme.AddMissing(new[] { new TextStyleValues(UiTextStyle.HudLabelRegular, false, label.SizeMultiplier, label.Color).WithOutline(label.OutlinePx, label.OutlineColor) },
+                    new ButtonSkinValues[0], new PanelSkinValues[0]);
             theme.Prompt.SetSprites(AssetDatabase.LoadAssetAtPath<Sprite>(KeyPath), AssetDatabase.LoadAssetAtPath<Sprite>(KeyBlockedPath));
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();

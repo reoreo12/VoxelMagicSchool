@@ -781,11 +781,11 @@ namespace VoxelMagic.UI
     {
         [SerializeField, Tooltip("키캡 (할 수 있음)")] private Sprite _key;
         [SerializeField, Tooltip("키캡 (할 수 없음, 회색)")] private Sprite _keyBlocked;
-        [SerializeField, Tooltip("키캡 위 글자 스타일")] private UiTextStyle _keyStyle = UiTextStyle.Small;
+        [SerializeField, Tooltip("키캡 위 글자 스타일")] private UiTextStyle _keyStyle = UiTextStyle.BodyBold;
         [SerializeField] private Color _keyColor = new Color32(0x5C, 0x41, 0x28, 0xFF);
         [SerializeField] private Color _keyBlockedColor = new Color32(0x8E, 0x83, 0x70, 0xFF);
         [SerializeField, Tooltip("키 글자를 키캡 가운데에서 옮김 (+위). 윗면이 위쪽 11px이라 1 위로")] private Vector2Int _keyTextOffset = new Vector2Int(0, 1);
-        [SerializeField, Tooltip("행동 글자 스타일 (배경 없이 읽히는 외곽선 글씨)")] private UiTextStyle _actionStyle = UiTextStyle.HudLabel;
+        [SerializeField, Tooltip("행동 글자 스타일 (배경 없이 읽히는 외곽선 글씨, 굵지 않게)")] private UiTextStyle _actionStyle = UiTextStyle.HudLabelRegular;
         [SerializeField, Tooltip("할 수 없을 때 이유 글자색")] private Color _blockedColor = new Color32(0xC4, 0xB9, 0xA4, 0xFF);
         [SerializeField, Tooltip("키캡 아래 끝과 행동 글자 위 끝 사이")] private int _gap = 1;
         [SerializeField, Tooltip("대상 표시 위치(머리 위 점)에서 안내 아래 끝까지 띄움")] private int _lift = 4;

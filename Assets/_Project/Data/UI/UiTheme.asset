@@ -360,11 +360,11 @@ MonoBehaviour:
   _prompt:
     _key: {fileID: 21300000, guid: 15baa07d575b34d4a99ec327869df204, type: 3}
     _keyBlocked: {fileID: 21300000, guid: efbdff5c1a17c004982ea5f1713adce8, type: 3}
-    _keyStyle: 3
+    _keyStyle: 1
     _keyColor: {r: 0.36078432, g: 0.25490198, b: 0.15686275, a: 1}
     _keyBlockedColor: {r: 0.5568628, g: 0.5137255, b: 0.4392157, a: 1}
     _keyTextOffset: {x: 0, y: 1}
-    _actionStyle: 6
+    _actionStyle: 7
     _blockedColor: {r: 0.76862746, g: 0.7254902, b: 0.6431373, a: 1}
     _gap: 1
     _lift: 4
@@ -423,6 +423,14 @@ MonoBehaviour:
     _outlineColor: {r: 0, g: 0, b: 0, a: 0}
   - _id: 6
     _bold: 1
+    _fontOverride: {fileID: 0}
+    _sizeMultiplier: 1
+    _color: {r: 0.95686275, g: 0.9098039, b: 0.8, a: 1}
+    _extraWordSpacingPx: 0
+    _outlinePx: 1
+    _outlineColor: {r: 0.16862746, g: 0.11372549, b: 0.13333334, a: 1}
+  - _id: 7
+    _bold: 0
     _fontOverride: {fileID: 0}
     _sizeMultiplier: 1
     _color: {r: 0.95686275, g: 0.9098039, b: 0.8, a: 1}

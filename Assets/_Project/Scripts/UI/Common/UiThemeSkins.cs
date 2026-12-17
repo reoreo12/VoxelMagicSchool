@@ -52,7 +52,9 @@ namespace VoxelMagic.UI
         /// <summary>HUD 바 제목 (굵게, 띄어쓰기 조금 넓게).</summary>
         HudTitle,
         /// <summary>게임 화면 위에 바로 놓이는 HUD 글자 (점수 이름 등). 배경 없이 읽히는 색.</summary>
-        HudLabel
+        HudLabel,
+        /// <summary>HudLabel의 굵지 않은 판 (상호작용 안내 글자처럼 얇게 보여야 하는 화면 위 글자).</summary>
+        HudLabelRegular
     }
 
     [Serializable]
@@ -116,6 +118,14 @@ namespace VoxelMagic.UI
             _sizeMultiplier = sizeMultiplier;
             _color = color;
             _fontOverride = fontOverride;
+        }
+
+        /// <summary>에디터 도구가 기본 스타일을 만들 때 외곽선을 넣는다.</summary>
+        public TextStyleValues WithOutline(int px, Color color)
+        {
+            _outlinePx = px;
+            _outlineColor = color;
+            return this;
         }
 
         public UiTextStyle Id => _id;
