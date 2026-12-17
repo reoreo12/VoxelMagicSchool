@@ -356,7 +356,7 @@ namespace VoxelMagic.Tests
             source.Spells.Learned.Learn(_slow);
 
             var data = SaveMapper.ToData(source);
-            Assert.AreEqual(3, data.Version);
+            Assert.AreEqual(SaveData.CurrentVersion, data.Version);
             var loaded = PlayerProgress.CreateNew(balance);
             SaveMapper.Apply(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), loaded, catalog);
             CollectionAssert.AreEqual(new[] { "spell_glow", "spell_slow" }, loaded.Spells.Learned.Ids);
@@ -371,6 +371,29 @@ namespace VoxelMagic.Tests
             var loaded = PlayerProgress.CreateNew(balance);
             Assert.DoesNotThrow(() => SaveMapper.Apply(old, loaded, catalog));
             Assert.AreEqual(0, loaded.Spells.Learned.Count);
+        }
+
+        [Test]
+        public void Save_TutoringRecordRoundTripsAndOldFileIsEmpty()
+        {
+            var balance = TestAssets.Create<GameBalanceConfig>(("_inventorySlotCount", 5));
+            var catalog = TestAssets.Create<DefinitionCatalog>();
+            var progress = PlayerProgress.CreateNew(balance);
+            progress.Tutoring.RecordLearned(3, "spell_glow");
+            progress.Tutoring.RecordPass(3, "spell_slow");
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(SaveMapper.ToData(progress)));
+            Assert.AreEqual(SaveData.CurrentVersion, data.Version);
+            var loaded = PlayerProgress.CreateNew(balance);
+            SaveMapper.Apply(data, loaded, catalog);
+            Assert.IsTrue(loaded.Tutoring.LearnedOn(3));
+            Assert.IsFalse(loaded.Tutoring.LearnedOn(4));
+            Assert.AreEqual(1, loaded.Tutoring.PassedFor(3, "spell_slow"));
+
+            var old = JsonUtility.FromJson<SaveData>("{\"Version\":3}");
+            var fresh = PlayerProgress.CreateNew(balance);
+            SaveMapper.Apply(old, fresh, catalog);
+            Assert.AreEqual(0, fresh.Tutoring.Day);
+            Assert.IsNull(fresh.Tutoring.LessonId);
         }
 
         // ── 시전 기록 (B7) ──

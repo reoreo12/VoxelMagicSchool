@@ -31,6 +31,11 @@ namespace VoxelMagic.Core
             data.NextRequestId = progress.Requests.NextId;
             data.LearnedSpellIds.AddRange(progress.Spells.Learned.Ids);
             data.LastCircleSpellId = progress.Spells.LastCircleSpellId ?? "";
+            var tutoring = progress.Tutoring;
+            data.TutoringDay = tutoring.Day;
+            data.TutoringLearnedTodayId = tutoring.LearnedTodayId ?? "";
+            data.TutoringLessonId = tutoring.LessonId ?? "";
+            data.TutoringPassedTurns = tutoring.PassedTurns;
             if (progress.Farm != null) progress.CaptureFarm(progress.Farm);
             foreach (var plot in progress.FarmPlots)
             {
@@ -78,6 +83,8 @@ namespace VoxelMagic.Core
             progress.Journal.Restore(data.JournalItemIds);
             progress.Spells.Learned.Restore(data.LearnedSpellIds); // 주문 id는 에셋 없이 문자열로 보관 (모르는 id도 그대로 둠)
             progress.Spells.LastCircleSpellId = string.IsNullOrEmpty(data.LastCircleSpellId) ? null : data.LastCircleSpellId;
+            // v3 이하 파일은 과외 필드가 기본값(0·빈 문자열) → 빈 기록.
+            progress.Tutoring.Restore(data.TutoringDay, data.TutoringLearnedTodayId, data.TutoringLessonId, data.TutoringPassedTurns);
 
             progress.Requests.Restore(Requests(data.AcceptedRequestIds, catalog, unknown),
                 Requests(data.CompletedRequestIds, catalog, unknown), Requests(data.AbandonedRequestIds, catalog, unknown),

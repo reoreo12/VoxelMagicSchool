@@ -8,8 +8,8 @@ namespace VoxelMagic.Core
     [Serializable]
     public sealed class SaveData
     {
-        /// <summary>3: 배운 주문 (2026-12-15). 2: 시계·보정·게시판·채집 자리·수락 목록 (2026-11-25). 1은 새 게임으로 시작. v2 파일은 배운 주문 없이 읽는다.</summary>
-        public const int CurrentVersion = 3;
+        /// <summary>4: 과외 기록 (2026-12-17). 3: 배운 주문 (2026-12-15). 2: 시계·보정·게시판·채집 자리·수락 목록 (2026-11-25). 1은 새 게임으로 시작. v2 파일은 배운 주문 없이, v3 파일은 빈 과외 기록으로 읽는다.</summary>
+        public const int CurrentVersion = 4;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc;
@@ -41,6 +41,15 @@ namespace VoxelMagic.Core
         public List<string> LearnedSpellIds = new List<string>();
         /// <summary>마법진 그리기에서 마지막으로 고른 주문 id (없으면 빈 문자열, 마법진 C3-2)</summary>
         public string LastCircleSpellId = "";
+
+        /// <summary>과외 기록한 날 (0 = 없음, v4). 날이 다르면 기록은 저절로 무효.</summary>
+        public int TutoringDay;
+        /// <summary>그날 과외로 배운 주문 id (없으면 빈 문자열)</summary>
+        public string TutoringLearnedTodayId = "";
+        /// <summary>그날 하다 만 과외 주문 id (없으면 빈 문자열)</summary>
+        public string TutoringLessonId = "";
+        /// <summary>하다 만 과외에서 통과한 차례 수</summary>
+        public int TutoringPassedTurns;
     }
 
     [Serializable]
