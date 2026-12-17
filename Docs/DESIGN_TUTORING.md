@@ -257,3 +257,57 @@ context.SpellDrawingCommands.Open(new SpellDrawingRequest {
 - T2에서 만든 것: `Gameplay/Tutoring/TutoringRunner`(굴 `Requests/Tutoring`, 크리처 `_tutoring`에 연결), `UI/Tutoring/TutoringHudView` + 메뉴 `HUD 만들기/과외 (임시)`, 치트 탭 "과외"(`Debug/TutoringCheats`), 데이터 `Data/Tutoring/TutoringConfig`·`Lesson_*`(임시 대사).
 - 과외 화면(`GameScreen.Tutoring`)은 대사창이 떠 있지 않을 때만 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문.
 - 알아 둘 것: 굴 씬 부트스트랩의 `_catalog`가 비어 있어 굴에서 바로 플레이하면 저장 파일을 불러오지 않고 새 게임으로 시작하며, 플레이를 끝낼 때 자동 저장으로 슬롯을 덮어쓴다 (과외 전부터 있던 동작).
+
+---
+
+## 15. 과외 중 앉기 연출 (추가 요청 2026-12-17, 제작함)
+
+> 요청: 과외 동안 주인공은 책상 앞 방석에, 크리처는 건너편 방석에 앉힌다. 주인공 동작은 UAL1 FBX의 앉기 시작·유지·일어나기, 크리처는 기존 애니메이션.
+
+### 15-1. 확인한 것
+- **동작 파일**: `Downloads/…/Universal Animation Library[Standard]/…/Unity/UAL1_Standard.fbx` (23MB, Quaternius, CC0). 클립 이름에 `GroundSit`은 없고 **`Sitting_Enter` · `Sitting_Idle_Loop` · `Sitting_Exit`** (+ `Sitting_Talking_Loop`)가 있다. 이것을 쓴다. 바닥에 앉는 동작인지는 들여온 뒤 화면으로 확인한다 (의자에 앉는 동작이면 다시 묻는다).
+- **굴 배치** (`Map_Creature_Cave/Props`): 낮은 책상 `Low_Table` (100.4, 3.1). 방석 둘: **`Floor_Cushion_Patch` (100.3, 1.6) = 카메라 쪽 → 주인공**, **`Floor_Cushion_Straw` (100.3, 4.9) = 건너편 → 크리처**. 크리처는 지금 (97.6, 4.4)에 서 있다.
+- **크리처 동작**: 컨트롤러에 반복 상태 **`Cat_Sitting_Idle`**(16초, 반복, 나가는 전이 없음)이 있다. 이것으로 앉힌다.
+- **주인공 동작 구조**: 공용 Controller(`CharacterControllerBuilder`, 레이어 1개) + 아바타별 Override. 동작은 `CharacterActionId` 상태를 `CharacterActionView`가 CrossFade로 튼다. 클립은 `ClipImportPlan` 표로 FBX에서 구간을 잘라 쓰고, 큰 FBX는 저장소에 넣지 않고 `.anim`만 뽑아 커밋한다 (마법진 내리찍기와 같은 방식).
+
+### 15-2. 흐름
+```
+과외 시작 ─ 주인공: 방석 위치로 옮기고 책상 쪽을 봄 → Sitting_Enter → Sitting_Idle_Loop(반복)
+          └ 크리처: 건너편 방석 위치로 옮기고 주인공 쪽을 봄 → Cat_Sitting_Idle
+과외 중   ─ 앉은 채로 대사·차례 진행
+과외 끝   ─ 주인공: Sitting_Exit → Idle (방석 앞에 선 채로 끝)  (배움·나가기 모두)
+          └ 크리처: 원래 자리·방향으로 돌아가 Cat_Idle
+```
+- 자리 이동은 **순간 이동**(화면 페이드 없음). 대사창이 열리는 순간이라 눈에 덜 띈다. 걸어가기는 길 찾기가 필요해 이번에는 하지 않는다.
+- 자리·방향·앉은 높이(방석 두께만큼 올림)는 씬의 **자리 표식 두 개**(`TutoringSeat_Player`, `TutoringSeat_Creature`)와 설정 값으로 둔다. 숫자를 코드에 박지 않는다.
+
+### 15-3. 앉은 채 주문을 쓸 때 (결정 2026-12-17)
+- **음성 주문 차례**: 앉은 채로 쓴다. 시전 몸동작(손 올리기·뻗기)은 상체에만 틀어 다리는 앉은 자세를 유지한다 (공용 Controller에 상체 레이어 + 아바타 마스크).
+- **마법진 차례**: 화면을 페이드 아웃으로 가린 뒤 **일어선 자세로 방석 옆에 세우고** 페이드 인 → 평소대로 그리기·내리찍기·불꽃 동작. 차례가 끝나면(통과·실패 다음 대사 전) 다시 페이드로 가리고 방석에 앉힌다. 일어나기·앉기 동작은 가려진 동안 건너뛴다 (자세만 바로 바꿈).
+- 페이드 시간·검은 화면 유지 시간은 과외 설정 값.
+
+### 15-3-1. 동작 원본 (후보 비교)
+- 요청한 `GroundSit_Enter/Idle/Exit`는 받은 자료에 없다. Source 판도 PC에서 찾지 못함 (Downloads 전체, 사용자 폴더 깊이 9, `.glb`·`.blend`까지 확인).
+- **후보 1: Mixamo `Male Sitting Pose.fbx`** (266KB, 한 프레임 자세). 프로젝트 `Animations/Mixamo/`에 들여와 Humanoid로 주인공에 입혀 봄 → **바닥에 앉은 자세**(엉덩이·무릎·발이 거의 같은 높이, 무릎 세움), 상체가 앞으로 꽤 숙여짐. 루트를 0.17 올리면 방석 위에 맞음. 머리가 책상 쪽으로 나오므로 자리 표식을 책상에서 조금 뒤로.
+  - 동작이 아니라 앉고 일어나는 움직임은 없다 → Idle ↔ 앉은 자세를 0.4초 안팎 블렌드로 넘긴다(값은 설정). 앉아 있는 동안 몸이 완전히 멈춰 보인다.
+  - 작아서 `.gitignore` 없이 다른 Mixamo 파일처럼 그대로 커밋.
+- 후보 2: UAL1 Standard `Sitting_Enter/Idle_Loop/Exit` (앉기·숨쉬기·일어나기 동작 있음, 바닥인지 의자인지 미확인, 23MB라 `.anim`만 뽑아 커밋).
+- 어느 쪽이든 클립 표만 바꾸면 되도록 상태는 `SitDown`·`SitIdle`·`StandUp` 셋으로 둔다 (자세 하나면 `SitIdle`만 쓰고 나머지는 블렌드).
+
+### 15-4. 만드는 것
+- 에디터 메뉴 "앉기 동작 클립 준비": FBX를 `Assets/_Project/Animations/UAL/`에 잠시 두고 Humanoid로 임포트 → 세 구간을 `Animations/Sitting/*.anim`으로 뽑기 → 공용 Controller 다시 만들기. FBX는 `.gitignore`에 추가해 커밋하지 않는다 (**`.gitignore`는 프로젝트 폴더 밖 파일이라 이 수정도 함께 승인받는다**).
+- `CharacterActionId`에 `SitDown`(끝나면 `SitIdle`), `SitIdle`(반복), `StandUp`(끝나면 Idle).
+- `Gameplay/Tutoring/TutoringSeating`: 과외 시작·끝(`TutoringSession` 이벤트)을 듣고 두 캐릭터를 옮기고 앉히고 되돌린다.
+- 상체 마스크와 Controller 상체 레이어, 앉아 있는 동안 음성 시전 동작을 상체 레이어로 보내는 분기.
+- 화면 페이드(검은 막, UI Overlay 층): 마법진 차례 앞뒤로 가리고 그 사이에 서기·앉기 전환.
+
+### 15-5. 순서
+T3(마법진 차례) 전에 넣는다. 앉은 채 시전하는 모양(15-3)이 T3·T4 확인에 바로 보이기 때문이다.
+
+### 15-6. 제작 결과 (2026-12-17)
+- **고른 동작: UAL1 `Sitting_*`**. 두 후보를 주인공에 입혀 비교: Mixamo 자세는 상체가 앞으로 많이 숙여지고 한 프레임뿐, UAL1은 상체가 곧은 책상다리에 앉기 1.3초·숨쉬기 1.67초(반복)·일어나기 1.03초가 있다. 앉기는 서 있는 자세에서 시작해 일어나기가 서 있는 자세로 끝나 이음새가 맞는다.
+- 흐름 바꿈: 자리 이동은 순간 이동 대신 **화면을 가린 채**(씬 이동 페이드 `SceneTransitionDirector.Cover`) 한다. 가려진 동안 옮기고, 보이면 앉기 동작 → 앉기가 끝난 뒤 설명 대사 시작. 끝: 일어나기 동작 → 가린 채 크리처를 원래 자리로 → 과외 화면 닫음(그동안 시계·입력 막음).
+- 음성 차례: 상체 레이어로 손 당기기·유지·뻗기·되돌리기, 엉덩이 높이 그대로(0.17) 확인. 뻗기·되돌리기가 끝나면 레이어 무게 0.2초에 걸쳐 내림.
+- 마법진 차례: `StandForDrawing`(가린 채 `TutoringSpot_Drawing`에 선 자세) → `SitBack`(가린 채 방석에 앉은 자세) — T3에서 차례 앞뒤로 부른다.
+- 플레이 확인(굴, 밤): 시작 → 둘 다 앉음 → 상체 시전 → 나가기(일어나기·크리처 복귀·화면 정리·이동 가능), 빛나라 끝까지(배움 → 일어나기), 서기 ↔ 다시 앉기. 콘솔 에러 없음. EditMode 328 통과.
+- 남은 것: Source 판 `GroundSit`을 받으면 `SittingClipSetup`의 원본 클립 이름만 바꾸고 메뉴를 다시 누른다.

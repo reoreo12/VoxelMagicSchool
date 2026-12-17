@@ -29,6 +29,12 @@ namespace VoxelMagic.Core
         /// <summary>마법진: 바닥에서 일어나기 (내리찍기 구간을 뒤집은 클립, 끝나면 Idle)</summary>
         CircleRise,
         /// <summary>불꽃 마법진 성공: 오른손을 머리 위로 곧게 뻗었다 내리기 (이벤트 CircleRelease = 손이 꼭대기, 끝나면 Idle)</summary>
-        FireworkCast
+        FireworkCast,
+        /// <summary>바닥(방석)에 앉기 (끝나면 Controller가 SitIdle로)</summary>
+        SitDown,
+        /// <summary>앉아 있기 (반복)</summary>
+        SitIdle,
+        /// <summary>앉았다 일어나기 (끝나면 Idle)</summary>
+        StandUp
     }
 }

@@ -1,5 +1,6 @@
 // 공용 Animator Controller(상태·전환·파라미터 한 벌)와 아바타별 Override Controller(클립만 교체)를 만든다.
-// 이동(Idle/Walk/Run)은 코드가 섞어 바꾸고, 동작은 끝나면 Controller 전환으로 이어진다: FishCast→FishWait, FishReel↔FishReelBack, FishHook·Water→Idle.
+// 이동(Idle/Walk/Run)은 코드가 섞어 바꾸고, 동작은 끝나면 Controller 전환으로 이어진다: FishCast→FishWait, FishReel↔FishReelBack, FishHook·Water→Idle, SitDown→SitIdle, StandUp→Idle.
+// 상체 레이어(UpperBody, 마스크 = 상체)에는 주문 손 동작만 둔다: 앉아 있을 때 SpellCastPresenter가 무게를 올려 상체로만 튼다.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -19,10 +20,14 @@ namespace VoxelMagic.EditorTools
         public const string ActionSpeedParameter = "ActionSpeed";
 
         public const string ActionConfigPath = "Assets/_Project/Data/Config/CharacterActionConfig.asset";
+        public const string UpperBodyMaskPath = BaseFolder + "/UpperBody.mask";
 
         private static readonly CharacterStateId[] States = { CharacterStateId.Idle, CharacterStateId.Walk, CharacterStateId.Run };
         private static readonly CharacterActionId[] Actions =
             (CharacterActionId[])System.Enum.GetValues(typeof(CharacterActionId));
+        // 상체 레이어에도 두는 동작 (앉은 채 음성·키 주문)
+        private static readonly CharacterActionId[] UpperBodyActions =
+            { CharacterActionId.SpellRaise, CharacterActionId.SpellHold, CharacterActionId.SpellRelease, CharacterActionId.SpellLower };
 
         [MenuItem("VoxelMagic/아바타/공용 Controller 다시 만들기 (모든 아바타)")]
         public static void RebuildAllMenu()
@@ -86,7 +91,7 @@ namespace VoxelMagic.EditorTools
             {
                 // 기다리기는 반복 자세라 원래 속도로 (던지기 속도가 이어지지 않게).
                 // 주문 유지도 반복 자세라 원래 속도로.
-                string speed = action == CharacterActionId.FishWait || action == CharacterActionId.SpellHold ? null : ActionSpeedParameter;
+                string speed = action == CharacterActionId.FishWait || action == CharacterActionId.SpellHold || action == CharacterActionId.SitIdle ? null : ActionSpeedParameter;
                 stateByName[action.ToString()] = AddState(machine, action.ToString(), speed, new Vector3(550f, 60f * column++, 0f));
             }
 
@@ -106,9 +111,60 @@ namespace VoxelMagic.EditorTools
             Chain(stateByName, CharacterActionId.CircleRise.ToString(), CharacterStateId.Idle.ToString(), chain);
             // 불꽃: 손 뻗기 → Idle (일어나기 없음)
             Chain(stateByName, CharacterActionId.FireworkCast.ToString(), CharacterStateId.Idle.ToString(), chain);
+            // 앉기: 앉기 → 앉아 있기, 일어나기 → Idle
+            Chain(stateByName, CharacterActionId.SitDown.ToString(), CharacterActionId.SitIdle.ToString(), chain);
+            Chain(stateByName, CharacterActionId.StandUp.ToString(), CharacterStateId.Idle.ToString(), chain);
 
+            BuildUpperBodyLayer(controller);
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        // 상체 레이어: 빈 상태(기본) + 주문 손 동작. 당기기 → 유지만 이어지고, 뻗기·되돌리기는 마지막 프레임에 머문다 (무게를 내리는 건 코드).
+        private static void BuildUpperBodyLayer(AnimatorController controller)
+        {
+            for (int i = controller.layers.Length - 1; i > 0; i--) controller.RemoveLayer(i);
+            controller.AddLayer(CharacterLayers.UpperBody);
+            var layers = controller.layers;
+            var layer = layers[1];
+            layer.avatarMask = GetOrCreateUpperBodyMask();
+            layer.defaultWeight = 0f;
+            layer.blendingMode = AnimatorLayerBlendingMode.Override;
+            controller.layers = layers;
+
+            var machine = controller.layers[1].stateMachine;
+            var empty = machine.AddState(CharacterLayers.UpperBodyEmpty, new Vector3(250f, 0f, 0f));
+            empty.writeDefaultValues = false;
+            machine.defaultState = empty;
+            var states = new Dictionary<string, AnimatorState>();
+            int column = 0;
+            foreach (var action in UpperBodyActions)
+            {
+                string speed = action == CharacterActionId.SpellHold ? null : ActionSpeedParameter;
+                states[action.ToString()] = AddState(machine, action.ToString(), speed, new Vector3(550f, 60f * column++, 0f));
+            }
+            Chain(states, CharacterActionId.SpellRaise.ToString(), CharacterActionId.SpellHold.ToString(), 0f);
+        }
+
+        /// <summary>상체 마스크: 몸통(척추)·머리·팔·손가락·손 IK만. 루트·다리는 아래 레이어(앉은 자세) 그대로.</summary>
+        public static AvatarMask GetOrCreateUpperBodyMask()
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperBodyMaskPath);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, UpperBodyMaskPath);
+            }
+            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
+            {
+                bool upper = part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head ||
+                             part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm ||
+                             part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers ||
+                             part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK;
+                mask.SetHumanoidBodyPartActive(part, upper);
+            }
+            EditorUtility.SetDirty(mask);
+            return mask;
         }
 
         /// <summary>공용 Controller가 있으면 그대로, 없으면 만든다.</summary>
@@ -161,6 +217,9 @@ namespace VoxelMagic.EditorTools
                 { CharacterActionId.CircleCast, SpellClipNames.CircleCast },
                 { CharacterActionId.CircleRise, SpellClipNames.CircleRise },
                 { CharacterActionId.FireworkCast, SpellClipNames.FireworkCast },
+                { CharacterActionId.SitDown, SittingClipSetup.SitDownName },
+                { CharacterActionId.SitIdle, SittingClipSetup.SitIdleName },
+                { CharacterActionId.StandUp, SittingClipSetup.StandUpName },
             };
             var clips = AvatarPipeline.ScanClips().Where(c => c.isHuman).Select(c => c.clip).ToList();
             var so = new SerializedObject(setup);

@@ -54,6 +54,15 @@ namespace VoxelMagic.Gameplay
             Reacted?.Invoke(reaction.State);
         }
 
+        /// <summary>반응 동작을 멈추고 상태를 바로 바꾼다 (과외 자리에 앉히기 등). 남은 Idle 복귀 예약도 지운다.</summary>
+        public void PlayState(string state)
+        {
+            _returnAt = -1f;
+            if (_animator != null && !string.IsNullOrEmpty(state)) _animator.CrossFadeInFixedTime(state, _crossFadeSeconds, 0);
+        }
+
+        public string IdleState => _idleState;
+
         private void Update()
         {
             if (_returnAt < 0f || Time.time < _returnAt) return;

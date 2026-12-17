@@ -46,6 +46,12 @@ namespace VoxelMagic.Gameplay
             transform.rotation = ViewRotation();
         }
 
+        /// <summary>따라가기 없이 바로 제자리로 (화면을 가린 채 플레이어를 옮긴 뒤 등).</summary>
+        public void Snap()
+        {
+            if (_config != null) SnapToTarget();
+        }
+
         private void SnapToTarget()
         {
             if (_target == null) return;

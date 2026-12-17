@@ -1,4 +1,6 @@
 // 씬 이동 진행자 (씬마다 하나). 나갈 때: 입력 막기 → 원형 페이드 아웃 → 저장 → 비동기 로드. 들어올 때: 가린 채 시작 → 페이드 인 → 입력 풀기.
+// 씬 안 연출(과외 자리 옮기기 등)도 Cover로 같은 페이드를 빌려 쓴다: 가리기 → covered → 다시 보이기 → done.
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -44,6 +46,29 @@ namespace VoxelMagic.Gameplay
             _leaving = true;
             StartCoroutine(FadeOutAndLoad(sceneName));
             return true;
+        }
+
+        /// <summary>씬 안 연출용: 화면을 가리고 covered를 부른 뒤 다시 보이고 done을 부른다. 씬 이동 중이거나 페이드가 없으면 바로 둘 다 부르고 false.</summary>
+        public bool Cover(float fadeOut, float hold, float fadeIn, Action covered, Action done)
+        {
+            if (_leaving || _fade == null || SceneTravel.IsTraveling || !isActiveAndEnabled)
+            {
+                covered?.Invoke();
+                done?.Invoke();
+                return false;
+            }
+            StartCoroutine(CoverRoutine(fadeOut, hold, fadeIn, covered, done));
+            return true;
+        }
+
+        private IEnumerator CoverRoutine(float fadeOut, float hold, float fadeIn, Action covered, Action done)
+        {
+            yield return Animate(0f, 1f, fadeOut);
+            covered?.Invoke();
+            if (hold > 0f) yield return new WaitForSecondsRealtime(hold);
+            yield return null; // 옮긴 자리를 카메라가 따라간 다음 프레임부터
+            if (!_leaving) yield return Animate(1f, 0f, fadeIn);
+            done?.Invoke();
         }
 
         private IEnumerator FadeOutAndLoad(string sceneName)

@@ -15,6 +15,7 @@ MonoBehaviour:
   _model: {fileID: 919132149155446097, guid: 978f6bc44b9f163478770cb1d74bc256, type: 3}
   _targetHeight: 1.6
   _colliderRadius: 0.25
+  _headScale: {x: 1, y: 1, z: 1}
   _idle: {fileID: -203655887218126122, guid: ba063cde4c3d1204b9fa1eb55d719041, type: 3}
   _walk: {fileID: -203655887218126122, guid: b63d668a765ecc24290e2623d24c6ee3, type: 3}
   _run: {fileID: -203655887218126122, guid: c8874b345012a1442b7ba09fee59f10c, type: 3}
@@ -34,6 +35,9 @@ MonoBehaviour:
   _circleCast: {fileID: 7400000, guid: 0fc59b2c783f7fb49af180a8bbeca305, type: 2}
   _circleRise: {fileID: 7400000, guid: e113e5e2f1685cb41995e23edbc927f1, type: 2}
   _fireworkCast: {fileID: -203655887218126122, guid: df73edc62167ed74487324e2d300f04d, type: 3}
+  _sitDown: {fileID: 7400000, guid: b2bffacd4b010bb49846d7e992ade6f1, type: 2}
+  _sitIdle: {fileID: 7400000, guid: 3f3e9583bf56c3044858388ff1e262ab, type: 2}
+  _standUp: {fileID: 7400000, guid: 4c74d22d35a3df244859794ab3da572e, type: 2}
   _sprites: {fileID: 0}
   _socketProfile: {fileID: 11400000, guid: dd322e73a93c45245a9dcd0b59e9ae4c, type: 2}
   _controller: {fileID: 22100000, guid: bf3a8c210fcb1c544b20e31d198f3c75, type: 2}

@@ -1,6 +1,7 @@
 // 과외 진행기 (크리처 굴에 하나): 크리처 메뉴·치트가 Begin을 부르면 설명 → 시범 → 차례 → 칭찬 → 배움을 대사창과 과외 화면으로 이어 간다.
 // 규칙(차례 수·배움·점수·기록)은 Core TutoringSession, 입력별 차례(음성 V·마법진 판)는 TurnStarted를 듣는 쪽이 맡고 PassTurn/FailTurn으로 결과를 알린다.
 // 과외 화면(GameScreen.Tutoring)은 대사창이 떠 있지 않을 때 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문 (대사창이 닫히면 과외 화면이 시계를 이어서 멈춘다).
+// 자리 연출(TutoringSeating)이 있으면 시작할 때 방석에 앉힌 뒤 설명을 시작하고, 끝나면 일어나 자리를 정리한 뒤 과외 화면을 닫는다.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,6 +17,8 @@ namespace VoxelMagic.Gameplay
         [SerializeField] private TutoringConfig _config;
         [Tooltip("크리처 없이 시작할 때(치트) 대사창에 쓸 화자. 크리처 메뉴에서 시작하면 그 크리처의 화자")]
         [SerializeField] private SpeakerProfile _speaker;
+        [Tooltip("방석에 앉히는 자리 연출 (비우면 선 채로 진행)")]
+        [SerializeField] private TutoringSeating _seating;
 
         private GameContext _context;
         private SpeakerProfile _currentSpeaker;
@@ -26,6 +29,7 @@ namespace VoxelMagic.Gameplay
         public GameContext Context => _context;
         public TutoringSession Session => _context?.Tutoring;
         public bool IsActive => Session != null && Session.IsActive;
+        public TutoringSeating Seating => _seating;
 
         /// <summary>플레이어 차례가 시작될 때 (입력 쪽이 듣고 V 안내·그리기 판을 연다).</summary>
         public event Action<TutoringLesson, TutoringTurn> TurnStarted;
@@ -43,6 +47,7 @@ namespace VoxelMagic.Gameplay
             if (_context == null) return;
             _context.Screens.Closed -= OnScreenClosed;
             if (IsActive) Close();
+            if (_seating != null) _seating.ResetNow();
         }
 
         // ── 시작 판정 ──
@@ -83,8 +88,21 @@ namespace VoxelMagic.Gameplay
                 // 마법진은 시범 대사 동안 도안을 보여 준다.
                 if (!lesson.IsVoice && lesson.DemoTemplateId != null) Session.SetStep(TutoringStep.Demo);
             }
-            Say(lines, AfterIntro);
+            if (_seating != null) StartCoroutine(SitThenSay(lines));
+            else Say(lines, AfterIntro);
             return true;
+        }
+
+        // 크리처 메뉴에서 고른 직후엔 대사창이 닫히는 중이라 한 프레임 뒤 과외 화면을 열고, 앉기 동작이 끝나면 설명을 시작한다.
+        private IEnumerator SitThenSay(List<string> lines)
+        {
+            yield return null;
+            if (!IsActive) yield break;
+            if (!_context.Dialogue.IsPlaying) EnsureScreen();
+            _seating.Sit(() =>
+            {
+                if (IsActive) Say(lines, AfterIntro);
+            });
         }
 
         /// <summary>1일 밤 임시 진입점: 진도 첫 과외(빛나라)를 연결 대사로 시작한다 (튜토리얼 본편이 생기면 거기서 부름).</summary>
@@ -195,7 +213,13 @@ namespace VoxelMagic.Gameplay
         public void Exit()
         {
             if (!IsActive || _closing) return;
-            if (_context.Dialogue.IsPlaying) { _context.Dialogue.Abort(); return; } // 끊김 콜백이 다시 Exit를 부른다
+            if (_context.Dialogue.IsPlaying)
+            {
+                _context.Dialogue.Abort(); // 끊김 콜백이 다시 Exit를 부른다
+                // 대사창은 끊김을 따로 듣지 않으므로 화면도 여기서 닫는다.
+                if (!_context.Dialogue.IsPlaying) _context.Screens.Close(GameScreen.Dialogue);
+                return;
+            }
             Close();
         }
 
@@ -207,7 +231,13 @@ namespace VoxelMagic.Gameplay
             Ended?.Invoke();
             Session.End();
             _context.SpellGate.Release(GateCause);
-            _context.Screens.Close(GameScreen.Tutoring);
+            if (_seating != null && _seating.IsInPlace)
+            {
+                // 일어나는 동안에도 과외 화면으로 시계·입력을 막아 두었다가 정리가 끝나면 닫는다.
+                EnsureScreen();
+                _seating.Stand(() => _context.Screens.Close(GameScreen.Tutoring));
+            }
+            else _context.Screens.Close(GameScreen.Tutoring);
             _closing = false;
         }
 

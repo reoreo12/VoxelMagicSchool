@@ -22,6 +22,14 @@ namespace VoxelMagic.Core
         [Tooltip("실패 표시 뒤 마법진 판을 다시 열 때까지 (실제 초)")]
         [SerializeField, Min(0f)] private float _retryDelaySeconds = 1.5f;
 
+        [Header("자리 (방석에 앉기)")]
+        [Tooltip("자리로 옮길 때 화면을 가리는 시간 / 가린 채 두는 시간 / 다시 보이는 시간 (초)")]
+        [SerializeField, Min(0f)] private float _seatFadeOutSeconds = 0.35f;
+        [SerializeField, Min(0f)] private float _seatHoldSeconds = 0.15f;
+        [SerializeField, Min(0f)] private float _seatFadeInSeconds = 0.35f;
+        [Tooltip("앉기·일어나기 동작이 끝났다고 볼 때까지 기다리는 최대 시간 (초, 클립이 없거나 멈췄을 때 대비)")]
+        [SerializeField, Min(0.1f)] private float _seatActionTimeoutSeconds = 3f;
+
         [Header("크리처 안내 대사")]
         [SerializeField] private string _notNightLine = "과외는 밤에만 한다.";
         [SerializeField] private string _noTimeLeftLine = "이제 가르칠 시간이 없어.";
@@ -53,6 +61,10 @@ namespace VoxelMagic.Core
         public int LastDay => Mathf.Max(_firstDay, _lastDay);
         public int PracticalScore => _practicalScore;
         public float RetryDelaySeconds => _retryDelaySeconds;
+        public float SeatFadeOutSeconds => _seatFadeOutSeconds;
+        public float SeatHoldSeconds => _seatHoldSeconds;
+        public float SeatFadeInSeconds => _seatFadeInSeconds;
+        public float SeatActionTimeoutSeconds => _seatActionTimeoutSeconds;
 
         public string NotNightLine => _notNightLine;
         public string NoTimeLeftLine => _noTimeLeftLine;

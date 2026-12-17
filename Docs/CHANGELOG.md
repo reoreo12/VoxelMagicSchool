@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-17 — 과외 자리 연출: 방석에 앉기 (설계 `DESIGN_TUTORING.md` 15장)
+- 동작: UAL1 Standard(Quaternius, CC0)의 `Sitting_Enter/Idle_Loop/Exit` → `Animations/Sitting/Sit Down·Sit Idle(반복)·Stand Up.anim`. 메뉴 `VoxelMagic/아바타/앉기 동작 클립 준비` (원본 FBX 23MB는 `Animations/UAL/`에 잠시 두고 뽑은 뒤 지움, 저장소에 넣지 않음). Mixamo `Male Sitting Pose`와 비교해 상체가 곧고 앉기·숨쉬기·일어나기가 있는 UAL1을 고름
+- 동작 칸 `CharacterActionId.SitDown`(→ SitIdle)·`SitIdle`·`StandUp`(→ Idle), `AvatarSetup._sitDown/_sitIdle/_standUp`, `CharacterActionConfig._sitDownSpeed/_standUpSpeed/_upperBodyFadeSeconds`
+- 공용 Controller에 상체 레이어 `UpperBody`(마스크 `Avatars/Base/UpperBody.mask` = 몸통·머리·팔·손) 추가, 주문 손 동작 4개. `SpellCastPresenter.UpperBodyOnly`면 음성·키 주문 동작을 상체로만 틀고 끝나면 무게를 내림 (다리는 앉은 자세 유지)
+- `TutoringSeating`(굴 `Requests/Tutoring`, 자리 표식 `TutoringSeat_Player`·`TutoringSeat_Creature`·`TutoringSpot_Drawing`): 화면을 가린 채 자리로 옮기고 앉기 동작, 크리처는 `Cat_Sitting_Idle`. 끝나면 일어나기 → 가린 채 크리처 원래 자리. 마법진 차례용 `StandForDrawing`·`SitBack`(T3에서 연결). 앉아 있는 동안 `PlayerMover` 끔
+- 화면 가리기는 씬 이동 페이드를 빌려 씀: `SceneTransitionDirector.Cover`. 시간 값은 `TutoringConfig` 자리 항목. `QuarterViewCamera.Snap`, `CreatureReactions.PlayState`
+- 고침: 대사 중 과외를 나가면 대사창 화면이 스택에 남아 게임이 멈춘 채로 있던 문제 (`TutoringRunner.Exit`가 대사창 화면도 닫음)
+
 ## 2026-12-16 — 점수 이름 글자 외곽선 · 불꽃 속도
 - 테마 글자 스타일에 도트 외곽선(`_outlinePx`·`_outlineColor`), `HudLabel` 1px `#2B1D22`. `PixelTextOutline`(UI 일반 클래스): TMP `TEXT_CHANGED` 때만 글자 사각형을 사방 1px 복사해 뒤에 깔고 메시를 바꿔 끼움(한글 Fallback 하위 메시 포함). FarmPond 밝은 맵에서 확인
 - 불꽃: 손 뻗기 동작 1.4배(`CharacterActionConfig._fireworkCastSpeed`, 발사 0.52초·동작 1.62초), 올라가기 1.0 → 1.6초, 터지기 0.5 → 0.8초 (`SpellDrawingConfig`)
