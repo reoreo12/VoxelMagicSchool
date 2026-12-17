@@ -112,6 +112,7 @@ namespace VoxelMagic.Gameplay
         {
             if (IsOpen || _pad == null || _config == null || _caster == null || !_caster.IsBound) return false;
             if (!_context.SpellGate.CanBegin(SpellInputKind.MagicCircle)) return false;
+            if (_context.Tutoring != null && _context.Tutoring.IsActive) return false; // 과외 중 C는 무시 (과외가 판을 연다)
             var locked = _context.DrawingRules?.Current?.LockedSpell;
             var choices = locked != null ? new List<SpellDefinition> { locked } : new List<SpellDefinition>(EverydayChoices());
             if (choices.Count == 0)

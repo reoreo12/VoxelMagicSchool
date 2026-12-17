@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-17 — 과외 T3: 마법진 차례 (설계 `DESIGN_TUTORING.md` 7장)
+- `TutoringRunner`: 마법진 차례면 가린 채 일어선 자리로 → `SpellDrawingCommands.Open`(과외 도안·판정, 배움 검사 끔) → 성공 동작 뒤 통과·다시 앉기 / 실패면 다시 열기 / Esc면 나가기. 시범 대사 동안 도안을 과외 HUD에 (`_drawingConfig`)
+- 과외 중 C(일상 그리기)는 열리지 않음 (`DrawingSpellInput.OpenEveryday`)
+
 ## 2026-12-17 — 과외 T4: 음성 차례 (설계 `DESIGN_TUTORING.md` 6장)
 - 과외 음성 차례 판정: 후보를 그날 주문 하나로, 배움·허용 목록 검사 끔 (`TutoringSession.BuildVoiceRequest`, `VoiceSpellInput`). 전에는 평소 규칙으로 판정돼 "배우지 않은 주문"으로 실패했음
 - 과외 중 음성 차례가 아닐 때(대사·마법진 차례) V는 무시

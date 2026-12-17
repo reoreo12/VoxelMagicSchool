@@ -3718,6 +3718,7 @@ MonoBehaviour:
   _config: {fileID: 11400000, guid: f078382f128763143a9e07d1b088a124, type: 2}
   _speaker: {fileID: 11400000, guid: e8257e78983176f4b83c79f5e132cee2, type: 2}
   _seating: {fileID: 843620505}
+  _drawingConfig: {fileID: 11400000, guid: 82fe5e362df14f7489a1b4d4dbe87427, type: 2}
 --- !u!114 &843620505
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5714,7 +5715,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1163420407117193739, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 718
+      value: 630
       objectReference: {fileID: 0}
     - target: {fileID: 1248642546917758223, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_sharedMaterial
@@ -5858,7 +5859,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2943056223449182722, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 802
+      value: 714
       objectReference: {fileID: 0}
     - target: {fileID: 2943056223449182722, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -5878,11 +5879,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3333379092390204970, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 584
+      value: 496
       objectReference: {fileID: 0}
     - target: {fileID: 3333379092390204970, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -272
+      value: -204
       objectReference: {fileID: 0}
     - target: {fileID: 3891593504512918104, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -5910,7 +5911,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4136584818437375314, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 683
+      value: 595
       objectReference: {fileID: 0}
     - target: {fileID: 4292162094214368132, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -5918,7 +5919,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4794793782689543848, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 906
+      value: 818
       objectReference: {fileID: 0}
     - target: {fileID: 4810395734798365200, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_SizeDelta.x

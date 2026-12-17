@@ -1,5 +1,6 @@
 // 과외 진행기 (크리처 굴에 하나): 크리처 메뉴·치트가 Begin을 부르면 설명 → 시범 → 차례 → 칭찬 → 배움을 대사창과 과외 화면으로 이어 간다.
-// 규칙(차례 수·배움·점수·기록)은 Core TutoringSession. 차례의 시전 결과는 주문 창구(SpellChannel.Judged)로 받아 성공 → 동작을 보여 준 뒤 PassTurn, 실패 → FailTurn.
+// 규칙(차례 수·배움·점수·기록)은 Core TutoringSession. 음성 차례의 결과는 주문 창구(SpellChannel.Judged)로, 마법진 차례는 그리기 입구(SpellDrawingCommands.Open)의 끝 콜백으로 받는다.
+// 마법진 차례: 앉아 있으면 화면을 가리고 일어선 자리로 → 그리기 판(과외 도안·판정) → 성공 동작이 끝나면 다시 앉혀 다음 대사. 시범 대사 동안 도안을 과외 HUD에 보여 준다.
 // 과외 화면(GameScreen.Tutoring)은 대사창이 떠 있지 않을 때 연다: 대사창 입력은 대사창이 맨 위일 때만 받기 때문 (대사창이 닫히면 과외 화면이 시계를 이어서 멈춘다).
 // 자리 연출(TutoringSeating)이 있으면 시작할 때 방석에 앉힌 뒤 설명을 시작하고, 끝나면 일어나 자리를 정리한 뒤 과외 화면을 닫는다.
 using System;
@@ -19,6 +20,8 @@ namespace VoxelMagic.Gameplay
         [SerializeField] private SpeakerProfile _speaker;
         [Tooltip("방석에 앉히는 자리 연출 (비우면 선 채로 진행)")]
         [SerializeField] private TutoringSeating _seating;
+        [Tooltip("마법진 도안 목록 (시범 도안을 찾음)")]
+        [SerializeField] private SpellDrawingConfig _drawingConfig;
 
         private GameContext _context;
         private SpeakerProfile _currentSpeaker;
@@ -89,7 +92,7 @@ namespace VoxelMagic.Gameplay
                 lines.AddRange(lesson.IntroLines);
                 lines.Add(lesson.DemoLine);
                 // 마법진은 시범 대사 동안 도안을 보여 준다.
-                if (!lesson.IsVoice && lesson.DemoTemplateId != null) Session.SetStep(TutoringStep.Demo);
+                if (!lesson.IsVoice && SetDemoStrokes(lesson)) Session.SetStep(TutoringStep.Demo);
             }
             if (_seating != null) StartCoroutine(SitThenSay(lines));
             else Say(lines, AfterIntro);
@@ -106,6 +109,15 @@ namespace VoxelMagic.Gameplay
             {
                 if (IsActive) Say(lines, AfterIntro);
             });
+        }
+
+        // 시범 도안 획을 세션에 넣는다 (과외 HUD가 그림). 도안이 없으면 false.
+        private bool SetDemoStrokes(TutoringLesson lesson)
+        {
+            var template = _drawingConfig != null ? _drawingConfig.FindTemplate(lesson.DemoTemplateId) : null;
+            if (template == null) return false;
+            Session.DemoStrokes = SpellDrawingConfig.ToArrays(template.Strokes);
+            return true;
         }
 
         /// <summary>1일 밤 임시 진입점: 진도 첫 과외(빛나라)를 연결 대사로 시작한다 (튜토리얼 본편이 생기면 거기서 부름).</summary>
@@ -159,14 +171,52 @@ namespace VoxelMagic.Gameplay
         {
             if (!IsActive) return;
             EnsureScreen();
+            if (!Session.Lesson.IsVoice && _seating != null && _seating.IsSitting)
+            {
+                // 마법진은 서서 그린다: 가린 채 일어선 자리로 옮긴 뒤 차례 시작.
+                _seating.StandForDrawing(() => { if (IsActive) EnterTurn(); });
+                return;
+            }
             Session.SetStep(TutoringStep.Turn);
             TurnStarted?.Invoke(Session.Lesson, Session.CurrentTurn);
+            if (!Session.Lesson.IsVoice) OpenDrawing();
+        }
+
+        // ── 마법진 차례 ──
+
+        private void OpenDrawing()
+        {
+            var commands = _context.SpellDrawingCommands;
+            var spell = Session.Lesson.Spell;
+            var request = new SpellDrawingRequest
+            {
+                Spell = spell,
+                Guide = Session.CurrentTurn.ShowGuide ? SpellDrawingGuide.Full : SpellDrawingGuide.None,
+                JudgeMode = spell.FreeDraw ? SpellDrawingJudgeMode.None : SpellDrawingJudgeMode.Template,
+                RequireLearned = false,
+                CheckAllowList = false,
+                Cause = GateCause
+            };
+            if (commands == null || !commands.Open(request, OnDrawn))
+            {
+                Debug.LogWarning($"[과외] 마법진 그리기를 열지 못해 과외를 끝냅니다 ({spell.Id}).", this);
+                Exit();
+            }
+        }
+
+        // 그리기 끝 (성공이면 성공 동작·효과가 끝난 뒤): 취소(Esc) = 나가기, 성공 = 통과, 그 밖 = 다시.
+        private void OnDrawn(SpellAttempt attempt)
+        {
+            if (!IsActive || Session.Step != TutoringStep.Turn) return;
+            if (attempt != null && attempt.Outcome == SpellCastOutcome.Cancelled) { Exit(); return; }
+            if (attempt != null && attempt.Succeeded) PassTurn();
+            else FailTurn();
         }
 
         // 차례 중 시전 판정: 성공이면 시전 동작·효과를 잠깐 보여 준 뒤 통과, 실패면 실패 표시 뒤 같은 차례.
         private void OnJudged(SpellAttempt attempt)
         {
-            if (!Session.IsTurnAttempt(attempt) || _pass != null) return;
+            if (!Session.Lesson.IsVoice || !Session.IsTurnAttempt(attempt) || _pass != null) return; // 마법진은 그리기 끝 콜백으로 받음
             if (attempt.Succeeded && attempt.Best == Session.Lesson.Spell)
             {
                 Session.SetStep(TutoringStep.TurnResult);
@@ -188,8 +238,11 @@ namespace VoxelMagic.Gameplay
             if (!IsActive || (Session.Step != TutoringStep.Turn && Session.Step != TutoringStep.TurnResult)) return;
             StopRetry();
             Session.SetStep(TutoringStep.Talking);
-            if (Session.PassTurn()) Praise();
-            else StartTurn();
+            bool last = Session.PassTurn();
+            Action next = last ? (Action)Praise : StartTurn;
+            // 마법진 차례로 일어서 있었으면 가린 채 다시 앉힌 뒤 대사.
+            if (_seating != null && _seating.IsInPlace && !_seating.IsSitting) _seating.SitBack(() => { if (IsActive) next(); });
+            else next();
         }
 
         /// <summary>지금 차례 실패: 결과 표시 뒤 같은 차례를 다시 연다 (음성은 V를 다시 누르면 되고, 마법진은 판을 다시 연다).</summary>
