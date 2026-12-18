@@ -62,6 +62,13 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0f), Tooltip("Gaussian: 초점 뒤 이만큼(m)에서 가장 흐림")] private float _gaussianEndOffset = 10f;
         [SerializeField, Range(0.5f, 1.5f)] private float _gaussianMaxRadius = 1f;
 
+        [Header("물 반사 (연못)")]
+        [SerializeField, Range(45, 720), Tooltip("반사 화면 세로 픽셀 수. 낮을수록 픽셀이 크고 싸다 (가로는 화면 비율대로)")] private int _waterReflectionHeight = 180;
+        [SerializeField, Range(1, 60), Tooltip("카메라가 멈춰 있을 때 반사를 1초에 몇 번 새로 그릴지")] private int _waterReflectionFps = 30;
+        [SerializeField, Tooltip("카메라가 움직이는 동안은 매 프레임 그리기 (끄면 반사가 늦게 따라와 떨려 보임)")] private bool _waterReflectionEveryFrameWhileMoving = true;
+        [SerializeField, Tooltip("반사 화면에도 그림자를 그릴지 (끄면 싸다)")] private bool _waterReflectionShadows = false;
+        [SerializeField, Min(0f), Tooltip("수면보다 이만큼(m) 아래는 반사에 안 그림 (물속 바닥이 비치지 않게)")] private float _waterClipOffset = 0.05f;
+
         [Header("가려짐 처리 (2D 복도는 끔)")]
         [SerializeField] private OcclusionMode _occlusionMode = OcclusionMode.DitherOccluder;
         [SerializeField, Tooltip("가려짐 A가 가리는 동안 렌더러를 바꿔 끼울 셰이더 (VoxelMagic/LitDither)")] private Shader _litDitherShader;
@@ -124,6 +131,11 @@ namespace VoxelMagic.Core
         public float GaussianEndOffset => _gaussianEndOffset;
         public float GaussianMaxRadius => _gaussianMaxRadius;
         public OcclusionMode OcclusionMode => _occlusionMode;
+        public int WaterReflectionHeight => _waterReflectionHeight;
+        public int WaterReflectionFps => _waterReflectionFps;
+        public bool WaterReflectionEveryFrameWhileMoving => _waterReflectionEveryFrameWhileMoving;
+        public bool WaterReflectionShadows => _waterReflectionShadows;
+        public float WaterClipOffset => _waterClipOffset;
         public bool AutoOccluders => _autoOccluders;
         public float AutoOccluderMinHeight => _autoOccluderMinHeight;
         public float AutoOccluderMaxWidth => _autoOccluderMaxWidth;

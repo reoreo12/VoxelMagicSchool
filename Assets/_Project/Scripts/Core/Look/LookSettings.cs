@@ -15,6 +15,7 @@ namespace VoxelMagic.Core
         private bool _heightFog = true;
         private bool _tonemapping = true;
         private bool _magicCover = true;
+        private bool _waterReflection = true;
         private float? _timeOverride;
         private DofMode? _dofOverride;
         private OcclusionMode? _occlusionOverride;
@@ -37,11 +38,13 @@ namespace VoxelMagic.Core
         public bool Tonemapping { get => _tonemapping; set => Set(ref _tonemapping, value); }
         /// <summary>마법 효과 밑 깔기 (끄면 예전처럼 순수 더하기).</summary>
         public bool MagicCover { get => _magicCover; set => Set(ref _magicCover, value); }
+        /// <summary>연못 픽셀 반사 (끄면 반사 카메라를 쉬게 하고 물 본래 색만).</summary>
+        public bool WaterReflection { get => _waterReflection; set => Set(ref _waterReflection, value); }
 
         /// <summary>시각 효과를 한꺼번에 켜거나 끈다 (보이는 시각 덮어쓰기는 그대로).</summary>
         public void SetAllEffects(bool on)
         {
-            _followTime = _fog = _colorGrading = _bloom = _vignette = _ssao = _heightFog = _tonemapping = _magicCover = on;
+            _followTime = _fog = _colorGrading = _bloom = _vignette = _ssao = _heightFog = _tonemapping = _magicCover = _waterReflection = on;
             _dofOverride = on ? (DofMode?)null : DofMode.Off;
             _occlusionOverride = on ? (OcclusionMode?)null : OcclusionMode.Off;
             Changed?.Invoke();

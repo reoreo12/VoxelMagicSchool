@@ -119,7 +119,10 @@ namespace VoxelMagic.DebugTools
             look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
             look.Tonemapping = GUILayout.Toggle(look.Tonemapping, " 톤매핑");
             GUILayout.EndHorizontal();
-            look.MagicCover = GUILayout.Toggle(look.MagicCover, " 마법 효과 밑 깔기 (끄면 예전 더하기)");
+            GUILayout.BeginHorizontal();
+            look.WaterReflection = GUILayout.Toggle(look.WaterReflection, " 물 반사");
+            look.MagicCover = GUILayout.Toggle(look.MagicCover, " 마법 효과 밑 깔기");
+            GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("초점 흐림", GUILayout.Width(70f));

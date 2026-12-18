@@ -32,6 +32,11 @@ MonoBehaviour:
   _gaussianStartOffset: 1
   _gaussianEndOffset: 5
   _gaussianMaxRadius: 1
+  _waterReflectionHeight: 180
+  _waterReflectionFps: 30
+  _waterReflectionEveryFrameWhileMoving: 1
+  _waterReflectionShadows: 0
+  _waterClipOffset: 0.05
   _occlusionMode: 1
   _litDitherShader: {fileID: 4800000, guid: fb9fc81367b69904a8239dd24a8c629a, type: 3}
   _occluderNamePrefixes:

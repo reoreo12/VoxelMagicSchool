@@ -7939,6 +7939,10 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: adda32f4c7f84054db253e1cbcb17b9a, type: 2}
     - target: {fileID: 919132149155446097, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
       propertyPath: m_Name
       value: Pond_Water
@@ -7950,6 +7954,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 983377591}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 983377592}
   m_SourcePrefab: {fileID: 100100000, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
 --- !u!4 &983377589 stripped
 Transform:
@@ -7983,6 +7990,18 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 3154559141954513270, guid: 309e62cdb5dbcfd43a92df9d1811eda0, type: 3}
+--- !u!114 &983377592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 983377590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 540cbcb8a8c9fd24d814ea7961db2632, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &999454959
 GameObject:
   m_ObjectHideFlags: 0
