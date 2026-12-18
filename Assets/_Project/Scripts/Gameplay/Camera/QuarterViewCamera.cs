@@ -10,6 +10,9 @@ namespace VoxelMagic.Gameplay
         [SerializeField] private GameInputReader _input;
 
         private PlayerConfig _config;
+
+        /// <summary>따라가는 대상 (플레이어). 초점 흐림이 기본 초점으로 쓴다.</summary>
+        public Transform Target => _target;
         private float _distance;
         private float _targetDistance;
 

@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-18 — 렌더링 룩 3단계: 초점 흐림 (`DESIGN_LOOKDEV.md` 10-1)
+- `FocusDriver`·`FocusRequests` 추가: 평소 플레이어에 초점(Bokeh 150mm·f2.8, 줌에 비례), 크리처 대화·과외 중에는 플레이어와 크리처 사이로. 2D 복도는 끔
+- `LookConfig`에 초점 흐림 품질(Bokeh/Gaussian/끔)과 렌즈 값, 촬영 탭에 품질 버튼
+- 기존 파일에 작은 추가: `QuarterViewCamera.Target`, `TutoringSeating.Creature` 읽기 속성, `CreatureNpc`·`TutoringRunner`가 초점 요청을 넣음
+
 ## 2026-12-18 — 렌더링 룩 2단계: 후처리 (`DESIGN_LOOKDEV.md` 10-1)
 - **PC_Renderer 변경**: SSAO 세기 0.4 → 1.0, 반경 0.3 → 0.5. 높이 안개 Full Screen Pass 기능 "HeightFog" 추가(에셋에서는 꺼짐, LookRig 있는 바깥 씬에서만 실행 중 켬)
 - PC_RPAsset 부드러운 그림자: 비교만 하고 원래대로(꺼짐)

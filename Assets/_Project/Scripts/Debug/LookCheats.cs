@@ -50,6 +50,13 @@ namespace VoxelMagic.DebugTools
             look.Bloom = GUILayout.Toggle(look.Bloom, " 빛 번짐");
             look.Ssao = GUILayout.Toggle(look.Ssao, " 주변 가림 그림자 (SSAO)");
             look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("초점 흐림", GUILayout.Width(70f));
+            DofButton(look, null, "설정값");
+            DofButton(look, DofMode.Bokeh, "Bokeh");
+            DofButton(look, DofMode.Gaussian, "Gaussian");
+            DofButton(look, DofMode.Off, "끔");
+            GUILayout.EndHorizontal();
             if (rig == null) GUILayout.Label("이 씬에는 LookRig가 없어 효과가 적용되지 않습니다.");
 
             GUILayout.Space(4f);
@@ -99,6 +106,12 @@ namespace VoxelMagic.DebugTools
                 GUILayout.Label("마지막 결과 (Docs/LookDev/perf_log.md에도 기록):");
                 GUILayout.Label(_benchmark.LastResult);
             }
+        }
+
+        private static void DofButton(LookSettings look, DofMode? mode, string label)
+        {
+            bool on = look.DofOverride == mode;
+            if (GUILayout.Toggle(on, label, "Button") && !on) look.DofOverride = mode;
         }
 
         private static void HideUi()

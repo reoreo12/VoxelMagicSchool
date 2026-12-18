@@ -42,6 +42,9 @@ namespace VoxelMagic.Gameplay
         private Coroutine _routine;
         private int _version; // 진행 중인 연출이 다른 연출로 바뀌었는지
 
+        /// <summary>과외 상대 크리처 (초점 흐림이 과외 중 초점으로 쓴다).</summary>
+        public Transform Creature => _creature;
+
         /// <summary>자리에 있는 동안 true (앉아 있거나 마법진 자리에 서 있음).</summary>
         public bool IsInPlace { get; private set; }
         /// <summary>방석에 앉아 있는지 (마법진 자리에 서 있으면 false).</summary>

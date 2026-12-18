@@ -94,6 +94,7 @@ namespace VoxelMagic.Gameplay
                 // 마법진은 시범 대사 동안 도안을 보여 준다.
                 if (!lesson.IsVoice && SetDemoStrokes(lesson)) Session.SetStep(TutoringStep.Demo);
             }
+            if (_seating != null && _seating.Creature != null) FocusRequests.Push(this, _seating.Creature, () => IsActive);
             if (_seating != null) StartCoroutine(SitThenSay(lines));
             else Say(lines, AfterIntro);
             return true;

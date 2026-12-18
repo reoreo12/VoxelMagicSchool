@@ -22,6 +22,15 @@ MonoBehaviour:
   _heightFogThickness: 2
   _heightFogDensity: 0.06
   _heightFogOpacity: 0.45
+  _dofMode: 2
+  _focusSmoothTime: 0.35
+  _focusSubjectBlend: 0.5
+  _dofReferenceDistance: 10
+  _dofFocalLength: 150
+  _dofAperture: 2.8
+  _gaussianStartOffset: 1
+  _gaussianEndOffset: 5
+  _gaussianMaxRadius: 1
   _bloomThreshold: 1
   _bloomScatter: 0.7
   _vignetteIntensity: 0.15

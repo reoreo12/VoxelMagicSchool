@@ -17,6 +17,14 @@ namespace VoxelMagic.Core
         Corridor2D
     }
 
+    /// <summary>초점 흐림 품질: 높음 = Bokeh(초점 앞뒤 모두), 낮음 = Gaussian(먼 배경만), 끔.</summary>
+    public enum DofMode
+    {
+        Off,
+        Gaussian,
+        Bokeh
+    }
+
     [CreateAssetMenu(menuName = "VoxelMagic/Look/Look Config", fileName = "LookConfig")]
     public sealed class LookConfig : ScriptableObject
     {
@@ -33,6 +41,17 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0.01f), Tooltip("윗면에서 이만큼 내려가면 가장 진해짐(m)")] private float _heightFogThickness = 2f;
         [SerializeField, Min(0f), Tooltip("카메라에서 멀수록 진해지는 정도")] private float _heightFogDensity = 0.06f;
         [SerializeField, Range(0f, 1f), Tooltip("가장 진할 때의 불투명도")] private float _heightFogOpacity = 0.45f;
+
+        [Header("초점 흐림 (2D 복도는 항상 끔)")]
+        [SerializeField] private DofMode _dofMode = DofMode.Bokeh;
+        [SerializeField, Min(0f), Tooltip("초점이 새 거리로 옮겨 가는 시간(초)")] private float _focusSmoothTime = 0.35f;
+        [SerializeField, Range(0f, 1f), Tooltip("대화·과외 초점: 0 = 플레이어, 1 = 크리처, 0.5 = 둘 사이")] private float _focusSubjectBlend = 0.5f;
+        [SerializeField, Min(0.1f), Tooltip("아래 렌즈 값이 맞춰진 카메라 거리(m). 줌하면 초점 거리(mm)를 거리에 비례해 바꿔 흐림 정도를 비슷하게 둔다")] private float _dofReferenceDistance = 10f;
+        [SerializeField, Range(1f, 300f), Tooltip("Bokeh 렌즈 초점 거리(mm). 클수록 많이 흐림")] private float _dofFocalLength = 60f;
+        [SerializeField, Range(1f, 32f), Tooltip("Bokeh 조리개(f값). 작을수록 많이 흐림")] private float _dofAperture = 4f;
+        [SerializeField, Min(0f), Tooltip("Gaussian: 초점 뒤 이만큼(m)부터 흐려지기 시작")] private float _gaussianStartOffset = 2f;
+        [SerializeField, Min(0f), Tooltip("Gaussian: 초점 뒤 이만큼(m)에서 가장 흐림")] private float _gaussianEndOffset = 10f;
+        [SerializeField, Range(0.5f, 1.5f)] private float _gaussianMaxRadius = 1f;
 
         [Header("빛 번짐 (세기는 SkyProfile 곡선)")]
         [SerializeField, Min(0f), Tooltip("이 밝기(HDR)를 넘는 곳만 번진다. 1이면 마법 효과처럼 1을 넘긴 색만")] private float _bloomThreshold = 1f;
@@ -63,6 +82,15 @@ namespace VoxelMagic.Core
         public float HeightFogThickness => _heightFogThickness;
         public float HeightFogDensity => _heightFogDensity;
         public float HeightFogOpacity => _heightFogOpacity;
+        public DofMode DofMode => _dofMode;
+        public float FocusSmoothTime => _focusSmoothTime;
+        public float FocusSubjectBlend => _focusSubjectBlend;
+        public float DofReferenceDistance => _dofReferenceDistance;
+        public float DofFocalLength => _dofFocalLength;
+        public float DofAperture => _dofAperture;
+        public float GaussianStartOffset => _gaussianStartOffset;
+        public float GaussianEndOffset => _gaussianEndOffset;
+        public float GaussianMaxRadius => _gaussianMaxRadius;
         public float BloomThreshold => _bloomThreshold;
         public float BloomScatter => _bloomScatter;
         public float VignetteIntensity => _vignetteIntensity;

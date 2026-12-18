@@ -35,7 +35,13 @@ namespace VoxelMagic.Gameplay
         {
             if (HasMenu)
             {
-                if (!Context.Delivery.IsActive && !Context.Dialogue.IsPlaying) new Conversation(Context, _speaker, _reactions, _tutoring).ShowMenu();
+                if (!Context.Delivery.IsActive && !Context.Dialogue.IsPlaying)
+                {
+                    new Conversation(Context, _speaker, _reactions, _tutoring).ShowMenu();
+                    // 대화·과외 동안 초점을 크리처 쪽으로 (끝나면 요청이 저절로 빠진다)
+                    var game = Context;
+                    FocusRequests.Push(this, transform, () => game.Dialogue.IsPlaying || (game.Tutoring != null && game.Tutoring.IsActive));
+                }
                 return;
             }
             if (StartDelivery(Context, _speaker)) return;

@@ -26,3 +26,15 @@
 | 2026-12-18 11:13 | 2 후처리 | FarmPond | 연못가 @22:00 | 1920×1080 | 3.42 | 4.69 | 292.3 | 3.41 | 1.53 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
 | 2026-12-18 11:13 | 2 후처리 | FarmPond | 텃밭 시작 자리 @16:00 | 1920×1080 | 3.39 | 4.40 | 295.1 | 3.44 | 1.72 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
 | 2026-12-18 11:13 | 2 후처리 | FarmPond | 텃밭 시작 자리 @22:00 | 1920×1080 | 4.42 | 6.59 | 226.5 | 4.43 | 1.58 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:39 | 3 초점 흐림 Bokeh | BackMountain | 나무 숲 @16:00 | 1920×1080 | 8.52 | 10.69 | 117.4 | 8.53 | 2.66 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:39 | 3 초점 흐림 Bokeh | BackMountain | 나무 숲 @22:00 | 1920×1080 | 8.57 | 11.44 | 116.7 | 8.56 | 2.69 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:39 | 3 초점 흐림 Bokeh | BackMountain | 도착 자리 @16:00 | 1920×1080 | 8.60 | 11.08 | 116.3 | 8.60 | 2.14 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:39 | 3 초점 흐림 Bokeh | BackMountain | 도착 자리 @22:00 | 1920×1080 | 8.60 | 11.43 | 116.3 | 8.58 | 2.10 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:40 | 3 확인: 초점 흐림 끔 | BackMountain | 나무 숲 @16:00 | 1920×1080 | 8.49 | 10.88 | 117.7 | 8.51 | 2.42 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:40 | 3 확인: 초점 흐림 끔 | BackMountain | 나무 숲 @22:00 | 1920×1080 | 8.46 | 10.46 | 118.2 | 8.47 | 2.48 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:40 | 3 확인: 초점 흐림 끔 | BackMountain | 도착 자리 @16:00 | 1920×1080 | 8.61 | 11.15 | 116.1 | 8.62 | 1.94 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:40 | 3 확인: 초점 흐림 끔 | BackMountain | 도착 자리 @22:00 | 1920×1080 | 8.59 | 10.72 | 116.4 | 8.57 | 1.89 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:42 | 3 초점 흐림 Bokeh | FarmPond | 연못가 @16:00 | 1920×1080 | 8.34 | 10.18 | 119.9 | 8.34 | 1.78 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 연못가 @22:00 | 1920×1080 | 8.36 | 10.88 | 119.6 | 8.39 | 1.76 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 텃밭 시작 자리 @16:00 | 1920×1080 | 8.34 | 10.37 | 119.9 | 8.33 | 1.90 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 텃밭 시작 자리 @22:00 | 1920×1080 | 8.37 | 10.76 | 119.4 | 8.38 | 1.85 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |

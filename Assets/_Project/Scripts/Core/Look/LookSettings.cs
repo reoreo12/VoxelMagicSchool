@@ -14,6 +14,7 @@ namespace VoxelMagic.Core
         private bool _ssao = true;
         private bool _heightFog = true;
         private float? _timeOverride;
+        private DofMode? _dofOverride;
 
         /// <summary>게임 전체에서 하나 (CheatHub처럼 씬을 넘어 유지).</summary>
         public static LookSettings Shared { get; } = new LookSettings();
@@ -29,6 +30,18 @@ namespace VoxelMagic.Core
         /// <summary>주변 가림 그림자 (PC_Renderer의 SSAO 기능을 실행 중에만 끄고 켬).</summary>
         public bool Ssao { get => _ssao; set => Set(ref _ssao, value); }
         public bool HeightFog { get => _heightFog; set => Set(ref _heightFog, value); }
+
+        /// <summary>초점 흐림 품질 덮어쓰기. null이면 LookConfig 값.</summary>
+        public DofMode? DofOverride
+        {
+            get => _dofOverride;
+            set
+            {
+                if (_dofOverride == value) return;
+                _dofOverride = value;
+                Changed?.Invoke();
+            }
+        }
 
         /// <summary>룩만 이 시각(분)으로 보이게 한다. null이면 게임 시계를 따른다.</summary>
         public float? TimeOverride
