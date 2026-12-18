@@ -715,13 +715,11 @@ namespace VoxelMagic.UI
     public sealed class AcquireValues
     {
         [Header("창")]
-        [SerializeField, Tooltip("창 크기 (밝은 종이 QuestToast, Tiled)")] private Vector2Int _size = new Vector2Int(208, 68);
         [SerializeField, Tooltip("화면 위 끝에서 창까지 (점수 HUD 아래)")] private int _top = 56;
-        [SerializeField, Tooltip("모델 칸 왼쪽 위 (창 기준)")] private Vector2Int _cellPosition = new Vector2Int(8, 6);
+        [SerializeField, Tooltip("내용 상자(왼쪽 그림 + 글자 묶음) 둘레 여백, 상하좌우 같음. 창(밝은 종이 QuestToast, Tiled)은 내용 상자 + 이 여백 크기")] private int _padding = 8;
+        [SerializeField, Tooltip("글자 묶음 최대 너비. 넘으면 설명을 낱말 단위로 줄바꿈 (짧으면 창도 좁아짐)")] private int _maxTextWidth = 128;
         [SerializeField, Tooltip("모델 칸 크기 = 렌더 텍스처 크기 (정수 px)")] private int _cellSize = 56;
-        [SerializeField, Tooltip("모델 칸과 글자 사이")] private int _textGap = 6;
-        [SerializeField, Tooltip("글자 오른쪽 여백")] private int _textRight = 10;
-        [SerializeField, Tooltip("제목 위 (창 기준)")] private int _titleTop = 12;
+        [SerializeField, Tooltip("왼쪽 그림과 글자 사이")] private int _textGap = 6;
         [SerializeField, Tooltip("제목 → 설명 사이")] private int _descriptionGap = 3;
         [SerializeField] private UiTextStyle _titleStyle = UiTextStyle.BodyBold;
         [SerializeField] private UiTextStyle _descriptionStyle = UiTextStyle.Small;
@@ -742,13 +740,11 @@ namespace VoxelMagic.UI
         [SerializeField, Tooltip("모델용 툰 셰이더 (VoxelMagic/ToonPreview)")] private Shader _toonShader;
         [SerializeField, Tooltip("모델 그림용 외곽선 셰이더 (VoxelMagic/UI/PixelOutline)")] private Shader _outlineShader;
 
-        public Vector2Int Size => _size;
         public int Top => _top;
-        public Vector2Int CellPosition => _cellPosition;
+        public int Padding => Mathf.Max(0, _padding);
+        public int MaxTextWidth => Mathf.Max(16, _maxTextWidth);
         public int CellSize => Mathf.Max(8, _cellSize);
         public int TextGap => _textGap;
-        public int TextRight => _textRight;
-        public int TitleTop => _titleTop;
         public int DescriptionGap => _descriptionGap;
         public UiTextStyle TitleStyle => _titleStyle;
         public UiTextStyle DescriptionStyle => _descriptionStyle;

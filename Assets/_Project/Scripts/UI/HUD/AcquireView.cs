@@ -1,5 +1,5 @@
 // 획득 창(UI_Root HudAnimated 층): 뽑거나 낚은 아이템을 화면 위 가운데 밝은 종이 창에 잠시 보인다. 왼쪽은 도는 재료 모델(툰 + 도트 외곽선),
-// 모델이 없는 아이템은 아이콘을 크게. 오른쪽은 "○○ 획득!"과 설명. 크기는 데이터·규칙에 남기고 화면에는 쓰지 않는다(사용자 결정 2026-11-27).
+// 모델이 없는 아이템은 아이콘을 크게. 오른쪽은 "○○ 획득!"과 설명. 창은 그림+글자 상자 둘레에 상하좌우 같은 여백을 둔 크기로 늘고 준다. 크기는 데이터·규칙에 남기고 화면에는 쓰지 않는다(사용자 결정 2026-11-27).
 // 움직여서 닫기 요청이 와도 최소 표시 시간은 보이고 닫는다. 보이는 중에 새로 획득하면 바로 새 아이템으로 바뀐다(시간도 처음부터).
 using TMPro;
 using UnityEngine;
@@ -84,19 +84,41 @@ namespace VoxelMagic.UI
             if (_elapsed >= _duration || (_dismissRequested && _elapsed >= _minimum)) Hide();
         }
 
+        // 내용 상자 = 왼쪽 그림(모델 칸 또는 아이콘) + 글자 묶음(제목, 설명). 둘 중 큰 쪽이 상자의 위·아래, 그림 왼쪽 면이 왼쪽,
+        // 가장 긴 글줄 끝이 오른쪽. 창은 이 상자 둘레에 상하좌우 같은 여백(Padding)을 둔 크기. 작은 쪽은 세로 가운데.
         private void Layout(ItemDefinition item)
         {
             var values = _theme.Acquire;
-            var size = values.Size;
+            int pad = values.Padding;
+
+            // 왼쪽 그림: 모델이 있으면 모델 칸, 없으면 아이콘(16px × 배수)
+            if (_stage == null) _stage = AcquireModelStage.Create(values);
+            bool hasModel = _stage.Show(item);
+            int picture = hasModel ? values.CellSize : 16 * values.IconScale;
+
+            // 글자 묶음: 설명을 최대 너비로 줄바꿈하고, 제목·설명 중 가장 긴 줄 너비를 잰다
+            int titleLine = Line(values.TitleStyle), bodyLine = Line(values.DescriptionStyle);
+            string title = string.Format(GameTexts.AcquiredFormat, item.DisplayName);
+            _title.SetStyle(values.TitleStyle);
+            _title.SetText(title);
+            _description.SetStyle(values.DescriptionStyle);
+            var label = _description.GetComponent<TMP_Text>();
+            string wrapped = UiTextWrap.ByWords(label, item.Description ?? string.Empty, values.MaxTextWidth);
+            int lines = 1;
+            foreach (char c in wrapped) if (c == '\n') lines++;
+            bool hasDescription = !string.IsNullOrEmpty(wrapped);
+            int textWidth = Mathf.Max(TextWidth(_title, title), hasDescription ? TextWidth(_description, wrapped) : 0);
+            int textHeight = titleLine + (hasDescription ? values.DescriptionGap + bodyLine * lines : 0);
+
+            // 내용 상자와 창
+            int contentHeight = Mathf.Max(picture, textHeight);
+            int textX = pad + picture + values.TextGap;
+            var size = new Vector2Int(textX + textWidth + pad, pad + contentHeight + pad);
             var parent = Vector2Int.RoundToInt(((RectTransform)Rect.parent).rect.size);
             PixelLayout.PlaceTopLeft(Rect, PixelLayout.CenterOffset(parent.x, size.x), values.Top, size.x, size.y);
             PixelLayout.Stretch((RectTransform)_panel.transform);
 
-            // 왼쪽 칸: 모델(렌더 텍스처 + 외곽선) 또는 아이콘
-            var cell = values.CellPosition;
-            int cellSize = values.CellSize;
-            if (_stage == null) _stage = AcquireModelStage.Create(values);
-            bool hasModel = _stage.Show(item);
+            int pictureTop = pad + PixelLayout.CenterOffset(contentHeight, picture);
             _model.gameObject.SetActive(hasModel);
             _icon.gameObject.SetActive(!hasModel);
             if (hasModel)
@@ -104,32 +126,29 @@ namespace VoxelMagic.UI
                 _model.texture = _stage.Texture;
                 _model.material = OutlineMaterial(values);
                 _model.raycastTarget = false;
-                PixelLayout.PlaceTopLeft(_model.rectTransform, cell.x, cell.y, cellSize, cellSize);
+                PixelLayout.PlaceTopLeft(_model.rectTransform, pad, pictureTop, picture, picture);
             }
             else
             {
-                int iconSize = 16 * values.IconScale;
                 _icon.sprite = item.Icon;
                 _icon.color = item.Icon != null ? Color.white : item.IconColor;
                 _icon.preserveAspect = true;
                 _icon.raycastTarget = false;
-                PixelLayout.PlaceTopLeft(_icon.rectTransform, cell.x + PixelLayout.CenterOffset(cellSize, iconSize), cell.y + PixelLayout.CenterOffset(cellSize, iconSize), iconSize, iconSize);
+                PixelLayout.PlaceTopLeft(_icon.rectTransform, pad, pictureTop, picture, picture);
             }
 
-            // 오른쪽 글자: 제목 + 설명(낱말 단위 줄바꿈)
-            int textX = cell.x + cellSize + values.TextGap;
-            int textWidth = size.x - textX - values.TextRight;
-            int titleLine = Line(values.TitleStyle), bodyLine = Line(values.DescriptionStyle);
-            _title.SetStyle(values.TitleStyle);
-            _title.SetText(string.Format(GameTexts.AcquiredFormat, item.DisplayName));
-            PixelLayout.PlaceTopLeft((RectTransform)_title.transform, textX, values.TitleTop, textWidth, titleLine);
-            _description.SetStyle(values.DescriptionStyle);
-            var label = _description.GetComponent<TMP_Text>();
-            string wrapped = UiTextWrap.ByWords(label, item.Description ?? string.Empty, textWidth);
-            int lines = 1;
-            foreach (char c in wrapped) if (c == '\n') lines++;
+            int textTop = pad + PixelLayout.CenterOffset(contentHeight, textHeight);
+            PixelLayout.PlaceTopLeft((RectTransform)_title.transform, textX, textTop, textWidth, titleLine);
             _description.SetText(wrapped);
-            PixelLayout.PlaceTopLeft((RectTransform)_description.transform, textX, values.TitleTop + titleLine + values.DescriptionGap, textWidth, bodyLine * lines);
+            _description.gameObject.SetActive(hasDescription);
+            PixelLayout.PlaceTopLeft((RectTransform)_description.transform, textX, textTop + titleLine + values.DescriptionGap, textWidth, bodyLine * lines);
+        }
+
+        // 스타일이 적용된 글자의 실제 너비(px, 올림). 여러 줄이면 가장 긴 줄.
+        private static int TextWidth(ThemedText text, string value)
+        {
+            var label = text.GetComponent<TMP_Text>();
+            return Mathf.CeilToInt(label.GetPreferredValues(value, 9999f, 9999f).x);
         }
 
         private Material OutlineMaterial(AcquireValues values)
