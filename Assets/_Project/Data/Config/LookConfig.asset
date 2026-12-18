@@ -28,9 +28,50 @@ MonoBehaviour:
   _dofReferenceDistance: 10
   _dofFocalLength: 150
   _dofAperture: 2.8
+  _dofOccludedScale: 0.45
   _gaussianStartOffset: 1
   _gaussianEndOffset: 5
   _gaussianMaxRadius: 1
+  _occlusionMode: 1
+  _litDitherShader: {fileID: 4800000, guid: fb9fc81367b69904a8239dd24a8c629a, type: 3}
+  _occluderNamePrefixes:
+  - Mountain_Pine
+  - Mountain_Oak
+  - SM_Oak
+  - SM_AppleTree
+  - Spire_
+  _autoOccluders: 1
+  _autoOccluderMinHeight: 0.9
+  _autoOccluderMaxWidth: 6
+  _occluderExcludePrefixes:
+  - Mountain_Floor
+  - MountainFloor
+  - AP1
+  - AP2
+  - AP3
+  - FarmFishing_Floor
+  - Pond_
+  - Blocker
+  - Habitat_
+  - '[Prototype]'
+  - Floor
+  - Plot_
+  _occlusionProbeHeights:
+  - 0.2
+  - 0.9
+  - 1.6
+  _occlusionCheckInterval: 3
+  _occlusionDitherAmount: 0.55
+  _occlusionFadeSeconds: 0.2
+  _ditherCellPixels: 6
+  _ditherRotation: 45
+  _silhouetteMarkShader: {fileID: 4800000, guid: 06edd455f95ce714bbb3e52c99014f4e, type: 3}
+  _silhouetteDotsShader: {fileID: 4800000, guid: 4d61226b84953dc4ab5d5b18d2b9c64c, type: 3}
+  _silhouetteColor: {r: 1, g: 0.93, b: 0.78, a: 0.9}
+  _silhouetteDotSize: 0.75
+  _silhouetteExcludeNames:
+  - Bar
+  - Dot
   _bloomThreshold: 1
   _bloomScatter: 0.7
   _vignetteIntensity: 0.15

@@ -17,6 +17,7 @@ namespace VoxelMagic.Core
         private bool _magicCover = true;
         private float? _timeOverride;
         private DofMode? _dofOverride;
+        private OcclusionMode? _occlusionOverride;
 
         /// <summary>게임 전체에서 하나 (CheatHub처럼 씬을 넘어 유지).</summary>
         public static LookSettings Shared { get; } = new LookSettings();
@@ -42,6 +43,7 @@ namespace VoxelMagic.Core
         {
             _followTime = _fog = _colorGrading = _bloom = _vignette = _ssao = _heightFog = _tonemapping = _magicCover = on;
             _dofOverride = on ? (DofMode?)null : DofMode.Off;
+            _occlusionOverride = on ? (OcclusionMode?)null : OcclusionMode.Off;
             Changed?.Invoke();
         }
 
@@ -53,6 +55,18 @@ namespace VoxelMagic.Core
             {
                 if (_dofOverride == value) return;
                 _dofOverride = value;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>가려짐 처리 덮어쓰기. null이면 LookConfig 값.</summary>
+        public OcclusionMode? OcclusionOverride
+        {
+            get => _occlusionOverride;
+            set
+            {
+                if (_occlusionOverride == value) return;
+                _occlusionOverride = value;
                 Changed?.Invoke();
             }
         }

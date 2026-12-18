@@ -1,4 +1,4 @@
-// 초점 흐림 담당 (DESIGN_LOOKDEV 4-1): 평소 초점은 플레이어, 대화·과외 요청이 있으면 크리처 쪽으로 부드럽게 옮긴다.
+// 초점 흐림 담당 (DESIGN_LOOKDEV 4-1): 평소 초점은 플레이어, 대화·과외 요청이 있으면 크리처 쪽으로 부드럽게 옮긴다. 플레이어가 가려진 동안은 흐림을 약하게 해 가림 도트가 뭉개지지 않게 한다.
 // 품질은 Bokeh / Gaussian(먼 배경만) / 끔, 줌하면 렌즈 초점 거리(mm)를 카메라 거리에 비례시켜 흐림 정도를 비슷하게 둔다. 2D 복도는 끔.
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,6 +17,8 @@ namespace VoxelMagic.Gameplay
         private Camera _camera;
         private float _focusDistance = -1f;
         private float _focusVelocity;
+        private OcclusionWatcher _occlusion;
+        private float _occludedBlend; // 0 = 평소, 1 = 가려진 동안 약한 흐림
 
         /// <summary>지금 초점 거리(m, 카메라 앞 방향). 초점 흐림이 꺼져 있으면 -1.</summary>
         public float FocusDistance => _dof != null && _dof.mode.value != DepthOfFieldMode.Off ? _focusDistance : -1f;
@@ -24,6 +26,7 @@ namespace VoxelMagic.Gameplay
         private void Awake()
         {
             _rig = GetComponentInParent<LookRig>();
+            _occlusion = _rig != null ? _rig.GetComponent<OcclusionWatcher>() : null;
             var profile = GetComponent<Volume>().profile; // 실행 중 복제본 (LookVolumeDriver와 같은 것)
             if (!profile.TryGet(out _dof)) _dof = profile.Add<DepthOfField>();
             _dof.active = true;
@@ -52,6 +55,10 @@ namespace VoxelMagic.Gameplay
             if (mode == DofMode.Bokeh)
             {
                 float zoom = _focusDistance / config.DofReferenceDistance;
+                bool occluded = _occlusion != null && _occlusion.PlayerOccluded;
+                float speed = config.FocusSmoothTime > 0f ? Time.unscaledDeltaTime / config.FocusSmoothTime : 1f;
+                _occludedBlend = Mathf.MoveTowards(_occludedBlend, occluded ? 1f : 0f, speed);
+                zoom *= Mathf.Lerp(1f, config.DofOccludedScale, _occludedBlend);
                 _dof.mode.Override(DepthOfFieldMode.Bokeh);
                 _dof.focusDistance.Override(_focusDistance);
                 _dof.focalLength.Override(Mathf.Clamp(config.DofFocalLength * zoom, 1f, 300f));

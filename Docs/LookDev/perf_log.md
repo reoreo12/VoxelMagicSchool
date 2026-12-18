@@ -38,3 +38,15 @@
 | 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 연못가 @22:00 | 1920×1080 | 8.36 | 10.88 | 119.6 | 8.39 | 1.76 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
 | 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 텃밭 시작 자리 @16:00 | 1920×1080 | 8.34 | 10.37 | 119.9 | 8.33 | 1.90 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
 | 2026-12-18 13:43 | 3 초점 흐림 Bokeh | FarmPond | 텃밭 시작 자리 @22:00 | 1920×1080 | 8.37 | 10.76 | 119.4 | 8.38 | 1.85 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:04 | 4 가려짐 A | BackMountain | 나무 숲 @16:00 | 1920×1080 | 8.54 | 10.95 | 117.1 | 8.55 | 2.72 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:04 | 4 가려짐 A | BackMountain | 나무 숲 @22:00 | 1920×1080 | 8.81 | 12.04 | 113.5 | 8.79 | 2.76 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:04 | 4 가려짐 A | BackMountain | 도착 자리 @16:00 | 1920×1080 | 8.36 | 10.18 | 119.6 | 8.35 | 2.18 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:04 | 4 가려짐 A | BackMountain | 도착 자리 @22:00 | 1920×1080 | 8.59 | 11.02 | 116.4 | 8.61 | 2.14 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:06 | 4 가려짐 A | FarmPond | 연못가 @16:00 | 1920×1080 | 8.45 | 10.96 | 118.3 | 8.46 | 1.86 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:06 | 4 가려짐 A | FarmPond | 연못가 @22:00 | 1920×1080 | 8.37 | 10.53 | 119.5 | 8.37 | 1.77 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:06 | 4 가려짐 A | FarmPond | 텃밭 시작 자리 @16:00 | 1920×1080 | 8.47 | 11.04 | 118.0 | 8.49 | 1.91 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:06 | 4 가려짐 A | FarmPond | 텃밭 시작 자리 @22:00 | 1920×1080 | 8.41 | 10.87 | 118.9 | 8.41 | 1.87 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:28 | 4 가려짐 B 실루엣 | BackMountain | 나무 숲 @16:00 | 1920×1080 | 8.48 | 10.58 | 118.0 | 8.47 | 2.74 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:28 | 4 가려짐 B 실루엣 | BackMountain | 나무 숲 @22:00 | 1920×1080 | 8.40 | 10.61 | 119.1 | 8.41 | 2.76 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:28 | 4 가려짐 B 실루엣 | BackMountain | 도착 자리 @16:00 | 1920×1080 | 8.49 | 10.65 | 117.7 | 8.50 | 2.22 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |
+| 2026-12-18 14:28 | 4 가려짐 B 실루엣 | BackMountain | 도착 자리 @22:00 | 1920×1080 | 8.42 | 10.26 | 118.8 | 8.42 | 2.18 | NVIDIA GeForce RTX 4060 Laptop GPU | 에디터 |

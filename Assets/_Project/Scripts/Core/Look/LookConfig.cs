@@ -25,6 +25,14 @@ namespace VoxelMagic.Core
         Bokeh
     }
 
+    /// <summary>플레이어가 가려질 때: 끔 / A = 가리는 물체를 도트로 비움 / B = 가려진 플레이어만 도트 실루엣(5단계).</summary>
+    public enum OcclusionMode
+    {
+        Off,
+        DitherOccluder,
+        Silhouette
+    }
+
     [CreateAssetMenu(menuName = "VoxelMagic/Look/Look Config", fileName = "LookConfig")]
     public sealed class LookConfig : ScriptableObject
     {
@@ -49,9 +57,32 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0.1f), Tooltip("아래 렌즈 값이 맞춰진 카메라 거리(m). 줌하면 초점 거리(mm)를 거리에 비례해 바꿔 흐림 정도를 비슷하게 둔다")] private float _dofReferenceDistance = 10f;
         [SerializeField, Range(1f, 300f), Tooltip("Bokeh 렌즈 초점 거리(mm). 클수록 많이 흐림")] private float _dofFocalLength = 60f;
         [SerializeField, Range(1f, 32f), Tooltip("Bokeh 조리개(f값). 작을수록 많이 흐림")] private float _dofAperture = 4f;
+        [SerializeField, Range(0f, 1f), Tooltip("플레이어가 가려진 동안 Bokeh 초점 거리(mm)에 곱하는 값. 낮을수록 덜 흐려 가림 도트가 잘 보임")] private float _dofOccludedScale = 0.45f;
         [SerializeField, Min(0f), Tooltip("Gaussian: 초점 뒤 이만큼(m)부터 흐려지기 시작")] private float _gaussianStartOffset = 2f;
         [SerializeField, Min(0f), Tooltip("Gaussian: 초점 뒤 이만큼(m)에서 가장 흐림")] private float _gaussianEndOffset = 10f;
         [SerializeField, Range(0.5f, 1.5f)] private float _gaussianMaxRadius = 1f;
+
+        [Header("가려짐 처리 (2D 복도는 끔)")]
+        [SerializeField] private OcclusionMode _occlusionMode = OcclusionMode.DitherOccluder;
+        [SerializeField, Tooltip("가려짐 A가 가리는 동안 렌더러를 바꿔 끼울 셰이더 (VoxelMagic/LitDither)")] private Shader _litDitherShader;
+        [SerializeField, Tooltip("DitherOccluder를 안 붙여도 가림 대상으로 볼 씬 물체 이름 앞부분 (프리팹 인스턴스 맨 위 이름)")]
+        private string[] _occluderNamePrefixes = { "Mountain_Pine", "Mountain_Oak", "SM_Oak", "SM_AppleTree", "Spire_" };
+        [SerializeField, Tooltip("이름 목록 밖의 물체도 이 높이(m) 이상이면 가림 대상으로 (움직이는 것·플레이어·크리처 제외)")] private bool _autoOccluders = true;
+        [SerializeField, Min(0f)] private float _autoOccluderMinHeight = 0.9f;
+        [SerializeField, Min(0.1f), Tooltip("자동 대상 중 가로·세로가 이보다 넓은 것은 땅으로 보고 뺀다(m)")] private float _autoOccluderMaxWidth = 6f;
+        [SerializeField, Tooltip("자동 대상에서 뺄 이름 앞부분 (땅 조각 등)")]
+        private string[] _occluderExcludePrefixes = { "Mountain_Floor", "MountainFloor", "AP1", "AP2", "AP3", "FarmFishing_Floor", "Pond_", "Blocker", "Habitat_", "[Prototype]", "Floor", "Plot_" };
+        [SerializeField, Tooltip("카메라에서 선을 그을 플레이어 높이들(m, 발 위로)")] private float[] _occlusionProbeHeights = { 0.2f, 0.9f, 1.6f };
+        [SerializeField, Min(1), Tooltip("가림 판정을 몇 프레임에 한 번 할지")] private int _occlusionCheckInterval = 3;
+        [SerializeField, Range(0f, 1f), Tooltip("가릴 때 도트로 비우는 정도 (1이면 다 비움)")] private float _occlusionDitherAmount = 0.55f;
+        [SerializeField, Min(0.01f), Tooltip("도트가 차오르고 빠지는 시간(초)")] private float _occlusionFadeSeconds = 0.2f;
+        [SerializeField, Min(1f), Tooltip("도트 칸 크기(px, 1080p 기준. 해상도에 비례)")] private float _ditherCellPixels = 6f;
+        [SerializeField, Range(0f, 90f), Tooltip("도트 격자 회전(도)")] private float _ditherRotation = 45f;
+        [SerializeField, Tooltip("가려짐 B: 가려진 부분에 표시만 하는 셰이더 (VoxelMagic/Look/Silhouette Mark)")] private Shader _silhouetteMarkShader;
+        [SerializeField, Tooltip("가려짐 B: 가려진 부분에 도트를 그리는 셰이더 (VoxelMagic/Look/Silhouette Dots)")] private Shader _silhouetteDotsShader;
+        [SerializeField, Tooltip("가려짐 B 도트 색 (알파 = 진하기)")] private Color _silhouetteColor = new Color(1f, 0.93f, 0.78f, 0.9f);
+        [SerializeField, Range(0.1f, 1.4f), Tooltip("가려짐 B 도트 크기 (칸 대비, 1.4면 칸을 꽉 채움)")] private float _silhouetteDotSize = 0.75f;
+        [SerializeField, Tooltip("가려짐 B에서 뺄 플레이어 자식 렌더러 이름")] private string[] _silhouetteExcludeNames = { "Bar", "Dot" };
 
         [Header("빛 번짐 (세기는 SkyProfile 곡선)")]
         [SerializeField, Min(0f), Tooltip("이 밝기(HDR)를 넘는 곳만 번진다. 1이면 마법 효과처럼 1을 넘긴 색만")] private float _bloomThreshold = 1f;
@@ -88,9 +119,28 @@ namespace VoxelMagic.Core
         public float DofReferenceDistance => _dofReferenceDistance;
         public float DofFocalLength => _dofFocalLength;
         public float DofAperture => _dofAperture;
+        public float DofOccludedScale => _dofOccludedScale;
         public float GaussianStartOffset => _gaussianStartOffset;
         public float GaussianEndOffset => _gaussianEndOffset;
         public float GaussianMaxRadius => _gaussianMaxRadius;
+        public OcclusionMode OcclusionMode => _occlusionMode;
+        public bool AutoOccluders => _autoOccluders;
+        public float AutoOccluderMinHeight => _autoOccluderMinHeight;
+        public float AutoOccluderMaxWidth => _autoOccluderMaxWidth;
+        public string[] OccluderExcludePrefixes => _occluderExcludePrefixes;
+        public Shader SilhouetteMarkShader => _silhouetteMarkShader;
+        public Shader SilhouetteDotsShader => _silhouetteDotsShader;
+        public Color SilhouetteColor => _silhouetteColor;
+        public float SilhouetteDotSize => _silhouetteDotSize;
+        public string[] SilhouetteExcludeNames => _silhouetteExcludeNames;
+        public Shader LitDitherShader => _litDitherShader;
+        public string[] OccluderNamePrefixes => _occluderNamePrefixes;
+        public float[] OcclusionProbeHeights => _occlusionProbeHeights;
+        public int OcclusionCheckInterval => _occlusionCheckInterval;
+        public float OcclusionDitherAmount => _occlusionDitherAmount;
+        public float OcclusionFadeSeconds => _occlusionFadeSeconds;
+        public float DitherCellPixels => _ditherCellPixels;
+        public float DitherRotation => _ditherRotation;
         public float BloomThreshold => _bloomThreshold;
         public float BloomScatter => _bloomScatter;
         public float VignetteIntensity => _vignetteIntensity;

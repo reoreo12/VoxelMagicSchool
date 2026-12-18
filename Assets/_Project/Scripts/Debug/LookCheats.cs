@@ -128,6 +128,20 @@ namespace VoxelMagic.DebugTools
             DofButton(look, DofMode.Gaussian, "Gaussian");
             DofButton(look, DofMode.Off, "끔");
             GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("가려짐", GUILayout.Width(70f));
+            OcclusionButton(look, null, "설정값");
+            OcclusionButton(look, OcclusionMode.DitherOccluder, "A 물체 도트");
+            OcclusionButton(look, OcclusionMode.Silhouette, "B 플레이어 실루엣");
+            OcclusionButton(look, OcclusionMode.Off, "끔");
+            GUILayout.EndHorizontal();
+        }
+
+        private static void OcclusionButton(LookSettings look, OcclusionMode? mode, string label)
+        {
+            bool on = look.OcclusionOverride == mode;
+            if (GUILayout.Toggle(on, label, "Button") && !on) look.OcclusionOverride = mode;
         }
 
         private static void DofButton(LookSettings look, DofMode? mode, string label)

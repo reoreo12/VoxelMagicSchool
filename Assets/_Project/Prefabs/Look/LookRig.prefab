@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 5066724628307501311}
   - component: {fileID: 5339969713757729305}
   - component: {fileID: 6238230248998840375}
+  - component: {fileID: 2690304667845922795}
+  - component: {fileID: 1339138122078721132}
   m_Layer: 0
   m_Name: LookRig
   m_TagString: Untagged
@@ -78,6 +80,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _ssaoFeature: ScreenSpaceAmbientOcclusion
   _heightFogFeature: HeightFog
+--- !u!114 &2690304667845922795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128395794759051361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfedd045ae2e00489be36fbe343e345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1339138122078721132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128395794759051361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2af82230338aaa64a87ce8eec32d96c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7858402625178794200
 GameObject:
   m_ObjectHideFlags: 0
