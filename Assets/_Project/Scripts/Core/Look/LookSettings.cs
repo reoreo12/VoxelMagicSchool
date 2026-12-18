@@ -13,6 +13,8 @@ namespace VoxelMagic.Core
         private bool _vignette = true;
         private bool _ssao = true;
         private bool _heightFog = true;
+        private bool _tonemapping = true;
+        private bool _magicCover = true;
         private float? _timeOverride;
         private DofMode? _dofOverride;
 
@@ -30,6 +32,18 @@ namespace VoxelMagic.Core
         /// <summary>주변 가림 그림자 (PC_Renderer의 SSAO 기능을 실행 중에만 끄고 켬).</summary>
         public bool Ssao { get => _ssao; set => Set(ref _ssao, value); }
         public bool HeightFog { get => _heightFog; set => Set(ref _heightFog, value); }
+        /// <summary>톤매핑 Neutral (끄면 None).</summary>
+        public bool Tonemapping { get => _tonemapping; set => Set(ref _tonemapping, value); }
+        /// <summary>마법 효과 밑 깔기 (끄면 예전처럼 순수 더하기).</summary>
+        public bool MagicCover { get => _magicCover; set => Set(ref _magicCover, value); }
+
+        /// <summary>시각 효과를 한꺼번에 켜거나 끈다 (보이는 시각 덮어쓰기는 그대로).</summary>
+        public void SetAllEffects(bool on)
+        {
+            _followTime = _fog = _colorGrading = _bloom = _vignette = _ssao = _heightFog = _tonemapping = _magicCover = on;
+            _dofOverride = on ? (DofMode?)null : DofMode.Off;
+            Changed?.Invoke();
+        }
 
         /// <summary>초점 흐림 품질 덮어쓰기. null이면 LookConfig 값.</summary>
         public DofMode? DofOverride

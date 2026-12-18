@@ -543,7 +543,7 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.018
+      value: 0.0108
       inSlope: 0.010666668
       outSlope: 0.010666668
       tangentMode: 0
@@ -552,7 +552,7 @@ MonoBehaviour:
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.375
-      value: 0.022
+      value: 0.013200001
       inSlope: 0.010666668
       outSlope: 0.010666668
       tangentMode: 0
@@ -561,7 +561,7 @@ MonoBehaviour:
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.75
-      value: 0.026
+      value: 0.0156000005
       inSlope: 0.009333335
       outSlope: 0.009333335
       tangentMode: 0
@@ -570,7 +570,7 @@ MonoBehaviour:
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 1
-      value: 0.028
+      value: 0.016800001
       inSlope: 0.008000001
       outSlope: 0.008000001
       tangentMode: 0

@@ -35,6 +35,7 @@ Shader "VoxelMagic/Sprite Additive"
                 half _Intensity;
                 half _Cover;
             CBUFFER_END
+            half _VMMagicCoverOff; // 전역: 촬영 탭에서 밑 깔기를 끄면 1 (비교용, 기본 0)
 
             struct Attributes
             {
@@ -65,7 +66,7 @@ Shader "VoxelMagic/Sprite Additive"
             {
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
                 // 더할 빛 = 색 × 알파 × 세기, 덮는 양 = 알파 × _Cover
-                return half4(c.rgb * c.a * _Intensity, c.a * _Cover);
+                return half4(c.rgb * c.a * _Intensity, c.a * _Cover * (1 - _VMMagicCoverOff));
             }
             ENDHLSL
         }

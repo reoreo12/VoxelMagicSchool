@@ -20,8 +20,8 @@ MonoBehaviour:
   _lightTurnSeconds: 1
   _backgroundFromFog: 1
   _heightFogThickness: 2
-  _heightFogDensity: 0.06
-  _heightFogOpacity: 0.45
+  _heightFogDensity: 0.04
+  _heightFogOpacity: 0.25
   _dofMode: 2
   _focusSmoothTime: 0.35
   _focusSubjectBlend: 0.5

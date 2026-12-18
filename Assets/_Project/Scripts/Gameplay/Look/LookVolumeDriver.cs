@@ -1,4 +1,4 @@
-// 시간대 후처리를 전역 볼륨에 쓰는 담당 (모든 씬 종류): 색 보정(화이트 밸런스·채도·대비·노출, 굴·2D 복도는 약하게), 빛 번짐, 비네트.
+// 시간대 후처리를 전역 볼륨에 쓰는 담당 (모든 씬 종류): 색 보정(화이트 밸런스·채도·대비·노출, 굴·2D 복도는 약하게), 빛 번짐, 비네트, 톤매핑, 마법 효과 밑 깔기 전역 값.
 // 볼륨 프로필은 실행 중 복제본을 바꾼다 (에셋이 바뀌지 않음). 초점 흐림은 같은 볼륨의 FocusDriver가 맡는다.
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,6 +15,9 @@ namespace VoxelMagic.Gameplay
         private ColorAdjustments _colorAdjustments;
         private Bloom _bloom;
         private Vignette _vignette;
+        private Tonemapping _tonemapping;
+        private TonemappingMode _tonemappingMode;
+        private static readonly int MagicCoverOffId = Shader.PropertyToID("_VMMagicCoverOff");
 
         private void Awake()
         {
@@ -24,6 +27,8 @@ namespace VoxelMagic.Gameplay
             _colorAdjustments = Ensure<ColorAdjustments>(profile);
             _bloom = Ensure<Bloom>(profile);
             _vignette = Ensure<Vignette>(profile);
+            _tonemapping = Ensure<Tonemapping>(profile);
+            _tonemappingMode = _tonemapping.mode.overrideState ? _tonemapping.mode.value : TonemappingMode.Neutral;
         }
 
         private void OnEnable()
@@ -34,6 +39,7 @@ namespace VoxelMagic.Gameplay
         private void OnDisable()
         {
             if (_rig != null) _rig.SkyUpdated -= Apply;
+            Shader.SetGlobalFloat(MagicCoverOffId, 0f);
         }
 
         private void Apply()
@@ -53,6 +59,8 @@ namespace VoxelMagic.Gameplay
             _bloom.scatter.Override(config.BloomScatter);
             _vignette.intensity.Override(settings.Vignette ? config.VignetteIntensity : 0f);
             _vignette.smoothness.Override(config.VignetteSmoothness);
+            _tonemapping.mode.Override(settings.Tonemapping ? _tonemappingMode : TonemappingMode.None);
+            Shader.SetGlobalFloat(MagicCoverOffId, settings.MagicCover ? 0f : 1f);
         }
 
         private static T Ensure<T>(VolumeProfile profile) where T : VolumeComponent

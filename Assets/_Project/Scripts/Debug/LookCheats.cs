@@ -39,24 +39,10 @@ namespace VoxelMagic.DebugTools
             if (GUILayout.Button("화면 UI 모두 숨기기 (` 키로 되돌림)")) HideUi();
 
             GUILayout.Space(4f);
-            DrawTime(look, t.Clock, rig);
+            DrawEffects(look);
 
             GUILayout.Space(4f);
-            GUILayout.Label("효과");
-            look.FollowTime = GUILayout.Toggle(look.FollowTime, " 시간대 (해·달·주변광) — 끄면 씬 원래 빛");
-            look.Fog = GUILayout.Toggle(look.Fog, " 거리 안개");
-            look.ColorGrading = GUILayout.Toggle(look.ColorGrading, " 시간대 색 보정");
-            look.HeightFog = GUILayout.Toggle(look.HeightFog, " 높이 안개 (바깥 씬)");
-            look.Bloom = GUILayout.Toggle(look.Bloom, " 빛 번짐");
-            look.Ssao = GUILayout.Toggle(look.Ssao, " 주변 가림 그림자 (SSAO)");
-            look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("초점 흐림", GUILayout.Width(70f));
-            DofButton(look, null, "설정값");
-            DofButton(look, DofMode.Bokeh, "Bokeh");
-            DofButton(look, DofMode.Gaussian, "Gaussian");
-            DofButton(look, DofMode.Off, "끔");
-            GUILayout.EndHorizontal();
+            DrawTime(look, t.Clock, rig);
             if (rig == null) GUILayout.Label("이 씬에는 LookRig가 없어 효과가 적용되지 않습니다.");
 
             GUILayout.Space(4f);
@@ -106,6 +92,42 @@ namespace VoxelMagic.DebugTools
                 GUILayout.Label("마지막 결과 (Docs/LookDev/perf_log.md에도 기록):");
                 GUILayout.Label(_benchmark.LastResult);
             }
+        }
+
+        // 효과 켜고 끄기: 좁은 창에서도 한눈에 보이게 두 개씩 한 줄
+        private static void DrawEffects(LookSettings look)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("효과", GUILayout.Width(40f));
+            if (GUILayout.Button("모두 켜기")) look.SetAllEffects(true);
+            if (GUILayout.Button("모두 끄기")) look.SetAllEffects(false);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            look.FollowTime = GUILayout.Toggle(look.FollowTime, " 시간대 빛");
+            look.ColorGrading = GUILayout.Toggle(look.ColorGrading, " 시간대 색 보정");
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            look.Fog = GUILayout.Toggle(look.Fog, " 거리 안개");
+            look.HeightFog = GUILayout.Toggle(look.HeightFog, " 높이 안개");
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            look.Bloom = GUILayout.Toggle(look.Bloom, " 빛 번짐");
+            look.Ssao = GUILayout.Toggle(look.Ssao, " SSAO");
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
+            look.Tonemapping = GUILayout.Toggle(look.Tonemapping, " 톤매핑");
+            GUILayout.EndHorizontal();
+            look.MagicCover = GUILayout.Toggle(look.MagicCover, " 마법 효과 밑 깔기 (끄면 예전 더하기)");
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("초점 흐림", GUILayout.Width(70f));
+            DofButton(look, null, "설정값");
+            DofButton(look, DofMode.Bokeh, "Bokeh");
+            DofButton(look, DofMode.Gaussian, "Gaussian");
+            DofButton(look, DofMode.Off, "끔");
+            GUILayout.EndHorizontal();
         }
 
         private static void DofButton(LookSettings look, DofMode? mode, string label)
