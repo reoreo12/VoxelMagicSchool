@@ -69,6 +69,15 @@ namespace VoxelMagic.Core
         [SerializeField, Tooltip("반사 화면에도 그림자를 그릴지 (끄면 싸다)")] private bool _waterReflectionShadows = false;
         [SerializeField, Min(0f), Tooltip("수면보다 이만큼(m) 아래는 반사에 안 그림 (물속 바닥이 비치지 않게)")] private float _waterClipOffset = 0.05f;
 
+        [Header("풀 흔들림 (풀·화초만, 나무는 안 함)")]
+        [SerializeField, Tooltip("이 이름으로 시작하는 물체(또는 그 부모)를 흔든다")] private string[] _grassSwayPrefixes = { "SM_Grass", "SM_Flowers" };
+        [SerializeField, Min(0f), Tooltip("꼭대기가 밀리는 최대 거리(m)")] private float _grassSwayAmount = 0.08f;
+        [SerializeField, Min(0.001f), Tooltip("이동량을 이 칸(m)으로 반올림 (복셀 한 칸쯤)")] private float _grassSwayStep = 0.04f;
+        [SerializeField, Min(0.1f), Tooltip("이 높이(m)에서 흔들림 최대, 뿌리는 고정")] private float _grassSwayHeight = 0.4f;
+        [SerializeField, Range(1, 30), Tooltip("흔들림을 1초에 몇 번 바꿀지 (끊어서 톡톡)")] private int _grassSwayFps = 6;
+        [SerializeField, Min(0f), Tooltip("흔들림 빠르기 (위상/초)")] private float _grassSwaySpeed = 1.6f;
+        [SerializeField, Min(0.1f), Tooltip("바람 물결 길이(m): 가까운 풀끼리 비슷하게 흔들림")] private float _grassSwayWaveLength = 4f;
+
         [Header("가려짐 처리 (2D 복도는 끔)")]
         [SerializeField] private OcclusionMode _occlusionMode = OcclusionMode.DitherOccluder;
         [SerializeField, Tooltip("가려짐 A가 가리는 동안 렌더러를 바꿔 끼울 셰이더 (VoxelMagic/LitDither)")] private Shader _litDitherShader;
@@ -136,6 +145,13 @@ namespace VoxelMagic.Core
         public bool WaterReflectionEveryFrameWhileMoving => _waterReflectionEveryFrameWhileMoving;
         public bool WaterReflectionShadows => _waterReflectionShadows;
         public float WaterClipOffset => _waterClipOffset;
+        public string[] GrassSwayPrefixes => _grassSwayPrefixes;
+        public float GrassSwayAmount => _grassSwayAmount;
+        public float GrassSwayStep => _grassSwayStep;
+        public float GrassSwayHeight => _grassSwayHeight;
+        public int GrassSwayFps => _grassSwayFps;
+        public float GrassSwaySpeed => _grassSwaySpeed;
+        public float GrassSwayWaveLength => _grassSwayWaveLength;
         public bool AutoOccluders => _autoOccluders;
         public float AutoOccluderMinHeight => _autoOccluderMinHeight;
         public float AutoOccluderMaxWidth => _autoOccluderMaxWidth;

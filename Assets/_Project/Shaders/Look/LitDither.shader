@@ -115,7 +115,8 @@ Shader "VoxelMagic/LitDither"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex LitPassVertex
+            #pragma vertex LitPassVertexSway
+            #pragma shader_feature_local_vertex _GRASS_SWAY
             #pragma fragment LitPassFragmentDither
 
             // -------------------------------------
@@ -199,7 +200,8 @@ Shader "VoxelMagic/LitDither"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex ShadowPassVertex
+            #pragma vertex ShadowPassVertexSway
+            #pragma shader_feature_local_vertex _GRASS_SWAY
             #pragma fragment ShadowPassFragment
 
             // -------------------------------------
@@ -226,6 +228,8 @@ Shader "VoxelMagic/LitDither"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            #define VM_DITHER_SHADOW
+            #include "LitDither.hlsl"
             ENDHLSL
         }
 
@@ -330,7 +334,8 @@ Shader "VoxelMagic/LitDither"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex DepthOnlyVertex
+            #pragma vertex DepthOnlyVertexSway
+            #pragma shader_feature_local_vertex _GRASS_SWAY
             #pragma fragment DepthOnlyFragmentDither
 
             // -------------------------------------
@@ -375,7 +380,8 @@ Shader "VoxelMagic/LitDither"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex DepthNormalsVertex
+            #pragma vertex DepthNormalsVertexSway
+            #pragma shader_feature_local_vertex _GRASS_SWAY
             #pragma fragment DepthNormalsFragmentDither
 
             // -------------------------------------

@@ -123,6 +123,10 @@ namespace VoxelMagic.DebugTools
             look.WaterReflection = GUILayout.Toggle(look.WaterReflection, " 물 반사");
             look.MagicCover = GUILayout.Toggle(look.MagicCover, " 마법 효과 밑 깔기");
             GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            look.GrassSway = GUILayout.Toggle(look.GrassSway, " 풀 흔들림");
+            look.NightLights = GUILayout.Toggle(look.NightLights, " 밤 광원(반딧불)");
+            GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("초점 흐림", GUILayout.Width(70f));

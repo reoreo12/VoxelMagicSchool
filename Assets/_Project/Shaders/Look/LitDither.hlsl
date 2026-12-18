@@ -1,4 +1,4 @@
-// LitDither 셰이더의 도트 구멍 (DESIGN_LOOKDEV 5-1): 화면 픽셀을 둥근 점 격자로 나누고, 가림 정도만큼 점 가운데부터 구멍을 낸다.
+// LitDither 셰이더의 도트 구멍 (DESIGN_LOOKDEV 5-1)과 풀 흔들림(5-5): 화면 픽셀을 둥근 점 격자로 나누고, 가림 정도만큼 점 가운데부터 구멍을 낸다.
 // _VMDither는 렌더러별 값(OcclusionWatcher가 MaterialPropertyBlock으로, 0 = 그대로 ~ 1 = 다 비움), 격자 크기·회전은 전역 값.
 #ifndef VM_LIT_DITHER_INCLUDED
 #define VM_LIT_DITHER_INCLUDED
@@ -15,6 +15,28 @@ float VMDotDistance(float4 positionCS)
     p = float2(p.x * cs.x - p.y * cs.y, p.x * cs.y + p.y * cs.x);
     float2 f = frac(p / cell) - 0.5;
     return length(f) * 2.0;
+}
+
+// 풀 흔들림 (DESIGN_LOOKDEV 5-5): 물체 원점 기준 높이에 비례해 정점을 바람 방향으로 밀되, 이동량을 칸 크기로 반올림해 톡톡 움직인다.
+// 키워드 _GRASS_SWAY가 켜진 머티리얼(GrassSway가 풀·화초에만 끼움)에서만, 값은 전역(GrassSway가 넣음, 시간도 C#에서 끊어 넣음).
+float4 _VMGrassSway;  // x 흔들림(m, 0이면 끔), y 칸 크기(m), z 끊은 시간 위상, w 바람 물결 길이(m)
+float4 _VMGrassSway2; // x 이 높이(m)에서 흔들림 최대
+
+float3 VMSwayOS(float3 positionOS)
+{
+#if defined(_GRASS_SWAY)
+    if (_VMGrassSway.x <= 0.0) return positionOS;
+    float3 ws = TransformObjectToWorld(positionOS);
+    float3 origin = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+    float h = saturate((ws.y - origin.y) / max(_VMGrassSway2.x, 0.01));
+    float phase = dot(origin.xz, float2(1.0, 0.7)) / max(_VMGrassSway.w, 0.1) * 6.2832 + _VMGrassSway.z;
+    float2 offset = float2(sin(phase), sin(phase * 0.7 + 1.3) * 0.5) * (_VMGrassSway.x * h);
+    float stepSize = max(_VMGrassSway.y, 0.001);
+    ws.xz += round(offset / stepSize) * stepSize;
+    return TransformWorldToObject(ws);
+#else
+    return positionOS;
+#endif
 }
 
 void VMDitherClip(float4 positionCS)
@@ -66,5 +88,38 @@ void DepthNormalsFragmentDither(
         , outRenderingLayers
 #endif
     );
+}
+#endif
+
+// 패스별 정점 감싸기: 풀 흔들림을 넣고 원래 URP 정점 함수를 부른다 (모든 패스가 같은 위치여야 깊이·그림자가 맞음)
+#if defined(VM_DITHER_FORWARD)
+Varyings LitPassVertexSway(Attributes input)
+{
+    input.positionOS.xyz = VMSwayOS(input.positionOS.xyz);
+    return LitPassVertex(input);
+}
+#endif
+
+#if defined(VM_DITHER_SHADOW)
+Varyings ShadowPassVertexSway(Attributes input)
+{
+    input.positionOS.xyz = VMSwayOS(input.positionOS.xyz);
+    return ShadowPassVertex(input);
+}
+#endif
+
+#if defined(VM_DITHER_DEPTH)
+Varyings DepthOnlyVertexSway(Attributes input)
+{
+    input.position.xyz = VMSwayOS(input.position.xyz);
+    return DepthOnlyVertex(input);
+}
+#endif
+
+#if defined(VM_DITHER_DEPTHNORMALS)
+Varyings DepthNormalsVertexSway(Attributes input)
+{
+    input.positionOS.xyz = VMSwayOS(input.positionOS.xyz);
+    return DepthNormalsVertex(input);
 }
 #endif
