@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2026-12-18 — 렌더링 룩 1단계: 시간대 (`DESIGN_LOOKDEV.md`)
+- 게임 시계(16~24시)를 따라 해·달 각도·색·세기, 주변광 3색, 하늘 반사, 거리 안개(지수 제곱), 색 보정이 바뀜. 값은 `Settings/Look/SkyProfile_Default.asset`
+- `VoxelMagic.Gameplay` 어셈블리에 URP 참조(`Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime`) 추가
+- `BackMountain`·`FarmPond` 쿼터뷰 카메라의 후처리 켬, 각 씬의 `LookRig`에 `SkyDriver`·전역 볼륨(`Settings/Look/LookVolume.asset`, 톤매핑 Neutral). 프로젝트 렌더 설정(`PC_RPAsset`·`PC_Renderer`)은 그대로
+- 치트 "룩·촬영" 탭: UI 숨기기(` 키로 되돌림), 보이는 시각 슬라이더(게임 시계는 그대로), 시간대·안개·색 보정 토글. 치트 창 탭을 4개씩 두 줄로 (탭 8개가 한 줄에 안 들어가 "룩·촬영"이 가려졌음)
+
 ## 2026-12-17 — 조작 키 안내 글자 줄임 (사용자 요청)
 - 왼쪽 아래 `ControlsHint` 글자 22 → 14 (5개 씬 + `PrototypeSceneBuilder`). UI 1.5배 키울 때 HUDCanvas 기준 해상도가 1280×720이 되며 같이 커졌던 것
 

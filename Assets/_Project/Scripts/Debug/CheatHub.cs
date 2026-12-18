@@ -38,6 +38,8 @@ namespace VoxelMagic.DebugTools
         public CheatPanel Panel { get; } = new CheatPanel();
         public DebugOverlay Overlay { get; } = new DebugOverlay();
         public CheatTargets Targets => _targets;
+        /// <summary>패널이 숨겨진 채(촬영 모드) 여닫기 키를 눌렀을 때. 숨긴 쪽이 받아 화면을 되돌린다.</summary>
+        public static event System.Action PanelUnhidden;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
@@ -70,7 +72,11 @@ namespace VoxelMagic.DebugTools
             RefreshTargets();
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (Pressed(keyboard, _panelKey)) Panel.Visible = !Panel.Visible;
+            if (Pressed(keyboard, _panelKey))
+            {
+                if (Panel.Hidden) PanelUnhidden?.Invoke(); // 촬영 모드(UI 숨김)에서 빠져나옴
+                else Panel.Visible = !Panel.Visible;
+            }
             if (Pressed(keyboard, _overlayKey)) Overlay.Visible = !Overlay.Visible;
             if (Pressed(keyboard, _pauseKey)) TimeCheats.TogglePause(_targets.Clock);
             if (Pressed(keyboard, _fasterKey)) TimeCheats.StepSpeed(_targets.Clock, +1, Panel.WorldSpeedToo);
@@ -100,7 +106,7 @@ namespace VoxelMagic.DebugTools
         private void OnGUI()
         {
             float scale = Mathf.Max(1f, Mathf.Floor(Screen.height / _referenceHeight * 2f) / 2f);
-            Overlay.Draw(_targets, scale);
+            if (!Panel.Hidden) Overlay.Draw(_targets, scale);
             Panel.Draw(_targets, scale);
         }
     }

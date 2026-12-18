@@ -11,6 +11,7 @@ namespace VoxelMagic.DebugTools
     public sealed class CheatPanel
     {
         private const int WindowId = 0x5EED;
+        private const int TabsPerRow = 4;
 
         private readonly List<(string name, Action<CheatTargets> draw)> _tabs = new List<(string, Action<CheatTargets>)>();
         private Rect _window = new Rect(48f, 150f, 360f, 430f);
@@ -24,6 +25,8 @@ namespace VoxelMagic.DebugTools
         }
 
         public bool Visible { get; set; }
+        /// <summary>촬영 모드: 여닫기 버튼까지 숨긴다 (` 키로 되돌림).</summary>
+        public bool Hidden { get; set; }
         /// <summary>배속을 월드 시간(timeScale)에도 걸지 (촬영용: 낚시·이동 등도 빨라짐).</summary>
         public bool WorldSpeedToo { get; private set; }
         public Func<bool> IsOverlayVisible { get; set; }
@@ -34,6 +37,7 @@ namespace VoxelMagic.DebugTools
         public void Draw(CheatTargets targets, float scale)
         {
             _targets = targets;
+            if (Hidden) return;
             var matrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
@@ -49,10 +53,14 @@ namespace VoxelMagic.DebugTools
         {
             DrawQuickRow(_targets);
 
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < _tabs.Count; i++)
-                if (GUILayout.Toggle(_tab == i, _tabs[i].name, GUI.skin.button)) _tab = i;
-            GUILayout.EndHorizontal();
+            // 탭이 많아 한 줄에 다 들어가지 않으므로 TabsPerRow개씩 줄을 나눈다
+            for (int row = 0; row * TabsPerRow < _tabs.Count; row++)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row * TabsPerRow; i < Mathf.Min(_tabs.Count, (row + 1) * TabsPerRow); i++)
+                    if (GUILayout.Toggle(_tab == i, _tabs[i].name, GUI.skin.button)) _tab = i;
+                GUILayout.EndHorizontal();
+            }
 
             _scroll = GUILayout.BeginScrollView(_scroll);
             if (_tab >= 0 && _tab < _tabs.Count) _tabs[_tab].draw(_targets);

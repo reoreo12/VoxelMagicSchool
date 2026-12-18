@@ -244,11 +244,13 @@ GameClock.Minute ──▶ LookTime (실제 시각 또는 촬영 모드의 덮�
 - 기준 컷 (씬의 `LookRig` 자식, 카메라 거리 10): 뒷산 **나무 숲**(나무 10그루가 모인 곳, 7.8/4.1/47.6) · **도착 자리**(복도에서 나온 곳) / 연못 **연못가**(연못이 화면 왼쪽 위에 크게, 74/0.1/7.2) · **텃밭 시작 자리**.
 - 값 = 300프레임 평균 프레임 ms (괄호는 GPU ms). 원본 줄은 `Docs/LookDev/perf_log.md`. 에디터라 CPU 쪽(에디터 자체 비용)이 크게 잡힌다 — 효과 비용은 주로 **GPU ms 변화**로 본다.
 - 1단계 전에는 시각에 따른 화면 차이가 없어 16시만 쟀다. 1단계부터 16시·22시를 함께 잰다.
+- 측정할 때 Unity 창에 포커스가 없으면 플레이 프레임이 거의 돌지 않는다. MCP로 잴 때는 실행 중에만 `Application.runInBackground = true`를 켜고 잰다 (설정 파일은 그대로).
 
 | 단계 | 넣은 효과 | 시각 | 뒷산·나무 숲 | 뒷산·도착 자리 | 연못·연못가 | 연못·텃밭 | 비고 |
 |---|---|---|---|---|---|---|---|
 | 0 | 기준 (지금 그대로: SSAO만 켜짐, 후처리 없음) | 16시 | 4.79 (2.72) | 5.00 (1.53) | 3.88 (1.34) | 3.61 (1.36) | 모두 200fps 이상. 16.6ms까지 여유 큼 |
-| 1 | 시간대(해·달·주변광·거리 안개·색 보정) | | | | | | |
+| 1 | 시간대(해·달·주변광·거리 안개·색 보정·톤매핑 Neutral, 카메라 후처리 켬) | 16시 | 5.42 (2.13) | 4.98 (1.70) | 3.41 (1.41) | 4.32 (1.50) | GPU는 거의 같음(뒷산 나무 숲은 오히려 −0.6: 하늘 대신 안개색 단색 배경). 에디터 CPU 쪽 차이는 측정 오차 범위 |
+| 1 | 〃 | 22시 | 5.17 (2.26) | 4.81 (1.68) | 3.80 (1.42) | 4.63 (1.45) | |
 | 2a | 빛 번짐 + 톤매핑 | | | | | | |
 | 2b | SSAO 값 조정 | | | | | | |
 | 2c | 높이 안개 | | | | | | |
@@ -267,13 +269,14 @@ GameClock.Minute ──▶ LookTime (실제 시각 또는 촬영 모드의 덮�
 Scripts/Core/Look/        SkyProfile(SO) · SkyState · ISkySource · RealSunSkySource · LookConfig(SO) · LookSettings · LookTime
 Scripts/Rendering/        (새 어셈블리 VoxelMagic.Rendering → Core, URP 참조)
                           OccludedSilhouetteFeature · HeightFogFeature · DitherOccluder · SilhouetteTarget
-Scripts/Gameplay/Look/    LookRig · SkyDriver · PostFxDriver · FocusDriver · FocusPoint · OcclusionWatcher
+Scripts/Gameplay/Look/    LookRig · SkyDriver · LookVolumeDriver · FocusDriver · FocusPoint · OcclusionWatcher
                           PondReflection · NightLight     (Gameplay → Core, Rendering)
 Scripts/Debug/            LookCheats ("룩·촬영" 탭) · LookBenchmark
 Shaders/Look/             LitDither · OccludedSilhouette · PixelWater · HeightFog (각 파일 맨 위에 용도 주석)
 Settings/Look/            LookVolume · SkyProfile_Default · LookConfig        (Assets/_Project/Settings/Look)
 Prefabs/Look/             LookRig · NightLamp · Fireflies
 ```
+- **1단계에서 바뀐 점**: 볼륨(색 보정) 담당을 Gameplay에 두면서 `VoxelMagic.Gameplay` 어셈블리에 `Unity.RenderPipelines.Core.Runtime`·`Universal.Runtime` 참조를 더했다. 렌더 기능(가려짐 B·높이 안개)은 계획대로 5·2단계에서 `VoxelMagic.Rendering`으로 나눈다.
 - Core는 URP를 모른다: `SkyState`는 숫자·색만 담고, Volume·Light에 쓰는 일은 Gameplay의 `SkyDriver`/`PostFxDriver`.
 - 상속: 효과 담당 공통 기반은 두지 않고 `LookSettings` 구독으로 통일 (깊이 0~1).
 - 고치는 기존 파일: `CreatureNpc`·`TutoringRunner`(초점 요청 두 줄씩), `CheatHub`(탭 등록 한 줄), `AdditiveVertexColor`·`SpriteAdditive`(밑 깔기 옵션), 4개 씬(LookRig 추가·카메라 후처리 켬·Water 머티리얼·등불 배치), 환경 머티리얼의 셰이더(Lit → LitDither).
@@ -298,6 +301,15 @@ Prefabs/Look/             LookRig · NightLamp · Fireflies
 - 설정·패키지 변경 시 `Docs/SETUP.md`·`Docs/CHANGELOG.md`에 바로 기록. 레퍼런스 이미지는 커밋하지 않음(이미 `.gitignore`).
 
 ---
+
+## 10-1. 단계별 결과
+
+### 1단계 시간대 뼈대 (2026-12-18)
+- 만든 것: `SkyState`·`ISkySource`·`SkyProfile`·`RealSunSkySource`·`LookSettings`(Core), `LookRig`(하늘 값 계산)·`SkyDriver`(해·달·주변광·반사·안개·배경색)·`LookVolumeDriver`(색 보정)(Gameplay), 치트 "룩·촬영" 탭(UI 숨기기·보이는 시각 슬라이더와 16/18/19/20/22/24시 버튼·효과 3개 토글·측정을 기준 컷 × 16시·22시로).
+- 에셋: `Settings/Look/SkyProfile_Default.asset`(곡선), `Settings/Look/LookVolume.asset`(톤매핑 Neutral·화이트 밸런스·색 조정), `LookRig` 프리팹에 `SkyDriver`와 자식 `LookVolume`(전역, 우선순위 10). 뒷산·연못 쿼터뷰 카메라의 후처리를 켬.
+- 확인: 해 높이각이 10분마다 끊어서만 바뀜(16:00 35° → 19:50 −0.1°, 20:00부터 달 30° → 24:00 50°), 새 각도로 1초 동안 돌아감. 시계가 멈추면 `Clock.Minute`가 그대로라 하늘도 멈춤.
+- 처음 값에서 고친 것: 19시가 너무 주황으로 덮여 화이트 밸런스 28 → 9, 해 색을 덜 붉게. 16시가 밋밋해 해 세기 1.4 → 1.7, 주변광을 낮춤. 19시에 그림자가 안 보여 해 높이 8° → 11°, 세기 0.9 → 1.4.
+- 알려 둘 것: 연못 물 머티리얼은 밤에도 밝은 파랑으로 떠 보임 → 6단계(픽셀 반사)에서 물 셰이더를 바꾸며 해결. 어떤 컷에서는 맵 바깥 빈 곳이 안개색 배경으로 보임.
 
 ## 11. [미정] 항목 임시 처리 (최종 보고에서 다시 모음)
 | # | 항목 | 임시 처리 |

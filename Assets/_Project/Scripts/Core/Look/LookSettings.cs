@@ -1,0 +1,47 @@
+// 실행 중 룩 켜고 끄기 상태 (촬영 모드 치트가 바꾸고 효과 담당들이 Changed로 듣는다). 씬을 넘어 유지되고 저장하지 않는다.
+// 보이는 시각 덮어쓰기는 룩만 바꾸고 게임 시계(의뢰·작물 등 규칙)는 건드리지 않는다.
+using System;
+
+namespace VoxelMagic.Core
+{
+    public sealed class LookSettings
+    {
+        private bool _followTime = true;
+        private bool _fog = true;
+        private bool _colorGrading = true;
+        private float? _timeOverride;
+
+        /// <summary>게임 전체에서 하나 (CheatHub처럼 씬을 넘어 유지).</summary>
+        public static LookSettings Shared { get; } = new LookSettings();
+
+        public event Action Changed;
+
+        /// <summary>시간대가 빛·주변광을 바꿀지. 끄면 씬에 원래 있던 값으로 돌아간다 (비교용).</summary>
+        public bool FollowTime { get => _followTime; set => Set(ref _followTime, value); }
+        public bool Fog { get => _fog; set => Set(ref _fog, value); }
+        public bool ColorGrading { get => _colorGrading; set => Set(ref _colorGrading, value); }
+
+        /// <summary>룩만 이 시각(분)으로 보이게 한다. null이면 게임 시계를 따른다.</summary>
+        public float? TimeOverride
+        {
+            get => _timeOverride;
+            set
+            {
+                if (_timeOverride == value) return;
+                _timeOverride = value;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>룩이 쓸 시각: 덮어쓴 시각 → 게임 시계 → 기본 시각.</summary>
+        public float ResolveMinute(GameClock clock, float fallbackMinute) =>
+            _timeOverride ?? (clock != null ? clock.Minute : fallbackMinute);
+
+        private void Set(ref bool field, bool value)
+        {
+            if (field == value) return;
+            field = value;
+            Changed?.Invoke();
+        }
+    }
+}

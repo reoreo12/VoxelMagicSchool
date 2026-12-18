@@ -12,7 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92717264e9e149042b6f25065476cd51, type: 3}
   m_Name: LookConfig
   m_EditorClassIdentifier: 
+  _skySource: 0
+  _skyProfile: {fileID: 11400000, guid: 656818db8f457484c9e1c690a47d0244, type: 2}
+  _fallbackTime:
+    _hour: 16
+    _minute: 0
+  _lightTurnSeconds: 1
+  _backgroundFromFog: 1
+  _caveGradingWeight: 0.3
+  _corridorGradingWeight: 0.5
   _benchmarkWarmupFrames: 60
   _benchmarkFrames: 300
+  _benchmarkTimes:
+  - _hour: 16
+    _minute: 0
+  - _hour: 22
+    _minute: 0
   _benchmarkResolution: {x: 1920, y: 1080}
   _fpsWindowSeconds: 1

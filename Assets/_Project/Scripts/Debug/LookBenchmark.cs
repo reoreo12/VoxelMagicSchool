@@ -8,6 +8,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using VoxelMagic.Core;
 using VoxelMagic.Gameplay;
 
 namespace VoxelMagic.DebugTools
@@ -82,11 +83,20 @@ namespace VoxelMagic.DebugTools
             var cuts = Rig != null ? new List<LookBenchmarkCut>(Rig.Cuts) : new List<LookBenchmarkCut>();
             if (cuts.Count == 0) cuts.Add(null); // 기준 컷이 없으면 지금 화면 그대로 한 번
 
+            // 기준 컷 × 보이는 시각마다 잰다 (시각은 룩만 덮어쓰고 게임 시계는 그대로)
+            var times = new List<float?>();
+            if (config != null) foreach (var time in config.BenchmarkTimes) times.Add(time.TotalMinutes);
+            if (times.Count == 0) times.Add(null);
+            var settings = LookSettings.Shared;
+            float? previousOverride = settings.TimeOverride;
+
             var lines = new StringBuilder();
-            for (int i = 0; i < cuts.Count; i++)
+            for (int i = 0; i < cuts.Count * times.Count; i++)
             {
-                var cut = cuts[i];
-                string label = cut != null ? cut.Label : "지금 화면";
+                var cut = cuts[i / times.Count];
+                float? minute = times[i % times.Count];
+                settings.TimeOverride = minute ?? previousOverride;
+                string label = (cut != null ? cut.Label : "지금 화면") + (minute.HasValue ? $" @{(int)minute / 60:00}:{(int)minute % 60:00}" : "");
                 if (cut != null && !cut.Apply()) Debug.LogWarning($"[Look] 기준 컷 '{label}': 플레이어를 찾지 못해 지금 자리에서 잽니다.");
 
                 for (int f = 0; f < warmup; f++)
@@ -114,6 +124,7 @@ namespace VoxelMagic.DebugTools
                 lines.Append(Row(stage, label, cpuSum, gpuSum, timingCount));
             }
 
+            settings.TimeOverride = previousOverride;
             string result = lines.ToString();
             LastResult = result;
             Debug.Log("[Look] 성능 측정 결과\n" + LogHeader + result);
