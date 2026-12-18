@@ -57,6 +57,7 @@ namespace VoxelMagic.DebugTools
             SpellCheats.Register(Panel, Overlay);
             TutoringCheats.Register(Panel, Overlay);
             CorridorCheats.Register(Panel, Overlay);
+            LookCheats.Register(Panel, Overlay);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 

@@ -52,6 +52,13 @@ namespace VoxelMagic.Gameplay
             if (_config != null) SnapToTarget();
         }
 
+        /// <summary>줌 거리를 바로 정한다 (성능 측정 기준 컷·촬영용). 줌 범위 안으로 맞춘다.</summary>
+        public void SetDistance(float distance)
+        {
+            if (_config == null) return;
+            _distance = _targetDistance = ClampDistance(distance);
+        }
+
         private void SnapToTarget()
         {
             if (_target == null) return;
