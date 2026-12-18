@@ -102,6 +102,8 @@ namespace VoxelMagic.Gameplay
                 go.transform.SetParent(transform, false);
                 _cam = go.AddComponent<Camera>();
                 _cam.enabled = false;
+                // 반사 카메라로 표시: 화면 전체 패스(높이 안개 등)가 이 카메라를 건너뛴다 (빌드에서 색 버퍼 없음 경고가 나던 것)
+                _cam.cameraType = CameraType.Reflection;
                 var data = _cam.GetUniversalAdditionalCameraData();
                 data.renderPostProcessing = false;
                 data.requiresDepthTexture = false;

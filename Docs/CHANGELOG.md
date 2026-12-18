@@ -1333,3 +1333,10 @@
 
 ## 2026-10-29
 - `Docs/DESIGN.md` 설계 문서 작성 (제작 전 검토용)
+
+### 렌더링 룩 8단계: 촬영 모드 마무리·개발 빌드 측정·최종 보고 (2026-12-18, `feature/rendering-lookdev`)
+- 촬영 탭 톤매핑 끔 / Neutral / ACES 비교 (`LookSettings.TonemapAces`, `LookVolumeDriver`)
+- `Scripts/Debug/LookBenchmarkAutoRun.cs`: 개발 빌드를 `-lookbench`(반사 비교는 `-lookbench-noreflect` 추가)로 실행하면 기준 컷을 재고 종료
+- 연못 반사 카메라를 반사 카메라 종류로 표시: 빌드에서 높이 안개 패스가 내던 "Assertion failed" 경고 없앰
+- 개발 빌드 측정(`Builds/LookDev/`, git에 안 올림): 모든 기준 컷 3.8~4.4ms. 빌드 동안만 Player 설정 Frame Timing Stats를 켰다가 되돌림(설정 파일 변경 없음)
+- 최종 보고서 `Docs/LOOKDEV_REPORT.md`, 스크린샷 `Docs/LookDev/Shots/`

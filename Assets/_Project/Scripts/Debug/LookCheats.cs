@@ -117,7 +117,9 @@ namespace VoxelMagic.DebugTools
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
-            look.Tonemapping = GUILayout.Toggle(look.Tonemapping, " 톤매핑");
+            int tone = !look.Tonemapping ? 0 : look.TonemapAces ? 2 : 1;
+            int picked = GUILayout.Toolbar(tone, new[] { "톤매핑 끔", "Neutral", "ACES" });
+            if (picked != tone) { look.Tonemapping = picked != 0; look.TonemapAces = picked == 2; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             look.WaterReflection = GUILayout.Toggle(look.WaterReflection, " 물 반사");

@@ -59,7 +59,8 @@ namespace VoxelMagic.Gameplay
             _bloom.scatter.Override(config.BloomScatter);
             _vignette.intensity.Override(settings.Vignette ? config.VignetteIntensity : 0f);
             _vignette.smoothness.Override(config.VignetteSmoothness);
-            _tonemapping.mode.Override(settings.Tonemapping ? _tonemappingMode : TonemappingMode.None);
+            _tonemapping.mode.Override(!settings.Tonemapping ? TonemappingMode.None
+                : settings.TonemapAces ? TonemappingMode.ACES : _tonemappingMode);
             Shader.SetGlobalFloat(MagicCoverOffId, settings.MagicCover ? 0f : 1f);
         }
 

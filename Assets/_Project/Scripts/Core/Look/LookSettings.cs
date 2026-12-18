@@ -14,6 +14,7 @@ namespace VoxelMagic.Core
         private bool _ssao = true;
         private bool _heightFog = true;
         private bool _tonemapping = true;
+        private bool _tonemapAces;
         private bool _magicCover = true;
         private bool _waterReflection = true;
         private bool _grassSway = true;
@@ -38,6 +39,8 @@ namespace VoxelMagic.Core
         public bool HeightFog { get => _heightFog; set => Set(ref _heightFog, value); }
         /// <summary>톤매핑 Neutral (끄면 None).</summary>
         public bool Tonemapping { get => _tonemapping; set => Set(ref _tonemapping, value); }
+        /// <summary>톤매핑을 ACES로 비교 (끄면 설정값 Neutral). 촬영 모드 비교용.</summary>
+        public bool TonemapAces { get => _tonemapAces; set => Set(ref _tonemapAces, value); }
         /// <summary>마법 효과 밑 깔기 (끄면 예전처럼 순수 더하기).</summary>
         public bool MagicCover { get => _magicCover; set => Set(ref _magicCover, value); }
         /// <summary>연못 픽셀 반사 (끄면 반사 카메라를 쉬게 하고 물 본래 색만).</summary>
