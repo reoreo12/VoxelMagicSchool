@@ -1,5 +1,5 @@
 // 연못 물 (DESIGN_LOOKDEV 5-4): 수면에 고정된 칸마다 낮은 해상도 반사 화면을 한 점씩 읽어 큰 픽셀이 보이는 반사를 만든다.
-// 물결은 칸 줄을 띠로 묶어 통째로 밀고 시간도 끊어서 톡톡 움직이고, 가장자리(바닥과 가까운 곳)만 살짝 밝힌다. 반사 텍스처는 PondReflection이 넣는다.
+// 윤슬(칸 단위 반짝임)·찌 물결 고리(PondRipples)도 같은 칸 격자로 그린다. 물결은 칸 줄을 띠로 묶어 통째로 밀고 시간도 끊어서 톡톡 움직이고, 가장자리(바닥과 가까운 곳)만 살짝 밝힌다. 반사 텍스처는 PondReflection이 넣는다.
 Shader "VoxelMagic/PixelWater"
 {
     Properties
@@ -18,6 +18,15 @@ Shader "VoxelMagic/PixelWater"
         _EdgeWidth("가장자리 폭(m, 깊이 차)", Float) = 0.12
         _EdgeBrightness("가장자리 밝기", Range(0, 1)) = 0.2
         [Toggle] _FlipReflectionY("반사 위아래 뒤집기", Float) = 0
+        _GlintDensity("윤슬 밀도 (가로 두 칸 짝 중 반짝이는 비율)", Range(0, 0.2)) = 0.007
+        _GlintBrightness("윤슬 밝기 (HDR, 해·달빛 곱, 1 넘으면 빛 번짐)", Float) = 4
+        _GlintFps("윤슬 1초에 나타났다 사라지는 횟수", Float) = 0.8
+        _GlintLongChance("윤슬 중 가로 두 칸짜리 비율", Range(0, 1)) = 0.45
+        _RippleGlint("찌 물결 안쪽 윤슬 늘림 배수", Float) = 25
+        _GlintHalo("윤슬 옆 칸 십자 빛 (도트식 빛 번짐)", Range(0, 1)) = 0.12
+        _GlintSunFocus("윤슬이 해 쪽에 몰리는 정도", Range(0, 1)) = 0.85
+        _RippleBrightness("찌 물결 밝기", Range(0, 2)) = 1
+        _RippleWidth("찌 물결 고리 굵기(m)", Float) = 0.1
         // [미정] 물고기 그림자 자리 (DESIGN_LOOKDEV 5-4): 정해지면 이 텍스처를 읽는다
         [NoScaleOffset] _FishShadowTex("물고기 그림자 (미정, 안 씀)", 2D) = "black" {}
     }
@@ -61,9 +70,42 @@ Shader "VoxelMagic/PixelWater"
                 float _EdgeWidth;
                 half _EdgeBrightness;
                 float _FlipReflectionY;
+                half _GlintDensity;
+                half _GlintBrightness;
+                float _GlintFps;
+                half _GlintLongChance;
+                half _RippleGlint;
+                half _GlintHalo;
+                half _GlintSunFocus;
+                half _RippleBrightness;
+                float _RippleWidth;
             CBUFFER_END
             // PondReflection이 넣는 전역 값 (머티리얼 값이 아님)
             float4 _VMReflectionTexel; // xy 반사 화면 크기, z 켜짐(0/1)
+            // 찌 물결 고리 (PondRipples가 넣음): xy 중심 xz, z 나이(초, 음수면 없음), w 최대 반지름 / 둘째: x 세기, y 수명(초), z 굵기 배율
+            #define VM_MAX_RIPPLES 8
+            float4 _VMRipples[VM_MAX_RIPPLES];
+            float4 _VMRipples2[VM_MAX_RIPPLES];
+
+            float VMHash(float3 p)
+            {
+                p = frac(p * float3(0.1031, 0.1030, 0.0973));
+                p += dot(p, p.yxz + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            // 윤슬 한 칸의 밝기(0~1): 가로 두 칸 짝마다 한 번(1/_GlintFps초)씩 난수로 켜지고, 그동안 sin 모양으로 밝아졌다 어두워짐.
+            half VMGlint(float2 glintCell, float density)
+            {
+                float2 pairCell = float2(floor(glintCell.x * 0.5), glintCell.y);
+                float glintTime = _Time.y * _GlintFps + VMHash(float3(pairCell, 7.0)) * 4.0;
+                float glintStep = floor(glintTime);
+                if (VMHash(float3(pairCell, glintStep)) >= density) return 0.0;
+                bool isLong = VMHash(float3(pairCell, glintStep + 0.5)) < _GlintLongChance;
+                float side = VMHash(float3(pairCell, glintStep + 0.25)) < 0.5 ? 0.0 : 1.0;
+                if (!isLong && glintCell.x - pairCell.x * 2.0 != side) return 0.0;
+                return sin(frac(glintTime) * 3.14159265);
+            }
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings
@@ -153,8 +195,49 @@ Shader "VoxelMagic/PixelWater"
                     alpha = lerp(alpha, 1.0, _ReflectionAlpha * _ReflectionStrength);
                 }
 
-                // 가장자리: 칸 가운데에서 수면과 바로 밑 바닥 깊이 차가 작은 곳 (같은 칸 격자)
                 float3 centerWS = CellCenterWS(cell, cellSize, waterY);
+                if (_VMReflectionTexel.z > 0.5)
+                {
+                    // 찌 물결: 칸 가운데에서 고리까지 거리로 각진 고리, 퍼지며 빨리 옅어짐. 고리 안쪽은 흔들린 물(윤슬이 잦아짐).
+                    half ripple = 0.0;
+                    half disturb = 0.0;
+                    [unroll] for (int r = 0; r < VM_MAX_RIPPLES; r++)
+                    {
+                        float age = _VMRipples[r].z;
+                        float life = max(_VMRipples2[r].y, 0.01);
+                        if (age < 0.0 || age >= life) continue;
+                        float p = age / life;
+                        float fade = (1.0 - p) * (1.0 - p);
+                        float radius = _VMRipples[r].w * (1.0 - (1.0 - p) * (1.0 - p));
+                        float d = distance(centerWS.xz, _VMRipples[r].xy);
+                        float halfWidth = 0.5 * _RippleWidth * max(_VMRipples2[r].z, 0.1);
+                        if (abs(d - radius) < halfWidth) ripple = max(ripple, _VMRipples2[r].x * fade);
+                        if (d < radius + halfWidth) disturb = max(disturb, _VMRipples2[r].x * fade);
+                    }
+
+                    // 윤슬: 가로 두 칸을 한 짝으로 묶어 한 번(1/_GlintFps초)마다 난수를 뽑음. 짝마다 한 칸짜리 또는 두 칸짜리(긴 것).
+                    // 반사 물결 띠와 같이 밀려 움직이고, 한 번 동안 sin 모양으로 서서히 밝아졌다 어두워짐 (뚝 끊기지 않게).
+                    // 시선 반사가 해를 향하는 곳, 찌 물결이 지나간 곳에 잦다. HDR이라 화면 빛 번짐도 걸린다.
+                    float3 viewDir = normalize(centerWS - GetCameraPositionWS());
+                    float sunward = saturate(dot(reflect(viewDir, float3(0, 1, 0)), sun.direction));
+                    float focus = lerp(1.0, pow(sunward, 6.0) * 4.0, _GlintSunFocus);
+                    float glintBand = floor(cell.y / max(_WaveRows, 1.0));
+                    float waveT = floor(_Time.y * _WaveFps);
+                    float2 glintCell = cell + float2(round(sin(glintBand * _WaveFrequency + waveT * 0.8) * _WaveTexels), 0.0);
+                    float density = _GlintDensity * focus * (1.0 + disturb * _RippleGlint);
+                    half glint = VMGlint(glintCell, density);
+                    // 작은 점은 화면 빛 번짐이 약하게 걸려서, 바로 옆 4칸에 십자로 은은한 빛을 더한다 (도트식 빛 번짐)
+                    half halo = max(max(VMGlint(glintCell + float2(1, 0), density), VMGlint(glintCell - float2(1, 0), density)),
+                                    max(VMGlint(glintCell + float2(0, 1), density), VMGlint(glintCell - float2(0, 1), density)));
+                    half shine = max(glint, halo * _GlintHalo);
+                    col += sun.color * _GlintBrightness * shine;
+                    alpha = lerp(alpha, 1.0, shine);
+
+                    col += ripple * _RippleBrightness * light;
+                    alpha = max(alpha, ripple * _RippleBrightness);
+                }
+
+                // 가장자리: 칸 가운데에서 수면과 바로 밑 바닥 깊이 차가 작은 곳 (같은 칸 격자)
                 float4 centerCS = TransformWorldToHClip(centerWS);
                 float sceneEye = LinearEyeDepth(SampleSceneDepth(ScreenUVOf(centerCS)), _ZBufferParams);
                 float edge = 1.0 - saturate((sceneEye - centerCS.w) / max(_EdgeWidth, 0.001));

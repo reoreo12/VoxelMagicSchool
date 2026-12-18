@@ -37,10 +37,19 @@ Material:
     - _EdgePixels: 6
     - _EdgeWidth: 0.12
     - _FlipReflectionY: 0
+    - _GlintBrightness: 4
+    - _GlintDensity: 0.007
+    - _GlintFps: 0.8
+    - _GlintHalo: 0.12
+    - _GlintLongChance: 0.45
+    - _GlintSunFocus: 0.85
     - _PixelCell: 0.1
     - _ReflectionAlpha: 0.25
     - _ReflectionStrength: 0.45
     - _ReflectionTint: 0.6
+    - _RippleBrightness: 1
+    - _RippleGlint: 25
+    - _RippleWidth: 0.1
     - _SpeckleClean: 0.12
     - _WaveCell: 0.25
     - _WaveFps: 2

@@ -27,6 +27,11 @@ namespace VoxelMagic.Gameplay
         private Vector3 _castStart;
         private ICastOrigin _castOrigin;
 
+        /// <summary>지금 낚시 상태 (연출용 읽기 전용, 연결 전에는 Idle).</summary>
+        public FishingState State => _session != null ? _session.State : FishingState.Idle;
+        /// <summary>찌 (물결·물방울 연출이 위치를 읽는다).</summary>
+        public Transform Bobber => _bobber;
+
         private void Awake() => _castOrigin = _castOriginSource as ICastOrigin;
 
         private Vector3 LineStart() =>

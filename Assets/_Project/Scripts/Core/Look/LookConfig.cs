@@ -69,6 +69,20 @@ namespace VoxelMagic.Core
         [SerializeField, Tooltip("반사 화면에도 그림자를 그릴지 (끄면 싸다)")] private bool _waterReflectionShadows = false;
         [SerializeField, Min(0f), Tooltip("수면보다 이만큼(m) 아래는 반사에 안 그림 (물속 바닥이 비치지 않게)")] private float _waterClipOffset = 0.05f;
 
+        [Header("연못 찌 물결·물방울 (DESIGN_LOOKDEV 5-6)")]
+        [SerializeField, Min(0.1f), Tooltip("찌가 물에 닿을 때 큰 물결 최대 반지름(m)")] private float _landRippleRadius = 0.85f;
+        [SerializeField, Min(0.1f), Tooltip("큰 물결 수명(초)")] private float _landRippleSeconds = 1.1f;
+        [SerializeField, Min(0.1f), Tooltip("큰 물결 굵기 배율")] private float _landRippleWidth = 1.3f;
+        [SerializeField, Min(0f), Tooltip("큰 물결 뒤 작은 물결이 하나 더 생기기까지(초)")] private float _landFollowDelay = 0.25f;
+        [SerializeField, Min(0.1f), Tooltip("작은 물결 최대 반지름(m)")] private float _smallRippleRadius = 0.5f;
+        [SerializeField, Min(0.1f), Tooltip("작은 물결 수명(초)")] private float _smallRippleSeconds = 1.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("작은 물결 진하기 (큰 물결 1 기준)")] private float _smallRippleStrength = 0.6f;
+        [SerializeField, Min(0.1f), Tooltip("기다리는 동안 작은 물결 간격(초)")] private float _waitRippleInterval = 1.6f;
+        [SerializeField, Min(0.05f), Tooltip("입질 동안 작은 물결 간격(초)")] private float _biteRippleInterval = 0.4f;
+        [SerializeField, Tooltip("물방울 입자 (Prefabs/Look/WaterSplash)")] private GameObject _splashPrefab;
+        [SerializeField, Min(0)] private int _landSplashCount = 12;
+        [SerializeField, Min(0)] private int _biteSplashCount = 4;
+
         [Header("풀 흔들림 (풀·화초만, 나무는 안 함)")]
         [SerializeField, Tooltip("이 이름으로 시작하는 물체(또는 그 부모)를 흔든다")] private string[] _grassSwayPrefixes = { "SM_Grass", "SM_Flowers" };
         [SerializeField, Min(0f), Tooltip("꼭대기가 밀리는 최대 거리(m)")] private float _grassSwayAmount = 0.08f;
@@ -145,6 +159,18 @@ namespace VoxelMagic.Core
         public bool WaterReflectionEveryFrameWhileMoving => _waterReflectionEveryFrameWhileMoving;
         public bool WaterReflectionShadows => _waterReflectionShadows;
         public float WaterClipOffset => _waterClipOffset;
+        public float LandRippleRadius => _landRippleRadius;
+        public float LandRippleSeconds => _landRippleSeconds;
+        public float LandRippleWidth => _landRippleWidth;
+        public float LandFollowDelay => _landFollowDelay;
+        public float SmallRippleRadius => _smallRippleRadius;
+        public float SmallRippleSeconds => _smallRippleSeconds;
+        public float SmallRippleStrength => _smallRippleStrength;
+        public float WaitRippleInterval => _waitRippleInterval;
+        public float BiteRippleInterval => _biteRippleInterval;
+        public GameObject SplashPrefab => _splashPrefab;
+        public int LandSplashCount => _landSplashCount;
+        public int BiteSplashCount => _biteSplashCount;
         public string[] GrassSwayPrefixes => _grassSwayPrefixes;
         public float GrassSwayAmount => _grassSwayAmount;
         public float GrassSwayStep => _grassSwayStep;
