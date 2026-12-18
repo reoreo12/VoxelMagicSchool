@@ -12,7 +12,8 @@
   | 의뢰 시스템 개편 · 게임 타이머 · 치트 (현재, 브랜치 `feature/quest-timer`, 1·2단계 완료 → 3단계 의뢰 개편부터) | `Docs/QUEST_TIMER_SPEC.md` | `Docs/DESIGN_QUEST_TIMER.md` (**12장 "제작 현황과 다음 대화 인수인계"를 먼저 읽기**, 결정은 맨 위 상태 줄과 10장) |
   | 음성 주문 적용 (브랜치 `feature/voice-spell`, STT 프로토타입은 `C:\Unity_Project\NCAI\STT_Prototype\Assets\VoiceSTT`) | `Docs/VOICE_SPELL_SPEC.md` | `Docs/DESIGN_VOICE_SPELL.md` |
   | 마법진 적용 (브랜치 `feature/voice-spell`, 프로토타입은 `C:\Unity_Project\NCAI\Mahojin_Prototype\Assets\SpellDrawing`, 브랜치 `spelldrawing-prototype`) | `Docs/SPELLDRAWING_SPEC.md` | `Docs/DESIGN_SPELL_DRAWING.md` |
-  | 크리처 과외 (브랜치 `feature/voice-spell`, 음성 주문 게임 적용 → 마법진 B단계 다음에 진행) | `Docs/TUTORING_SPEC.md` | `Docs/DESIGN_TUTORING.md` |
+  | 크리처 과외 (main에서 새 브랜치를 만들어 진행) | `Docs/TUTORING_SPEC.md` | `Docs/DESIGN_TUTORING.md` |
+  | 렌더링 룩 개발 (브랜치 `feature/rendering-lookdev`, 레퍼런스는 `Docs/LookDev/References/`) | `Docs/LOOKDEV_SPEC.md` | `Docs/DESIGN_LOOKDEV.md` |
 
 - **설계 먼저**: 코드를 만들기 전에 해당 설계 문서로 설계를 정리해 설명하고, 사용자가 "제작 시작"이라고 승인한 뒤에만 스크립트·씬·에셋을 만든다.
 - 모든 스크립트 맨 위에 주석으로 스크립트의 용도와 의도를 적는다. 최대 3줄, 짧게 쓸 수 있으면 1줄로 충분하다.
