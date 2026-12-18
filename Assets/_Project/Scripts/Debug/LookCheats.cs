@@ -46,6 +46,10 @@ namespace VoxelMagic.DebugTools
             look.FollowTime = GUILayout.Toggle(look.FollowTime, " 시간대 (해·달·주변광) — 끄면 씬 원래 빛");
             look.Fog = GUILayout.Toggle(look.Fog, " 거리 안개");
             look.ColorGrading = GUILayout.Toggle(look.ColorGrading, " 시간대 색 보정");
+            look.HeightFog = GUILayout.Toggle(look.HeightFog, " 높이 안개 (바깥 씬)");
+            look.Bloom = GUILayout.Toggle(look.Bloom, " 빛 번짐");
+            look.Ssao = GUILayout.Toggle(look.Ssao, " 주변 가림 그림자 (SSAO)");
+            look.Vignette = GUILayout.Toggle(look.Vignette, " 비네트");
             if (rig == null) GUILayout.Label("이 씬에는 LookRig가 없어 효과가 적용되지 않습니다.");
 
             GUILayout.Space(4f);

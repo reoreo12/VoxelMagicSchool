@@ -29,6 +29,19 @@ namespace VoxelMagic.Core
         [SerializeField, Tooltip("카메라 배경(하늘)을 안개 색으로 칠한다. 쿼터뷰라 하늘이 거의 안 보이고, 맵 밖이 안개에 묻힌다")]
         private bool _backgroundFromFog = true;
 
+        [Header("높이 안개 (윗면 높이는 씬의 LookRig, 진하기 배율은 SkyProfile 곡선)")]
+        [SerializeField, Min(0.01f), Tooltip("윗면에서 이만큼 내려가면 가장 진해짐(m)")] private float _heightFogThickness = 2f;
+        [SerializeField, Min(0f), Tooltip("카메라에서 멀수록 진해지는 정도")] private float _heightFogDensity = 0.06f;
+        [SerializeField, Range(0f, 1f), Tooltip("가장 진할 때의 불투명도")] private float _heightFogOpacity = 0.45f;
+
+        [Header("빛 번짐 (세기는 SkyProfile 곡선)")]
+        [SerializeField, Min(0f), Tooltip("이 밝기(HDR)를 넘는 곳만 번진다. 1이면 마법 효과처럼 1을 넘긴 색만")] private float _bloomThreshold = 1f;
+        [SerializeField, Range(0f, 1f), Tooltip("번짐이 퍼지는 정도")] private float _bloomScatter = 0.7f;
+
+        [Header("비네트")]
+        [SerializeField, Range(0f, 1f)] private float _vignetteIntensity = 0.15f;
+        [SerializeField, Range(0.01f, 1f)] private float _vignetteSmoothness = 0.4f;
+
         [Header("씬 종류별 색 보정 세기 (0~1)")]
         [SerializeField, Range(0f, 1f)] private float _caveGradingWeight = 0.3f;
         [SerializeField, Range(0f, 1f)] private float _corridorGradingWeight = 0.5f;
@@ -46,6 +59,14 @@ namespace VoxelMagic.Core
         public float FallbackMinute => _fallbackTime.TotalMinutes;
         public float LightTurnSeconds => _lightTurnSeconds;
         public bool BackgroundFromFog => _backgroundFromFog;
+
+        public float HeightFogThickness => _heightFogThickness;
+        public float HeightFogDensity => _heightFogDensity;
+        public float HeightFogOpacity => _heightFogOpacity;
+        public float BloomThreshold => _bloomThreshold;
+        public float BloomScatter => _bloomScatter;
+        public float VignetteIntensity => _vignetteIntensity;
+        public float VignetteSmoothness => _vignetteSmoothness;
 
         public float GradingWeight(LookSceneKind kind) => kind switch
         {

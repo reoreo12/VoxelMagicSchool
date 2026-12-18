@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-18 — 렌더링 룩 2단계: 후처리 (`DESIGN_LOOKDEV.md` 10-1)
+- **PC_Renderer 변경**: SSAO 세기 0.4 → 1.0, 반경 0.3 → 0.5. 높이 안개 Full Screen Pass 기능 "HeightFog" 추가(에셋에서는 꺼짐, LookRig 있는 바깥 씬에서만 실행 중 켬)
+- PC_RPAsset 부드러운 그림자: 비교만 하고 원래대로(꺼짐)
+- 빛 번짐·비네트, 높이 안개(`Shaders/Look/HeightFog.shader`, `Settings/Look/HeightFog.mat`), 치트 토글 4개 추가
+- 마법 효과 셰이더 2개를 premultiplied 혼합 + `_Intensity`·`_Cover`로. `SpellCircleGlow`·`WandGlow`에 밑 깔기 → 밝은 벽 앞에서도 색이 보임
+- `Creature_Cave`·`Corridor_SideScroll`에 LookRig(색 보정만 30%·50%), 카메라 후처리 켬
+
 ## 2026-12-18 — 렌더링 룩 1단계: 시간대 (`DESIGN_LOOKDEV.md`)
 - 게임 시계(16~24시)를 따라 해·달 각도·색·세기, 주변광 3색, 하늘 반사, 거리 안개(지수 제곱), 색 보정이 바뀜. 값은 `Settings/Look/SkyProfile_Default.asset`
 - `VoxelMagic.Gameplay` 어셈블리에 URP 참조(`Unity.RenderPipelines.Core.Runtime`, `Unity.RenderPipelines.Universal.Runtime`) 추가

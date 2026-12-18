@@ -19,6 +19,13 @@ MonoBehaviour:
     _minute: 0
   _lightTurnSeconds: 1
   _backgroundFromFog: 1
+  _heightFogThickness: 2
+  _heightFogDensity: 0.06
+  _heightFogOpacity: 0.45
+  _bloomThreshold: 1
+  _bloomScatter: 0.7
+  _vignetteIntensity: 0.15
+  _vignetteSmoothness: 0.4
   _caveGradingWeight: 0.3
   _corridorGradingWeight: 0.5
   _benchmarkWarmupFrames: 60

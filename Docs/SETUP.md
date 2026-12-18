@@ -157,6 +157,10 @@ sha256sum Assets/StreamingAssets/VoiceSTT/ggml-small-q5_1.bin   # ae85e4a9…041
 
 - GPU(Vulkan)가 없으면 whisper가 조용히 CPU로 동작한다(small은 1~2초). 실제 장치는 Editor.log의 `whisper_backend_init_gpu` 줄로 확인
 
+## 렌더러 설정 (2026-12-18, 렌더링 룩 2단계)
+- `Assets/Settings/PC_Renderer.asset`: SSAO 세기 1.0·반경 0.5. 기능 "HeightFog"(Full Screen Pass, 재료 `_Project/Settings/Look/HeightFog.mat`, 투명 물체 전, Depth 필요)는 에셋에서 꺼 둠 — `LookRendererSwitches`가 실행 중에만 켜고 끈다
+- `PC_RPAsset`의 부드러운 그림자는 꺼진 채(비교 결과는 `DESIGN_LOOKDEV.md` 10-1)
+
 ## 연결 메모
 - 한글 폰트: `Fonts/Pretendard SDF.asset`은 고정(Static) 아틀라스라 플레이해도 파일이 바뀌지 않는다. 문자 목록에 없는 글자를 쓰려면 `VoxelMagic/한글 폰트 다시 굽기`를 실행한다.
 - MCP는 stdio 방식, 포트 6400. STT_Prototype 에디터를 같이 열면 두 에디터가 함께 보이므로, 세션 시작 시 `VoxelMagicSchool` 인스턴스를 지정한다.

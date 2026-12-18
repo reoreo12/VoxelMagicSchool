@@ -1,5 +1,5 @@
-// 시간대 색 보정을 전역 후처리 볼륨에 쓰는 담당 (모든 씬 종류): 화이트 밸런스·채도·대비·노출. 굴·2D 복도는 LookConfig의 세기만큼 약하게.
-// 볼륨 프로필은 실행 중 복제본을 바꾼다 (에셋이 바뀌지 않음). 빛 번짐·초점 흐림 등은 다음 단계에서 여기에 붙는다.
+// 시간대 후처리를 전역 볼륨에 쓰는 담당 (모든 씬 종류): 색 보정(화이트 밸런스·채도·대비·노출, 굴·2D 복도는 약하게), 빛 번짐, 비네트.
+// 볼륨 프로필은 실행 중 복제본을 바꾼다 (에셋이 바뀌지 않음). 초점 흐림은 3단계에서 붙는다.
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -13,6 +13,8 @@ namespace VoxelMagic.Gameplay
         private LookRig _rig;
         private WhiteBalance _whiteBalance;
         private ColorAdjustments _colorAdjustments;
+        private Bloom _bloom;
+        private Vignette _vignette;
 
         private void Awake()
         {
@@ -20,6 +22,8 @@ namespace VoxelMagic.Gameplay
             var profile = GetComponent<Volume>().profile; // 실행 중 복제본
             _whiteBalance = Ensure<WhiteBalance>(profile);
             _colorAdjustments = Ensure<ColorAdjustments>(profile);
+            _bloom = Ensure<Bloom>(profile);
+            _vignette = Ensure<Vignette>(profile);
         }
 
         private void OnEnable()
@@ -41,6 +45,14 @@ namespace VoxelMagic.Gameplay
             _colorAdjustments.saturation.Override(sky.Saturation * w);
             _colorAdjustments.contrast.Override(sky.Contrast * w);
             _colorAdjustments.postExposure.Override(sky.PostExposure * w);
+
+            var config = _rig.Config;
+            var settings = _rig.Settings;
+            _bloom.intensity.Override(settings.Bloom ? sky.BloomIntensity : 0f);
+            _bloom.threshold.Override(config.BloomThreshold);
+            _bloom.scatter.Override(config.BloomScatter);
+            _vignette.intensity.Override(settings.Vignette ? config.VignetteIntensity : 0f);
+            _vignette.smoothness.Override(config.VignetteSmoothness);
         }
 
         private static T Ensure<T>(VolumeProfile profile) where T : VolumeComponent

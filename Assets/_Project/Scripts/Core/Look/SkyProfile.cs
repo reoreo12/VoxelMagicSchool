@@ -40,12 +40,17 @@ namespace VoxelMagic.Core
         [SerializeField] private Gradient _fogColor = new Gradient();
         [SerializeField] private AnimationCurve _fogDensity = AnimationCurve.Constant(0f, 1f, 0.015f);
 
+        [SerializeField, Tooltip("높이 안개 진하기 배율 0~1 (해 질 녘·밤에 조금 더)")] private AnimationCurve _heightFogAmount = AnimationCurve.Linear(0f, 0.6f, 1f, 1f);
+
         [Header("색 보정")]
         [SerializeField, Tooltip("화이트 밸런스 온도 (-100~100, +가 따뜻함)")] private AnimationCurve _temperature = AnimationCurve.Constant(0f, 1f, 0f);
         [SerializeField, Tooltip("화이트 밸런스 색조 (-100~100, +가 자홍)")] private AnimationCurve _tint = AnimationCurve.Constant(0f, 1f, 0f);
         [SerializeField, Tooltip("채도 (-100~100)")] private AnimationCurve _saturation = AnimationCurve.Constant(0f, 1f, 0f);
         [SerializeField, Tooltip("대비 (-100~100)")] private AnimationCurve _contrast = AnimationCurve.Constant(0f, 1f, 0f);
         [SerializeField, Tooltip("노출 (EV)")] private AnimationCurve _postExposure = AnimationCurve.Constant(0f, 1f, 0f);
+
+        [Header("빛 번짐")]
+        [SerializeField, Tooltip("Bloom 세기 (밤에 조금 세게)")] private AnimationCurve _bloomIntensity = AnimationCurve.Linear(0f, 0.35f, 1f, 0.6f);
 
         [Header("밤 광원")]
         [SerializeField, Tooltip("등불·반딧불 세기 0~1")] private AnimationCurve _nightLights = AnimationCurve.Constant(0f, 1f, 0f);
@@ -73,11 +78,13 @@ namespace VoxelMagic.Core
         public AnimationCurve ReflectionIntensity => _reflectionIntensity;
         public Gradient FogColor => _fogColor;
         public AnimationCurve FogDensity => _fogDensity;
+        public AnimationCurve HeightFogAmount => _heightFogAmount;
         public AnimationCurve Temperature => _temperature;
         public AnimationCurve Tint => _tint;
         public AnimationCurve Saturation => _saturation;
         public AnimationCurve Contrast => _contrast;
         public AnimationCurve PostExposure => _postExposure;
+        public AnimationCurve BloomIntensity => _bloomIntensity;
         public AnimationCurve NightLights => _nightLights;
     }
 }

@@ -1,15 +1,18 @@
-// 조명 없는 더하기 합성 스프라이트: 아래 그림에 (그림 색 × 정점 색) × 알파만큼 빛처럼 더한다. 복도 밤 바닥 빛에 쓴다.
+// 조명 없는 빛 합성 스프라이트: 아래 그림에 (그림 색 × 정점 색) × 알파만큼 빛처럼 더한다. 복도 밤 바닥 빛·지팡이 빛에 쓴다.
+// _Cover 0이면 예전과 같은 순수 더하기, 올리면 알파만큼 배경을 덮고 더한다. _Intensity로 HDR(빛 번짐)까지 올린다.
 Shader "VoxelMagic/Sprite Additive"
 {
     Properties
     {
         [MainTexture] _MainTex ("Sprite", 2D) = "white" {}
+        _Intensity ("Intensity (HDR)", Float) = 1
+        _Cover ("Cover", Range(0, 1)) = 0
     }
 
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
-        Blend SrcAlpha One
+        Blend One OneMinusSrcAlpha // 프리멀티플라이: _Cover 0이면 SrcAlpha One과 같은 결과
         ZWrite Off
         Cull Off
 
@@ -26,6 +29,12 @@ Shader "VoxelMagic/Sprite Additive"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                half _Intensity;
+                half _Cover;
+            CBUFFER_END
 
             struct Attributes
             {
@@ -54,7 +63,9 @@ Shader "VoxelMagic/Sprite Additive"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
+                half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
+                // 더할 빛 = 색 × 알파 × 세기, 덮는 양 = 알파 × _Cover
+                return half4(c.rgb * c.a * _Intensity, c.a * _Cover);
             }
             ENDHLSL
         }

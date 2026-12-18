@@ -33,11 +33,13 @@ namespace VoxelMagic.Core
                 ReflectionIntensity = Mathf.Max(0f, p.ReflectionIntensity.Evaluate(t)),
                 FogColor = p.FogColor.Evaluate(t),
                 FogDensity = Mathf.Max(0f, p.FogDensity.Evaluate(t)),
+                HeightFogAmount = Mathf.Clamp01(p.HeightFogAmount.Evaluate(t)),
                 Temperature = p.Temperature.Evaluate(t),
                 Tint = p.Tint.Evaluate(t),
                 Saturation = p.Saturation.Evaluate(t),
                 Contrast = p.Contrast.Evaluate(t),
                 PostExposure = p.PostExposure.Evaluate(t),
+                BloomIntensity = Mathf.Max(0f, p.BloomIntensity.Evaluate(t)),
                 NightLights = Mathf.Clamp01(p.NightLights.Evaluate(t)),
             };
         }

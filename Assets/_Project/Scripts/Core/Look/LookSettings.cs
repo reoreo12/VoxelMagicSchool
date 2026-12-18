@@ -9,6 +9,10 @@ namespace VoxelMagic.Core
         private bool _followTime = true;
         private bool _fog = true;
         private bool _colorGrading = true;
+        private bool _bloom = true;
+        private bool _vignette = true;
+        private bool _ssao = true;
+        private bool _heightFog = true;
         private float? _timeOverride;
 
         /// <summary>게임 전체에서 하나 (CheatHub처럼 씬을 넘어 유지).</summary>
@@ -20,6 +24,11 @@ namespace VoxelMagic.Core
         public bool FollowTime { get => _followTime; set => Set(ref _followTime, value); }
         public bool Fog { get => _fog; set => Set(ref _fog, value); }
         public bool ColorGrading { get => _colorGrading; set => Set(ref _colorGrading, value); }
+        public bool Bloom { get => _bloom; set => Set(ref _bloom, value); }
+        public bool Vignette { get => _vignette; set => Set(ref _vignette, value); }
+        /// <summary>주변 가림 그림자 (PC_Renderer의 SSAO 기능을 실행 중에만 끄고 켬).</summary>
+        public bool Ssao { get => _ssao; set => Set(ref _ssao, value); }
+        public bool HeightFog { get => _heightFog; set => Set(ref _heightFog, value); }
 
         /// <summary>룩만 이 시각(분)으로 보이게 한다. null이면 게임 시계를 따른다.</summary>
         public float? TimeOverride

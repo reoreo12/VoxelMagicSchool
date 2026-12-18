@@ -28,6 +28,12 @@ namespace VoxelMagic.Core
         public float Contrast;
         public float PostExposure;
 
+        /// <summary>높이 안개 진하기 배율 0~1 (색은 FogColor).</summary>
+        public float HeightFogAmount;
+
+        /// <summary>빛 번짐 세기 (URP Bloom intensity).</summary>
+        public float BloomIntensity;
+
         /// <summary>밤의 작은 광원 세기 0~1 (7단계에서 씀).</summary>
         public float NightLights;
     }

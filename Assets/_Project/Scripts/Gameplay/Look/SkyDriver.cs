@@ -1,4 +1,4 @@
-// 시간대를 씬에 쓰는 담당 (바깥 씬만): 방향광(해·달)의 각도·색·세기·그림자, 주변광 3색, 하늘 반사, 거리 안개, 카메라 배경색.
+// 시간대를 씬에 쓰는 담당 (바깥 씬만): 방향광(해·달)의 각도·색·세기·그림자, 주변광 3색, 하늘 반사, 거리 안개, 높이 안개 값, 카메라 배경색.
 // 각도는 끊어 바뀐 새 값으로 짧게 돌아간다. 치트로 끄면 씬에 원래 있던 값으로 되돌린다 (플레이를 멈추면 씬 값은 Unity가 되돌림).
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,6 +9,9 @@ namespace VoxelMagic.Gameplay
     [RequireComponent(typeof(LookRig))]
     public sealed class SkyDriver : MonoBehaviour
     {
+        private static readonly int HeightFogId = Shader.PropertyToID("_VMHeightFog");
+        private static readonly int HeightFogColorId = Shader.PropertyToID("_VMHeightFogColor");
+
         [SerializeField, Tooltip("비우면 RenderSettings.sun 또는 씬의 첫 방향광")] private Light _sun;
         [SerializeField, Tooltip("비우면 쿼터뷰 카메라 또는 Main Camera")] private Camera _camera;
 
@@ -60,6 +63,10 @@ namespace VoxelMagic.Gameplay
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = sky.FogColor;
             RenderSettings.fogDensity = sky.FogDensity;
+
+            var config = _rig.Config;
+            Shader.SetGlobalVector(HeightFogId, new Vector4(_rig.HeightFogTop, config.HeightFogThickness, config.HeightFogDensity, config.HeightFogOpacity * sky.HeightFogAmount));
+            Shader.SetGlobalColor(HeightFogColorId, sky.FogColor);
 
             if (_camera != null && _rig.Config.BackgroundFromFog)
             {

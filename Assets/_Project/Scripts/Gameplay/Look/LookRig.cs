@@ -12,12 +12,14 @@ namespace VoxelMagic.Gameplay
     {
         [SerializeField] private LookConfig _config;
         [SerializeField] private LookSceneKind _kind = LookSceneKind.Outdoor;
+        [SerializeField, Tooltip("높이 안개 윗면 높이(월드 y). 씬마다 낮은 곳에 맞춘다")] private float _heightFogTop = 0.6f;
 
         private readonly List<LookBenchmarkCut> _cuts = new List<LookBenchmarkCut>();
         private ISkySource _source;
 
         public LookConfig Config => _config;
         public LookSceneKind Kind => _kind;
+        public float HeightFogTop => _heightFogTop;
         public LookSettings Settings => LookSettings.Shared;
         /// <summary>이번 프레임의 하늘 값. 공급자가 없으면 HasSky가 false.</summary>
         public SkyState Sky { get; private set; }
