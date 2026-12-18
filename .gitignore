@@ -85,3 +85,7 @@ crashlytics-build.properties
 # 마법진 내리찍기 동작 원본 FBX (62MB, 모델은 쓰지 않음). 동작은 Animations/Magic/Circle/의 .anim 클립으로 뽑아 커밋한다 (DESIGN_SPELL_DRAWING 9-13 #6)
 /[Aa]ssets/_Project/Animations/Magic/3D Student Character-*.fbx
 /[Aa]ssets/_Project/Animations/Magic/3D Student Character-*.fbx.meta
+
+# 렌더링 레퍼런스 이미지 (다른 게임 스크린샷, 공개 저장소에 올리지 않음)
+Docs/LookDev/References/*.png
+Docs/LookDev/References/*.jpg
