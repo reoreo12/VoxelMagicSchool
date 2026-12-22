@@ -1,3 +1,4 @@
+// 옛 입질 표시(3D 도형). UI_Root가 없는 Prototype_FarmFishing에만 남은 예비. 정식은 BiteMarkHud(HUD_BiteMark).
 // 입질이 오면 주인공 머리 위에 "!"(기본 도형)를 띄우고 통통 튀게 한다.
 using UnityEngine;
 using VoxelMagic.Core;

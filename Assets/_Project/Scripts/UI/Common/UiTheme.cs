@@ -107,6 +107,7 @@ namespace VoxelMagic.UI
         [SerializeField] private AcquireValues _acquire = new AcquireValues();
         [SerializeField] private DialogueValues _dialogue = new DialogueValues();
         [SerializeField, Tooltip("상호작용 안내 (E 말 걸기 등)")] private PromptValues _prompt = new PromptValues();
+        [SerializeField, Tooltip("낚시 미니게임 패널·입질 느낌표")] private FishingValues _fishing = new FishingValues();
         [SerializeField, Tooltip("화면 문구 표(키 → 문장)")] private TextTable _texts;
         [SerializeField] private List<TextStyleValues> _textStyles = new List<TextStyleValues>();
         [SerializeField] private List<ButtonSkinValues> _buttons = new List<ButtonSkinValues>();
@@ -131,6 +132,7 @@ namespace VoxelMagic.UI
         public AcquireValues Acquire => _acquire;
         public DialogueValues Dialogue => _dialogue;
         public PromptValues Prompt => _prompt;
+        public FishingValues Fishing => _fishing;
         public ITextSource Texts => _texts;
 
         public TextStyleValues TextStyle(UiTextStyle id) => _textStyles.Find(s => s.Id == id);

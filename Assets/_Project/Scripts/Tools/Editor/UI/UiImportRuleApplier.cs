@@ -48,6 +48,8 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             yield return UiImportRule.Create("book_ui/page_turn/leaf_*.png", 2, 6, 6, 6);
             yield return UiImportRule.Create("book_ui/buttons/*.png", 4, 4, 4, 4); // 책 페이지 버튼(깔끔한 9-slice)
             yield return UiImportRule.Create("confirm_ui/confirm_panel.png", 8, 8, 8, 8); // 확인 창 바탕
+            yield return UiImportRule.Create("fishing_ui/fishing_catchbar.png", 4, 4, 4, 4); // 낚시 잡기 바 (UI_SPEC 15-6)
+            yield return UiImportRule.Create("fishing_ui/fishing_gauge_fill.png", 2, 2, 2, 2); // 낚시 게이지
             yield return UiImportRule.Create("bar_ui/bar_frame_vertical.png", 5, 5, 5, 5);
             yield return UiImportRule.Create("quest_ui/quest_*_paper.png", 6, 6, 6, 6);
             yield return UiImportRule.Create("quest_ui/scrollbar/scroll_track.png", 0, 4, 0, 4);
@@ -83,11 +85,12 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
                 new UiSliceRect("it_dark", 144, 72, 72, 72));
         }
 
-        public static string ApplyAll()
+        /// <summary>subfolder를 주면 그 폴더(예: fishing_ui)의 그림만 다룬다. 다른 그림 설정은 건드리지 않는다.</summary>
+        public static string ApplyAll(string subfolder = null)
         {
             var rules = GetOrCreateRules();
             var root = rules.RootFolder.TrimEnd('/');
-            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { root })
+            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { string.IsNullOrEmpty(subfolder) ? root : $"{root}/{subfolder}" })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(p => p.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase))
                 .Where(p => !rules.SkipFolderNames.Any(s => p.Split('/').Contains(s)))

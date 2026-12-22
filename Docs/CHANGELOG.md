@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-22 — 낚시 미니게임 UI·입질 느낌표 교체 (UI_SPEC 15장)
+- 새 HUD 두 개(`UI_Root › HudDynamic`): `HUD_FishingMinigame`(캐릭터 옆을 따라다니는 패널 + 안내판), `HUD_BiteMark`(머리 위 느낌표, 정수 px로 튐). 그림은 `Art/UI/fishing_ui`, 값은 테마 `Fishing`, 빌더 `UiHudFishingBuilder`
+- Core: 위치 창구 `FishingAnchor`(`GameContext.FishingAnchor`)만 추가. 낚시 규칙(`FishingSession`·`FishingMinigame`)은 그대로. Gameplay `FishingAnchorSource`가 채움
+- 공용 위치 계산 `HudScreenAnchor`로 뺌, `InteractionPromptHud`도 이것을 씀(동작 같음)
+- 임포트 규칙 2개 추가(`fishing_catchbar` 4, `fishing_gauge_fill` 2). `UiImportRuleApplier.ApplyAll`에 폴더 하나만 적용하는 인자 추가
+- `FarmPond.unity`: `Player`에 `FishingAnchorSource`, 예전 `HUDCanvas/FishingMinigame`과 `Player/BiteIndicator`(3D)는 끔. `Prototype_FarmFishing`은 예전 것 그대로
+- 확인: 플레이 캡처(찌 왼쪽·오른쪽, 줌 4·10·12, 1080p·1440p, 게이지 낮음·높음, 물고기 4종), 상호작용 안내, 끝나면 숨김. EditMode 341개 통과(위치·눈금 계산 7개 추가)
+
 ## 2026-12-22 — 입질 물고기 그림자 (DESIGN_LOOKDEV 5-7)
 - `FishShadowView`(Gameplay/Fishing, 새로): 입질·미니게임 동안 찌를 문 물고기 그림자를 수면 위 0.01 m에 눕혀 표시. 머리는 물가 쪽, 꼬리는 입질 초당 6프레임·미니게임 4프레임, 페이드인 0.15초. 낚시 로직·`FishingDriver`·`PondArea`는 그대로
 - `fish_shadow_0~3.png` 임포트: Sprite, Point, 압축 없음, PPU 16, Pivot (0.5, 1)

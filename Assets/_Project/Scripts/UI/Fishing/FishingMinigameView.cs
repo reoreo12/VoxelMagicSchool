@@ -1,4 +1,5 @@
-// 낚시 미니게임 화면. 세로 바 안의 물고기·잡기 바 위치와 잡기 게이지를 FishingMinigame 값대로 그린다.
+// 옛 낚시 미니게임 화면. UI_Root가 없는 Prototype_FarmFishing에만 남은 예비. 정식은 FishingMinigameHud(HUD_FishingMinigame).
+// 세로 바 안의 물고기·잡기 바 위치와 잡기 게이지를 FishingMinigame 값대로 그린다.
 using UnityEngine;
 using UnityEngine.UI;
 using VoxelMagic.Core;

@@ -139,6 +139,14 @@ GameBootstrap (씬마다, Gameplay)
 | UI 코드 | `UI/HUD/InteractionPromptHud.cs` (`UI_Root › HudDynamic › HUD_InteractionPrompt`), 만들기 메뉴 `VoxelMagic/UI/HUD 만들기/상호작용 안내`. 테마 `Prompt`(키캡·색·키 글자 위치·띄움·올라오는 연출·화면 여백) |
 | 알아 둘 것 | 위치는 카메라가 움직인 뒤(`Canvas.willRenderCanvases`) 화면 1px 단위로 맞춰 세상과 같이 움직이고, 화면 밖이면 가장자리 안쪽으로 밀어 넣는다. 키 글자는 스프라이트가 아니라 `GameTexts.InteractKey`를 얹어 키를 바꿔도 그림은 그대로. `UI_Root`가 없는 `Prototype_FarmFishing`은 예전 검은 상자(`InteractionPromptView`)가 그대로 |
 
+### 2-11. 낚시 미니게임 · 입질 느낌표 (캐릭터를 따라다님, 2026-12-22)
+| 항목 | 내용 |
+|---|---|
+| UI가 읽는 창구 | `GameContext.Fishing`(상태·`Minigame` 값)과 `GameContext.FishingAnchor`(캐릭터 중심·머리 위·반폭·찌 위치). 둘 다 읽기만 한다 |
+| 연결 방법 | 낚시가 있는 씬의 `Player`에 `Gameplay/Fishing/FishingAnchorSource`를 붙이고 `_driver`에 `FishingDriver`를 넣는다. 없으면 느낌표는 안 보이고 패널은 왼쪽 아래에 놓인다 |
+| UI 코드 | `UI/Fishing/FishingMinigameHud.cs`(`HudDynamic › HUD_FishingMinigame`), `BiteMarkHud.cs`(`HUD_BiteMark`), 위치·눈금 계산 `FishingPanelLayout.cs`(테스트 있음). 만들기 메뉴 `VoxelMagic/UI/HUD 만들기/낚시 (미니게임·입질)`, 테마 `Fishing`, 문구 `ui.fishing.hint` |
+| 알아 둘 것 | 좌우는 미니게임 시작 때 한 번만 정한다. 규칙·숫자는 `UI_SPEC.md` 15장. 월드의 점을 따라다니는 새 HUD는 `UI/Common/HudScreenAnchor`를 쓴다(상호작용 안내와 공용). `UI_Root`가 없는 `Prototype_FarmFishing`은 예전 `FishingMinigameView`·`BiteIndicator` 그대로 |
+
 ## 3. UI 제작 틀 (새 UI를 만들 때)
 
 ### 3-1. 파일 위치

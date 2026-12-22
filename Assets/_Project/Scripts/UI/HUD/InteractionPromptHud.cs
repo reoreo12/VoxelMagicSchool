@@ -120,19 +120,15 @@ namespace VoxelMagic.UI
             if (_camera == null || _canvas == null) return;
 
             var values = Theme.Prompt;
-            Vector3 screen = _camera.WorldToScreenPoint(_channel.Current.WorldAnchor);
-            if (screen.z < 0f) { _body.gameObject.SetActive(false); return; }
-            float scale = Mathf.Max(0.0001f, _canvas.scaleFactor);
-            var virtualSize = ((RectTransform)_canvas.transform).rect.size;
+            if (!HudScreenAnchor.TryProject(_camera, _canvas, _channel.Current.WorldAnchor, out var point))
+            {
+                _body.gameObject.SetActive(false);
+                return;
+            }
             var size = _body.sizeDelta;
             int margin = values.ScreenMargin;
-
-            // 대상 점을 화면 픽셀 단위로 맞춘 뒤 가상 px로 (가상 px로 반올림하면 배율만큼 툭툭 뛴다). 몸통 크기·띄움은 가상 px 정수.
-            float x = Mathf.Round(screen.x) / scale - Mathf.Floor(size.x / 2f);
-            float y = Mathf.Round(screen.y) / scale + values.Lift - RiseOffset(values);
-            x = Mathf.Clamp(x, margin, Mathf.Max(margin, Mathf.Floor(virtualSize.x) - margin - size.x));
-            y = Mathf.Clamp(y, margin, Mathf.Max(margin, Mathf.Floor(virtualSize.y) - margin - size.y));
-            _body.anchoredPosition = new Vector2(x, y);
+            var position = new Vector2(point.x - Mathf.Floor(size.x / 2f), point.y + values.Lift - RiseOffset(values));
+            _body.anchoredPosition = HudScreenAnchor.ClampInside(position, size, HudScreenAnchor.VirtualSize(_canvas), margin, margin);
         }
 
         // 나타난 직후 risePx만큼 아래에서 시작해 정수 px씩 올라온다.

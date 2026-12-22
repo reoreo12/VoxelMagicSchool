@@ -23,6 +23,8 @@ namespace VoxelMagic.Core
         /// <summary>예/아니요 확인 창 요청 창구.</summary>
         public ConfirmChannel Confirm { get; private set; }
         public FishingSession Fishing { get; private set; }
+        /// <summary>낚시 UI가 따라갈 캐릭터·찌 위치 (씬마다).</summary>
+        public FishingAnchor FishingAnchor { get; private set; }
         public PromptChannel Prompt { get; private set; }
         public TimePause Pause { get; private set; }
         public ScreenStack Screens { get; private set; }
@@ -88,6 +90,7 @@ namespace VoxelMagic.Core
                 Time = progress.Clock,
                 Messages = new GameMessages(),
                 Prompt = new PromptChannel(),
+                FishingAnchor = new FishingAnchor(),
                 Journal = progress.Journal,
                 Inventory = progress.Inventory,
                 Score = progress.Score,

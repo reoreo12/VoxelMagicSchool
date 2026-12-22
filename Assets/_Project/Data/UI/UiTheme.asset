@@ -286,13 +286,11 @@ MonoBehaviour:
     _rewardColor: {r: 0.7529412, g: 0.3764706, b: 0.22745098, a: 1}
     _warnColor: {r: 0.54901963, g: 0.18431373, b: 0.16470589, a: 1}
   _acquire:
-    _size: {x: 208, y: 68}
     _top: 56
-    _cellPosition: {x: 8, y: 6}
+    _padding: 8
+    _maxTextWidth: 128
     _cellSize: 56
     _textGap: 6
-    _textRight: 10
-    _titleTop: 12
     _descriptionGap: 3
     _titleStyle: 1
     _descriptionStyle: 3
@@ -371,6 +369,47 @@ MonoBehaviour:
     _risePx: 2
     _riseSeconds: 0.12
     _screenMargin: 4
+  _fishing:
+    _panel: {fileID: 21300000, guid: e674ce44587c8c44e827e2031bf23727, type: 3}
+    _panelSize: {x: 58, y: 196}
+    _track:
+      x: 8
+      y: 12
+      width: 24
+      height: 172
+    _gauge:
+      x: 40
+      y: 8
+      width: 10
+      height: 180
+    _catchBar: {fileID: 21300000, guid: 59844a8768ab1ea40a4640dbea87d044, type: 3}
+    _barOnFish: {r: 0.5568628, g: 0.8784314, b: 0.3529412, a: 1}
+    _barOffFish: {r: 0.5568628, g: 0.8784314, b: 0.3529412, a: 0.55}
+    _gaugeFill: {fileID: 21300000, guid: e8ce3dff5178daa40aa6edd58b4f5599, type: 3}
+    _gaugeLow: {r: 0.8784314, g: 0.3764706, b: 0.22745098, a: 1}
+    _gaugeHigh: {r: 0.5568628, g: 0.8784314, b: 0.3529412, a: 1}
+    _gaugeMinHeight: 4
+    _fish: {fileID: 21300000, guid: a1410c91ce9120747aedd7fd44d36599, type: 3}
+    _fishRing: {fileID: 21300000, guid: 2d69019e39a26374a947734bcb041f23, type: 3}
+    _fishSize: {x: 22, y: 14}
+    _playerGap: 36
+    _playerClearance: 8
+    _screenMargin: 8
+    _hintPanel: {fileID: 21300000, guid: 6decb39f86bac7e45a1d4444a9ad9b9c, type: 3}
+    _scrollIcon: {fileID: 21300000, guid: 6f00f8eee8329d946a1a08290e18d3b7, type: 3}
+    _hintSize: {x: 148, y: 36}
+    _hintGap: 4
+    _hintIconX: 8
+    _hintTextX: 24
+    _hintLineSpacing: -2
+    _hintStyle: 0
+    _biteMark: {fileID: 21300000, guid: c128b8b083d3da24fa9c3ea390bac8d2, type: 3}
+    _biteMarkFlash: {fileID: 21300000, guid: f538b08d378b66b458332c14164358bb, type: 3}
+    _biteFlash: 1
+    _biteSize: {x: 13, y: 27}
+    _biteLift: 4
+    _biteBouncePx: 4
+    _biteBounceSeconds: 0.31
   _texts: {fileID: 11400000, guid: 352cc08e03e545b4c8f802b1ffd4165f, type: 2}
   _textStyles:
   - _id: 0

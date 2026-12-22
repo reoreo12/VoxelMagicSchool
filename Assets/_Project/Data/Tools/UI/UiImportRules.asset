@@ -325,3 +325,19 @@ MonoBehaviour:
     _sliceGrid: 0
     _cellSize: {x: 0, y: 0}
     _slices: []
+  - _pathPattern: fishing_ui/fishing_catchbar.png
+    _left: 4
+    _top: 4
+    _right: 4
+    _bottom: 4
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []
+  - _pathPattern: fishing_ui/fishing_gauge_fill.png
+    _left: 2
+    _top: 2
+    _right: 2
+    _bottom: 2
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []

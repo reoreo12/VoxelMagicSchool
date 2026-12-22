@@ -810,4 +810,96 @@ namespace VoxelMagic.UI
             if (_keyBlocked == null) _keyBlocked = blocked;
         }
     }
+
+    /// <summary>낚시 미니게임 패널·입질 느낌표 (UI_SPEC 15장, fishing_ui/README). 크기는 1배 px, 칸 위치는 패널 왼쪽 위 기준.</summary>
+    [Serializable]
+    public sealed class FishingValues
+    {
+        [Header("패널")]
+        [SerializeField, Tooltip("바탕 (물 칸·게이지 홈이 그려져 있음)")] private Sprite _panel;
+        [SerializeField] private Vector2Int _panelSize = new Vector2Int(58, 196);
+        [SerializeField, Tooltip("물 칸")] private RectInt _track = new RectInt(8, 12, 24, 172);
+        [SerializeField, Tooltip("게이지 홈")] private RectInt _gauge = new RectInt(40, 8, 10, 180);
+        [SerializeField, Tooltip("잡기 바 (회색조, 9-slice 4)")] private Sprite _catchBar;
+        [SerializeField] private Color _barOnFish = new Color32(0x8E, 0xE0, 0x5A, 0xFF);
+        [SerializeField] private Color _barOffFish = new Color(0x8E / 255f, 0xE0 / 255f, 0x5A / 255f, 0.55f);
+        [SerializeField, Tooltip("게이지 채움 (회색조, 9-slice 2)")] private Sprite _gaugeFill;
+        [SerializeField] private Color _gaugeLow = new Color32(0xE0, 0x60, 0x3A, 0xFF);
+        [SerializeField] private Color _gaugeHigh = new Color32(0x8E, 0xE0, 0x5A, 0xFF);
+        [SerializeField, Tooltip("게이지를 이보다 낮게 그리지 않음 (9-slice가 찌그러지지 않게)")] private int _gaugeMinHeight = 4;
+        [SerializeField, Tooltip("물고기 표시 (물고기 색을 곱함)")] private Sprite _fish;
+        [SerializeField, Tooltip("물고기 표시의 크림 링 (색 안 곱함)")] private Sprite _fishRing;
+        [SerializeField] private Vector2Int _fishSize = new Vector2Int(22, 14);
+
+        [Header("패널 위치 (캐릭터 옆)")]
+        [SerializeField, Tooltip("캐릭터 가운데에서 패널 가까운 변까지")] private int _playerGap = 36;
+        [SerializeField, Tooltip("카메라를 당겨 캐릭터가 클 때 캐릭터 옆면에서 띄울 거리")] private int _playerClearance = 8;
+        [SerializeField, Tooltip("화면 가장자리·퀵슬롯 바에서 최소 거리")] private int _screenMargin = 8;
+
+        [Header("안내판")]
+        [SerializeField, Tooltip("바탕 (confirm_ui/confirm_panel.png, 9-slice 8)")] private Sprite _hintPanel;
+        [SerializeField] private Sprite _scrollIcon;
+        [SerializeField] private Vector2Int _hintSize = new Vector2Int(148, 36);
+        [SerializeField, Tooltip("패널 위에서 띄움")] private int _hintGap = 4;
+        [SerializeField] private int _hintIconX = 8;
+        [SerializeField] private int _hintTextX = 24;
+        [SerializeField, Tooltip("두 줄 사이를 글꼴 기본 줄 높이에서 더하거나 뺄 px")] private int _hintLineSpacing = -2;
+        [SerializeField] private UiTextStyle _hintStyle = UiTextStyle.Body;
+
+        [Header("입질 느낌표")]
+        [SerializeField] private Sprite _biteMark;
+        [SerializeField] private Sprite _biteMarkFlash;
+        [SerializeField, Tooltip("한 번 튈 때마다 깜빡임 그림과 번갈아 보이기")] private bool _biteFlash = true;
+        [SerializeField] private Vector2Int _biteSize = new Vector2Int(13, 27);
+        [SerializeField, Tooltip("머리 위 점에서 띄움")] private int _biteLift = 4;
+        [SerializeField, Tooltip("튀는 높이 (정수 px로만 움직임)")] private int _biteBouncePx = 4;
+        [SerializeField, Min(0f), Tooltip("한 번 튀는 시간(초)")] private float _biteBounceSeconds = 0.31f;
+
+        public Sprite Panel => _panel;
+        public Vector2Int PanelSize => _panelSize;
+        public RectInt Track => _track;
+        public RectInt Gauge => _gauge;
+        public Sprite CatchBar => _catchBar;
+        public Color BarOnFish => _barOnFish;
+        public Color BarOffFish => _barOffFish;
+        public Sprite GaugeFill => _gaugeFill;
+        public Color GaugeLow => _gaugeLow;
+        public Color GaugeHigh => _gaugeHigh;
+        public int GaugeMinHeight => _gaugeMinHeight;
+        public Sprite Fish => _fish;
+        public Sprite FishRing => _fishRing;
+        public Vector2Int FishSize => _fishSize;
+        public int PlayerGap => _playerGap;
+        public int PlayerClearance => _playerClearance;
+        public int ScreenMargin => _screenMargin;
+        public Sprite HintPanel => _hintPanel;
+        public Sprite ScrollIcon => _scrollIcon;
+        public Vector2Int HintSize => _hintSize;
+        public int HintGap => _hintGap;
+        public int HintIconX => _hintIconX;
+        public int HintTextX => _hintTextX;
+        public int HintLineSpacing => _hintLineSpacing;
+        public UiTextStyle HintStyle => _hintStyle;
+        public Sprite BiteMark => _biteMark;
+        public Sprite BiteMarkFlash => _biteMarkFlash;
+        public bool BiteFlash => _biteFlash;
+        public Vector2Int BiteSize => _biteSize;
+        public int BiteLift => _biteLift;
+        public int BiteBouncePx => _biteBouncePx;
+        public float BiteBounceSeconds => _biteBounceSeconds;
+
+        /// <summary>에디터 도구가 비어 있는 스프라이트만 채울 때. load는 파일 이름 → 스프라이트.</summary>
+        public void FillSprites(Func<string, Sprite> load, Sprite hintPanel)
+        {
+            if (_panel == null) _panel = load("fishing_panel");
+            if (_catchBar == null) _catchBar = load("fishing_catchbar");
+            if (_gaugeFill == null) _gaugeFill = load("fishing_gauge_fill");
+            if (_fish == null) _fish = load("fishing_fish");
+            if (_fishRing == null) _fishRing = load("fishing_fish_ring");
+            if (_scrollIcon == null) _scrollIcon = load("icon_scroll");
+            if (_biteMark == null) _biteMark = load("bite_mark");
+            if (_biteMarkFlash == null) _biteMarkFlash = load("bite_mark_flash");
+            if (_hintPanel == null) _hintPanel = hintPanel;
+        }
+    }
 }

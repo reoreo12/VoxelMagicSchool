@@ -5623,6 +5623,7 @@ GameObject:
   - component: {fileID: 666342027}
   - component: {fileID: 666342026}
   - component: {fileID: 666342025}
+  - component: {fileID: 666342028}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -5918,6 +5919,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _drawing: {fileID: 666342024}
+--- !u!114 &666342028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666342008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4becce7458c8d0243bb633972d7e7535, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _driver: {fileID: 732557707}
+  _centerHeight: 0.85
+  _headHeight: 1.7
+  _halfWidth: 0.55
 --- !u!1 &673581847
 GameObject:
   m_ObjectHideFlags: 0
@@ -6834,7 +6851,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &830852052
 Transform:
   m_ObjectHideFlags: 0
@@ -12812,7 +12829,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1670717225
 RectTransform:
   m_ObjectHideFlags: 0
@@ -13993,6 +14010,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 839021645998574344, guid: b598599f509ced94f991305da8afb2b3, type: 3}
+      propertyPath: m_lineSpacing
+      value: -16.666666
+      objectReference: {fileID: 0}
     - target: {fileID: 1163420407117193739, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 390
@@ -14084,6 +14105,10 @@ PrefabInstance:
     - target: {fileID: 1824146402278017138, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -179
+      objectReference: {fileID: 0}
+    - target: {fileID: 2714186809998466224, guid: b598599f509ced94f991305da8afb2b3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 2943056223449182722, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_Pivot.x
@@ -14204,6 +14229,18 @@ PrefabInstance:
     - target: {fileID: 8931488758414173334, guid: b598599f509ced94f991305da8afb2b3, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 9006779693940005653, guid: b598599f509ced94f991305da8afb2b3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 9006779693940005653, guid: b598599f509ced94f991305da8afb2b3, type: 3}
+      propertyPath: m_VerticalAlignment
+      value: 256
+      objectReference: {fileID: 0}
+    - target: {fileID: 9006779693940005653, guid: b598599f509ced94f991305da8afb2b3, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

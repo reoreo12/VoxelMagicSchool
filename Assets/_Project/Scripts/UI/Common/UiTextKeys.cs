@@ -133,5 +133,7 @@ namespace VoxelMagic.UI
         public const string SlotSeedHours = "ui.slot.seedHours";
         /// <summary>"{0} · 물 주고 다음 날 아침" — 다음 날 하루 시작에 자라는 씨앗 툴팁</summary>
         public const string SlotSeedNextDay = "ui.slot.seedNextDay";
+        /// <summary>낚시 미니게임 안내판 두 줄 (15-4)</summary>
+        public const string FishingHint = "ui.fishing.hint";
     }
 }

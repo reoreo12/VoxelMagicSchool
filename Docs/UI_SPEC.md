@@ -637,3 +637,49 @@ Claude의 권고(**[잠정]**, 사용자 확인 전):
 - 위치: 대상 표시 위치 → 화면 1px 단위(가상 px로 반올림하면 움직일 때 배율만큼 뛰어 흔들림, 2026-12-17 고침), 카메라가 움직인 뒤(캔버스 그리기 직전) 계산, 4px 위로 띄움, 화면 밖이면 가장자리 4px 안쪽으로. 나타날 때 2px 아래에서 0.12초 동안 올라옴. 값은 테마 `Prompt`.
 - `UI_Root`(HudDynamic 층)에 있어 다른 UI와 같은 정수 배율·폰트를 쓴다. 3D 씬 3곳(굴·농장·뒷산)의 예전 상자는 지웠고, 복도도 같은 창구로 보낸다(복도의 지금 문은 다가가면 바로 이동이라 안내가 뜨는 대상이 없음).
 
+## 15. 낚시 미니게임 · 입질 느낌표 [2026-12-22 제작, 사용자 확정 설계]
+그림·치수 기준은 `Art/UI/fishing_ui/README.md`. 낚시 규칙(`FishingSession`·`FishingMinigame`)은 바꾸지 않고 값만 읽는다. 숫자는 가상 px.
+
+### 15-1. 구성
+| 무엇 | 어디 | 하는 일 |
+|---|---|---|
+| `FishingAnchor` (새로) | Core/Fishing | 화면 표시용 위치 창구: 캐릭터 중심·머리 위 점·반폭(m)·찌 위치. 규칙은 없음. UI는 Gameplay를 참조할 수 없어서 `PromptChannel`처럼 Core를 거친다. `GameContext.FishingAnchor` |
+| `FishingAnchorSource` (새로) | Gameplay/Fishing, `Player`에 붙임 | 매 프레임 캐릭터·찌 위치를 창구에 쓴다. 중심 높이·머리 높이·반폭은 인스펙터 값 |
+| `FishingMinigameHud` (새로) | UI/Fishing, `HUD_FishingMinigame` 프리팹 | 패널·잡기 바·물고기·게이지·안내판. `ThemedWidget` |
+| `BiteMarkHud` (새로) | UI/Fishing, `HUD_BiteMark` 프리팹 | 머리 위 느낌표 |
+| `FishingValues` (새로) | `UiTheme.Fishing` | 스프라이트·크기·간격·색·튀기 값 |
+| `UiHudFishingBuilder` (새로) | Tools/Editor/UI | 메뉴 `VoxelMagic/UI/HUD 만들기/낚시 (미니게임·입질)`. 프리팹 두 개를 만들어 `UI_Root`의 HudDynamic에 넣음 |
+
+- 새 이름을 쓰는 이유: 예전 `FishingMinigameView`·`BiteIndicator`는 `UI_Root`가 없는 `Prototype_FarmFishing` 씬이 아직 쓴다. 획득 창·확인 창 때처럼 그 씬용 예비로 남기고 첫 줄 주석에 적는다.
+- `FarmPond` 씬: `HUDCanvas/FishingMinigame` 오브젝트를 끄고, `Player/BiteIndicator`(3D 큐브)도 끈다. 지우지 않는다.
+
+### 15-2. 패널 (58×196)
+- `fishing_panel` 위에 Track(8, 12, 24×172)과 Gauge(40, 8, 10×180). 바탕 그림은 패널에 이미 있어 두 부모에는 Image가 없다.
+- 잡기 바: Sliced, 아래·위 끝을 정수 px로 반올림. 겹침 `#8EE05A` α1.0 / 벗어남 α0.55.
+- 물고기: 22×14, `FishDefinition.IconColor`를 곱하고, 크림 링은 자식으로 색을 곱하지 않음. 세로 위치는 정수 px. 위치 0·1에서는 그림 절반(7px)이 Track 밖으로 나가 틀을 덮으므로, 그림만 Track 안쪽으로 멈춘다(판정은 그대로).
+- 게이지: Sliced, 높이 정수 px, 낮음 `#E0603A` → 높음 `#8EE05A`. 4px보다 낮으면 9-slice가 찌그러지므로 최소 4px로 그린다.
+
+### 15-3. 패널 위치 (캐릭터 옆, README "패널 위치")
+- 기본은 캐릭터 오른쪽. 미니게임이 **시작되는 순간** 찌가 화면에서 캐릭터보다 오른쪽이면 왼쪽. 끝날 때까지 좌우를 바꾸지 않는다.
+- 캐릭터 중심 → 패널 가까운 변 = `max(36, 캐릭터 화면 반폭 + 8)`. 기본 줌(거리 10)에서는 반폭이 약 27이라 36, 가장 가까운 줌(4)에서는 약 75.
+- 패널 세로 가운데 = 캐릭터 중심. 화면 가장자리 8 안쪽, 아래는 퀵슬롯 바 위 8(바 윗변 54 → 패널 아래 변 62 이상). 1080p에서 패널+안내판 높이는 236이라 가상 높이 540 안에 들어간다.
+- 카메라가 움직인 뒤(`Canvas.willRenderCanvases`) 계산하고 화면 1px 단위로 맞춘다. 상호작용 안내와 같은 계산이라 공용 도우미 `HudScreenAnchor`로 빼서 셋이 같이 쓴다(상호작용 안내의 동작은 그대로).
+
+### 15-4. 안내판 (148×36)
+- `confirm_panel`(9-slice 8) + `icon_scroll` + 갈무리11 12px 두 줄 "스크롤로 바를 움직여 / 물고기를 잡아라!". 문구 키 `ui.fishing.hint`.
+- 패널 위 4. 패널이 오른쪽이면 안내판 왼쪽 변 = 패널 왼쪽 변(오른쪽으로 펼침), 왼쪽이면 오른쪽 변끼리 맞춰 왼쪽으로 펼침. 미리보기 그림은 가운데 가깝게 놓여 있지만 README 글을 따른다.
+- 화면 밖으로 나가면 패널과 함께 밀어 넣는다.
+- 두 줄 사이는 글꼴 기본 줄 높이에서 2 줄임(`HintLineSpacing` −2). 그대로 두면 글자가 테두리에 바짝 붙는다.
+
+### 15-5. 입질 느낌표 (13×27)
+- `Biting` 동안만, 머리 위 점에서 4 위에 그림 아래 끝 가운데. 위치 계산은 15-3과 같은 도우미.
+- 통통 튀기: 높이 0 → 4 → 0 가상 px을 정수로만 옮긴다. 한 번에 약 0.31초(지금 속도와 같음), 크기는 바꾸지 않음.
+- `bite_mark_flash`는 한 번 튈 때마다 번갈아 보여 준다. 테마에서 끌 수 있다.
+- 낚시 중에는 상호작용 안내가 꺼지므로 겹치지 않는다.
+
+### 15-6. 임포트 규칙
+`UiImportRuleApplier` 기본 규칙과 `UiImportRules.asset`에 추가: `fishing_ui/fishing_catchbar.png` 4/4/4/4, `fishing_ui/fishing_gauge_fill.png` 2/2/2/2. 나머지는 경계 없음(공통 값 Point·압축 없음·PPU 16·Full Rect만). 낚시 빌더는 `ApplyAll("fishing_ui")`로 이 폴더에만 규칙을 적용해 다른 그림 설정을 바꾸지 않는다.
+
+### 15-7. 만드는 순서와 확인
+1. 임포트 규칙·테마 값·문구 키 → 2. 창구와 `HudScreenAnchor` → 3. HUD 두 개와 빌더 → 4. `FarmPond` 씬 연결, 예전 것 끄기.
+확인: 플레이 캡처로 찌가 왼쪽·오른쪽일 때, 가장 가까운·먼 줌, 화면 가장자리, 1080p·1440p, 게이지 낮음·높음, 물고기 4종 색, 상호작용 안내가 전과 같은지. EditMode 테스트에 위치 계산(좌우 고르기·밀어 넣기)을 추가한다.
