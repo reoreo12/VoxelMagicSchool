@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 2026-12-22 — 검은 무 씨앗 새 FBX 적용
+- 3D 쪽에서 다시 만든 `Black_Radish_Seed.fbx`·`_Wet.fbx`(한 알 6×4×4칸, 0.16 × 0.11 × 0.11 m, 젖은 것은 물방울 2칸 더)를 `Seed_BlackRadish`의 심음·물 줌 모양에 연결 → 공용 새싹 대신 씨앗 한 알, 물 주면 젖은 씨앗. 획득 창도 이 모양. 임포트 설정은 그대로 유지됨
+- 확인(플레이 모드, FarmPond): 마른 씨앗·젖은 씨앗(젖은 흙 위) 화면 확인
+
 ## 2026-12-22 — 물고기·농작물 FBX 2단계: 작물 단계별 모델 (브랜치 `feature/farm-fishing`)
 - `SeedDefinition`에 FBX 모양 칸 4개(`ItemModel`): 심은 씨앗 `_plantedModel`(인벤토리·획득 창도 이 모양), 물 준 씨앗 `_wateredModel`, 다 자람 `_grownModel`, 뽑는 순간 `_revealModel`(3단계용). 칸이 비면 옛 `_sproutPrefab`/`_grownPrefab`. `SeedDefinition`·`ProduceDefinition`도 `IHasItemModel`(수확물 `_model`)
 - `CropView`: 상태에 맞는 모양(다 자람 → 물 줌 → 심음)을 `Visual` 그릇 아래 바닥 맞춤으로 둠. 자라는 크기 연출은 그릇에만 걸려 모양 크기·회전은 유지. 물 주면(`PlotChanged`) 젖은 씨앗으로 바뀜(연출 없음), 젖은 흙은 기존 `FarmSoilView`

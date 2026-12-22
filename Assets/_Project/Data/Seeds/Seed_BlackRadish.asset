@@ -26,14 +26,14 @@ MonoBehaviour:
   _footprint: {x: 1, y: 1}
   _growHours: 3
   _plantedModel:
-    _mesh: {fileID: 0}
-    _material: {fileID: 0}
+    _mesh: {fileID: -3347895433904053516, guid: 37ed66566e0d8db40ae1d33f221de57c, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
     _scale: {x: 1, y: 1, z: 1}
     _rotation: {x: -90, y: 0, z: 0}
     _sink: 0
   _wateredModel:
-    _mesh: {fileID: 0}
-    _material: {fileID: 0}
+    _mesh: {fileID: 2748120807943615124, guid: 63a4bf55abce4ca4cbc21a38363695df, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
     _scale: {x: 1, y: 1, z: 1}
     _rotation: {x: -90, y: 0, z: 0}
     _sink: 0
