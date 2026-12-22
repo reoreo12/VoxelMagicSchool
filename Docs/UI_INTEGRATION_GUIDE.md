@@ -75,7 +75,8 @@ GameBootstrap (씬마다, Gameplay)
 | 입력 | 1~5 키·클릭·퀵슬롯 위 휠 = 칸 선택(휠은 끝 칸에서 멈춤, 돌아 넘어가지 않음). 칸에 마우스를 올리면 아이템 이름 툴팁(공용 `UiTooltipView`, `Show(..., above: true, centered: true)`, 칸 위 가운데). 게임 화면 위 휠 = 카메라 줌(`HudState.IsPointerOverScrollHud`로 구분, `GameInputReader`) |
 | 치트 (에디터·개발 빌드만, 2026-11-25) | 칸 **우클릭** = 개수와 상관없이 그 칸 통째로 버리기(`Inventory.DiscardSlot` + 토스트). `QuickSlotView.Setup(index, onClick, onRightClick)`, 정식 빌드에서는 우클릭을 연결하지 않음. 안내는 `ControlsHintView` 맨 아래 한 줄(`GameTexts.CheatDiscardHint`, 개발 빌드만). 정식 버리기 UI는 [미정] |
 | UI 코드 | `UI/HUD/QuickSlotBarView.cs`, `QuickSlotView.cs`. 테마 `Quick Slots` |
-| 채집 재료 아이콘 (2026-11-26) | 12종 `Art/UI/item_icons/gather/item_Gather_*.png`(16×16, 진갈색 #2B1D22 1px 외곽선, 지팡이 아이콘과 같은 규칙, Point·무압축·PPU 16)이 재료의 `Icon`에 연결됨 → 퀵슬롯에 바로 보임. FBX에서 굽는 메뉴 `VoxelMagic/뒷산/채집 재료 아이콘 굽기`(설정 `Data/Tools/GatherIconSettings`: 각도·조명·색 수·덮임 기준), 확인용 8배 시트 `gather/_preview/`. 산삼은 뿌리까지 있는 획득 모델로 찍음. **인벤토리 창 칸(`InventorySlotView`)과 획득 팝업(`AcquisitionPopup`)은 아직 `Icon`을 안 쓰고 색만 칠함** → UI 작업에서 연결 |
+| 채집 재료 아이콘 (2026-11-26) | 12종 `Art/UI/item_icons/gather/item_Gather_*.png`(16×16, 진갈색 #2B1D22 1px 외곽선, 지팡이 아이콘과 같은 규칙, Point·무압축·PPU 16)이 재료의 `Icon`에 연결됨 → 퀵슬롯에 바로 보임. FBX에서 굽는 메뉴 `VoxelMagic/뒷산/채집 재료 아이콘 굽기`(도구 `ItemIconBaker`, 설정 `Data/Tools/GatherIconSettings`: 각도·조명·색 수·덮임 기준), 확인용 8배 시트 `gather/_preview/`. 산삼은 뿌리까지 있는 획득 모델로 찍음. **인벤토리 창 칸(`InventorySlotView`)과 획득 팝업(`AcquisitionPopup`)은 아직 `Icon`을 안 쓰고 색만 칠함** → UI 작업에서 연결 |
+| 씨앗·농작물·물고기 아이콘 (2026-12-22) | 10종 `Art/UI/item_icons/farm_fish/item_*.png`(채집 재료 아이콘과 같은 규칙)이 각 아이템 `Icon`에 연결됨 → 퀵슬롯에 바로 보임. 굽기 도구는 `Editor/ItemIconBaker`(옛 `GatherIconBaker`)로, `IHasItemModel` 모양이 있는 아이템이면 굽는다. 메뉴 `VoxelMagic/농사·낚시/씨앗·농작물·물고기 아이콘 굽기`, 확인 시트 `farm_fish/_preview/`. 씨앗 아이콘은 심은 모양(씨앗·순). 벼·고구마 수확물은 임시(단일 모델이 오면 다시 굽기). 색만 칠하는 `InventorySlotView`·`AcquisitionPopup`은 여전히 `Icon` 미사용 |
 | 남은 일 | 확장 인벤토리(가방, 7-4): 패널·칸 그림 없음, [미정] 많음 |
 
 ### 2-6. 책(메뉴) 화면

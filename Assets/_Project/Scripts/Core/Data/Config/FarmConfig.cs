@@ -20,7 +20,14 @@ namespace VoxelMagic.Core
         [SerializeField, Range(0.1f, 1f)] private float _pullPopStartScale = 0.8f;
         [Tooltip("튀는 데 걸리는 시간(실제 초)")]
         [SerializeField, Min(0f)] private float _pullPopSeconds = 0.15f;
+        [Header("작물 대상 찾기 (물 주기·수확)")]
+        [Tooltip("플레이어가 바라보는 쪽으로 이 거리(m)까지 작물을 찾는다. 심기는 그대로 바로 앞 칸")]
+        [SerializeField, Min(0.1f)] private float _cropReachDistance = 1.6f;
+        [Tooltip("바라보는 선에서 옆으로 이 거리(m)까지 봐 준다 (조금 비스듬히 서도 잡히게)")]
+        [SerializeField, Min(0f)] private float _cropReachSideTolerance = 0.3f;
 
+        public float CropReachDistance => _cropReachDistance;
+        public float CropReachSideTolerance => _cropReachSideTolerance;
         public float SoilSurfaceHeight => _soilSurfaceHeight;
         public float PullRevealSeconds => _pullRevealSeconds;
         public float PullPopStartScale => _pullPopStartScale;

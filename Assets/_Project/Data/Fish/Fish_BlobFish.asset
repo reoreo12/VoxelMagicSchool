@@ -17,7 +17,7 @@ MonoBehaviour:
   _description: "\uB208\uC774 \uCD08\uB871\uCD08\uB871\uD55C \uB9D0\uB791\uD55C \uBE14\uB86D\uD53C\uC26C.
     \uC5F0\uBABB\uC5D0 \uC65C \uC0AC\uB294\uC9C0\uB294 \uC544\uBB34\uB3C4 \uBAA8\uB978\uB2E4."
   _iconColor: {r: 1, g: 0.65, b: 0.75, a: 1}
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 1654c10854729c34792a2114676ce950, type: 3}
   _maxStack: 99
   _creatureNote: "\uBE14\uB86D\uD53C\uC26C \uB208\uC744 \uBD10\u2026 \uCD08\uB871\uCD08\uB871\uD558\uC9C0?
     \uC2DC\uD5D8 \uB0A0 \uB124 \uB208\uB3C4 \uC774\uB798\uC57C \uD574."

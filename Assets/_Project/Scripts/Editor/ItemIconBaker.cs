@@ -1,4 +1,4 @@
-// 채집 재료 FBX를 촬영해 지팡이 아이콘과 같은 16×16 도트 아이콘(1px 진갈색 외곽선)으로 굽고, 재료 데이터의 아이콘 칸에 연결한다.
+// 아이템 FBX 모양(IHasItemModel: 채집 재료·씨앗·농작물·물고기)을 촬영해 지팡이 아이콘과 같은 16×16 도트 아이콘(1px 진갈색 외곽선)으로 굽고 아이콘 칸에 연결한다.
 // 메시를 코드로 직접 그린 뒤(GPU 미사용), 칸마다 덮인 비율로 칠할지 정하고 색 수를 줄인다. 모양이 바뀌면 메뉴로 다시 굽는다.
 using System.Collections.Generic;
 using System.IO;
@@ -8,34 +8,50 @@ using VoxelMagic.Core;
 
 namespace VoxelMagic.EditorTools
 {
-    public static class GatherIconBaker
+    public static class ItemIconBaker
     {
         private const string SettingsPath = "Assets/_Project/Data/Tools/GatherIconSettings.asset";
-        private const string MaterialFolder = "Assets/_Project/Data/Mountain/Gather";
+        private static readonly string[] GatherFolders = { "Assets/_Project/Data/Mountain/Gather" };
+        private static readonly string[] FarmFishFolders = { "Assets/_Project/Data/Seeds", "Assets/_Project/Data/Items", "Assets/_Project/Data/Fish" };
 
         [MenuItem("VoxelMagic/뒷산/채집 재료 아이콘 굽기")]
-        public static void BakeAll()
+        public static void BakeGather()
         {
             var settings = LoadSettings();
-            EnsureFolder(settings.OutputFolder + "/_preview");
-            // 1) 전부 그린다 (GPU·미리보기 씬을 쓰지 않음, 아래 '촬영' 참고).
-            var baked = new List<(GatherMaterialDefinition material, string path, Color32[] pixels)>();
-            foreach (var guid in AssetDatabase.FindAssets("t:GatherMaterialDefinition", new[] { MaterialFolder }))
+            BakeGroup(GatherFolders, settings.OutputFolder, "gather_icons_preview.png", "채집 재료", settings);
+        }
+
+        [MenuItem("VoxelMagic/농사·낚시/씨앗·농작물·물고기 아이콘 굽기")]
+        public static void BakeFarmFish()
+        {
+            var settings = LoadSettings();
+            BakeGroup(FarmFishFolders, settings.FarmFishOutputFolder, "farm_fish_icons_preview.png", "씨앗·농작물·물고기", settings);
+        }
+
+        private static void BakeGroup(string[] folders, string outputFolder, string previewName, string label, GatherIconSettings settings)
+        {
+            EnsureFolder(outputFolder + "/_preview");
+            // 1) 전부 그린다 (GPU·미리보기 씬을 쓰지 않음, 아래 '촬영' 참고). 모양이 없는 아이템(지팡이 등)은 건너뛴다.
+            var baked = new List<(ItemDefinition item, string path, Color32[] pixels)>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition", folders))
             {
-                var material = AssetDatabase.LoadAssetAtPath<GatherMaterialDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (material == null || material.WorldMaterial == null || material.WorldMesh == null) continue; // FBX 없는 임시 재료
-                baked.Add((material, $"{settings.OutputFolder}/item_{material.name}.png", Bake(material, settings)));
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (!(item is IHasItemModel model) || !HasShape(model)) continue;
+                baked.Add((item, $"{outputFolder}/item_{item.name}.png", Bake(model, settings)));
             }
 
             // 2) 파일로 쓰고 3) 한꺼번에 임포트·연결한다.
             foreach (var b in baked) Write(b.pixels, settings.IconSize, b.path);
-            string preview = WritePreview(baked.ConvertAll(b => b.pixels), settings);
+            string preview = WritePreview(baked.ConvertAll(b => b.pixels), settings, $"{outputFolder}/_preview/{previewName}");
             foreach (var b in baked) ImportIcon(b.path);
             if (preview != null) AssetDatabase.ImportAsset(preview);
-            foreach (var b in baked) Assign(b.material, b.path);
+            foreach (var b in baked) Assign(b.item, b.path);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[아이콘] 채집 재료 {baked.Count}종 아이콘을 {settings.OutputFolder}에 구움");
+            Debug.Log($"[아이콘] {label} {baked.Count}종 아이콘을 {outputFolder}에 구움");
         }
+
+        private static bool HasShape(IHasItemModel model)
+            => model.DisplayPrefab != null || (model.DisplayModel != null && model.DisplayModel.IsSet);
 
         // ---------- 촬영 (GPU 없이 삼각형을 직접 그림) ----------
         // 미리보기 렌더러(PreviewRenderUtility)는 이 프로젝트의 URP에서 에디터를 멈추게 해서, 메시를 코드로 직접 그린다.
@@ -48,10 +64,10 @@ namespace VoxelMagic.EditorTools
             public float Emission;
         }
 
-        private static Color32[] Bake(GatherMaterialDefinition material, GatherIconSettings s)
+        private static Color32[] Bake(IHasItemModel model, GatherIconSettings s)
         {
             int res = s.IconSize * s.Supersample;
-            var parts = CollectParts(material);
+            var parts = CollectParts(model);
             try
             {
                 var alpha = new float[res * res];
@@ -65,17 +81,19 @@ namespace VoxelMagic.EditorTools
             }
         }
 
-        // 산삼처럼 획득 모양이 따로 있으면 그 FBX를, 없으면 땅에 놓인 메시·머티리얼·회전을 쓴다.
-        private static List<Part> CollectParts(GatherMaterialDefinition material)
+        // 산삼처럼 획득 모양(프리팹)이 따로 있으면 그것을, 없으면 아이템 모양(메시·머티리얼·회전·크기)을 쓴다. 획득 창과 같은 순서.
+        private static List<Part> CollectParts(IHasItemModel item)
         {
             var parts = new List<Part>();
-            if (material.AcquireModel != null)
+            var model = item.DisplayModel;
+            var overrideMat = model != null ? model.Material : null;
+            if (item.DisplayPrefab != null)
             {
-                var root = material.AcquireModel.transform;
-                foreach (var filter in material.AcquireModel.GetComponentsInChildren<MeshFilter>(true))
+                var root = item.DisplayPrefab.transform;
+                foreach (var filter in item.DisplayPrefab.GetComponentsInChildren<MeshFilter>(true))
                 {
                     var renderer = filter.GetComponent<MeshRenderer>();
-                    var mat = material.WorldMaterial != null ? material.WorldMaterial : renderer.sharedMaterial;
+                    var mat = overrideMat != null ? overrideMat : renderer.sharedMaterial;
                     // 루트 위치는 빼고 회전·크기만 (원점 기준으로 그린다)
                     var matrix = Matrix4x4.TRS(Vector3.zero, root.rotation, root.lossyScale) * root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
                     parts.Add(MakePart(filter.sharedMesh, matrix, mat));
@@ -83,7 +101,7 @@ namespace VoxelMagic.EditorTools
             }
             else
             {
-                parts.Add(MakePart(material.WorldMesh, Matrix4x4.Rotate(material.WorldRotation), material.WorldMaterial));
+                parts.Add(MakePart(model.Mesh, Matrix4x4.TRS(Vector3.zero, model.Rotation, model.Scale), model.Material));
             }
             return parts;
         }
@@ -325,16 +343,16 @@ namespace VoxelMagic.EditorTools
             importer.SaveAndReimport();
         }
 
-        private static void Assign(GatherMaterialDefinition material, string path)
+        private static void Assign(ItemDefinition item, string path)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            var so = new SerializedObject(material);
+            var so = new SerializedObject(item);
             so.FindProperty("_icon").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // 한눈에 보는 확인용 시트: 크림 바탕에 아이콘을 8배로 늘어놓는다 (게임에서는 쓰지 않음).
-        private static string WritePreview(List<Color32[]> baked, GatherIconSettings s)
+        private static string WritePreview(List<Color32[]> baked, GatherIconSettings s, string path)
         {
             if (baked.Count == 0) return null;
             const int zoom = 8, gap = 2;
@@ -358,7 +376,6 @@ namespace VoxelMagic.EditorTools
                         sheet.SetPixel(ox + x * zoom + dx, oy + y * zoom + dy, p);
                 }
             }
-            string path = s.OutputFolder + "/_preview/gather_icons_preview.png";
             File.WriteAllBytes(path, sheet.EncodeToPNG());
             Object.DestroyImmediate(sheet);
             return path;

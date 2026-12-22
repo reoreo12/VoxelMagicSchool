@@ -115,6 +115,23 @@ namespace VoxelMagic.Tests
         }
 
         [Test]
+        public void 물_주기는_떨어진_작물_칸을_심기는_앞_칸을_대상으로_한다()
+        {
+            var wand = TestAssets.Wand();
+            var timed = new FarmGrid(6, new TimedGrowthRule());
+            timed.TryPlant(_riceSeed, new Vector2Int(0, 2), FarmFacing.Right, out _);
+            var service = new FarmService(timed, new Inventory(5), new FixedRandom(0.5f), new GameMessages());
+
+            var water = service.Resolve(new Vector2Int(0, 1), new Vector2Int(0, 2), wand, FarmFacing.Up, true);
+            Assert.AreEqual(FarmActionType.Water, water.Type);
+            Assert.AreEqual(new Vector2Int(0, 2), water.Origin);
+
+            var plant = service.Resolve(new Vector2Int(0, 1), new Vector2Int(0, 2), _potatoSeed, FarmFacing.Up, true);
+            Assert.AreEqual(FarmActionType.Plant, plant.Type);
+            Assert.AreEqual(1, plant.Origin.y, "심기는 떨어진 작물 칸이 아니라 앞 칸에서 시작");
+        }
+
+        [Test]
         public void 심은_방향은_저장하고_되살린다()
         {
             var balance = TestAssets.Create<GameBalanceConfig>(("_inventorySlotCount", 5));

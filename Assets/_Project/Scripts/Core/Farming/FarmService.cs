@@ -97,18 +97,24 @@ namespace VoxelMagic.Core
 
         /// <summary>그 칸을 대상으로 한 행동 (심기는 그 칸을 시작 칸으로, 돌리지 않음).</summary>
         public FarmAction Resolve(Vector2Int cell, ItemDefinition selected)
-            => Resolve(cell, selected, FarmFacing.Up, true, anchorAtCell: true);
+            => Resolve(cell, cell, selected, FarmFacing.Up, true, anchorAtCell: true);
 
         /// <summary>
         /// 플레이어 앞 칸(cell)을 대상으로 한 행동. 심기는 바라보는 방향(facing)으로 모양을 돌리고, 앞 칸에서 그 방향으로 펼친다
         /// (옆으로 넓으면 lateralPositive 쪽으로). 물 주기·뽑기는 앞 칸에 있는 작물 전체가 대상.
         /// </summary>
         public FarmAction Resolve(Vector2Int cell, ItemDefinition selected, FarmFacing facing, bool lateralPositive)
-            => Resolve(cell, selected, facing, lateralPositive, anchorAtCell: false);
+            => Resolve(cell, cell, selected, facing, lateralPositive, anchorAtCell: false);
 
-        private FarmAction Resolve(Vector2Int cell, ItemDefinition selected, FarmFacing facing, bool lateralPositive, bool anchorAtCell)
+        /// <summary>
+        /// 심기는 앞 칸(cell) 기준, 물 주기·수확은 cropCell(바라보는 쪽에서 찾은 작물 칸)에 있는 작물 기준.
+        /// </summary>
+        public FarmAction Resolve(Vector2Int cell, Vector2Int cropCell, ItemDefinition selected, FarmFacing facing, bool lateralPositive)
+            => Resolve(cell, cropCell, selected, facing, lateralPositive, anchorAtCell: false);
+
+        private FarmAction Resolve(Vector2Int cell, Vector2Int cropCell, ItemDefinition selected, FarmFacing facing, bool lateralPositive, bool anchorAtCell)
         {
-            var plot = Grid.GetPlotAt(cell);
+            var plot = Grid.GetPlotAt(cropCell);
 
             if (plot != null && plot.IsGrown)
             {

@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 FBX 4단계: 아이콘 굽기 + 작물 대상 찾기 넓힘 (브랜치 `feature/farm-fishing`)
+- 굽기 도구 `GatherIconBaker` → `Editor/ItemIconBaker`(이름·위치 바꿈): 채집 재료 형 대신 `IHasItemModel`로 모양을 읽음(획득 프리팹 → 아이템 모양 순, 회전·크기 포함). 새 메뉴 `VoxelMagic/농사·낚시/씨앗·농작물·물고기 아이콘 굽기` → `Art/UI/item_icons/farm_fish/item_*.png` 10종(씨앗 3·농작물 3·물고기 4)을 굽고 `Icon`에 연결, 확인 시트 `farm_fish/_preview/`. 채집 재료 메뉴는 그대로. 설정 `GatherIconSettings`에 `_farmFishOutputFolder` 추가(각도·색 등은 공용)
+- 벼·고구마 수확물 아이콘은 지금 전체 모델로 구운 임시 — 3D 쪽 단일 모델이 오면 메뉴로 다시 굽기
+- 작물 대상 찾기: 물 주기·수확(뽑기)은 선 칸의 바로 앞 칸이 아니라 **바라보는 쪽 1.6 m 안(옆 0.3 m 여유)에서 가장 가까운 작물**을 대상으로 함 → 작물에 바짝 붙지 않아도 안내가 뜸. 심기는 예전처럼 바로 앞 칸. 설정 `FarmConfig._cropReachDistance` 1.6·`_cropReachSideTolerance` 0.3, Core `FarmService.Resolve(앞 칸, 작물 칸, …)` 추가
+- 확인(플레이 모드, FarmPond, 자동 저장 끔): 다 자란 무 가운데에서 0.6~1.9 m·옆 0.35 m 떨어져 바라볼 때 모두 "뽑기", 등을 돌리면 없음, 1.7 m에서 화면에 안내 표시. 퀵슬롯에 씨앗 3종·금붕어 아이콘 표시. EditMode 334개 통과(새 테스트 1개)
+
 ## 2026-12-22 — 물고기·농작물 FBX 3단계: 괴물 고구마 뽑기 (브랜치 `feature/farm-fishing`)
 - 흙 속 작물(씨앗에 뽑기 모양 `_revealModel`이 있는 것 = 괴물 고구마)은 뽑기 1회 → **뽑는 중**: 잎 대신 뽑힌 고구마가 칸 가운데에 나타나 살짝 튐(0.8 → 1, 0.15초) → 표시 시간(1.2초, 실제 시간)이 지나면 자동으로 인벤토리 +1, 칸 비움, 획득 창. 수확량 1개(사용자 결정)
 - Core `FarmService`: `IsPulling`, `PullStarted`/`PullFinished`, `FinishPull()`. 뽑기 시작 때 인벤토리 자리 확인, 뽑는 중에는 작물이 다 자란 채 칸에 남아 이때 저장돼도 다시 뽑을 수 있음. 일반 작물 수확은 예전처럼 바로

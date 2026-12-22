@@ -1,4 +1,4 @@
-// 채집 재료 아이콘 굽기 설정: 아이콘 크기·촬영 각도·조명·축소 기준·색 수·외곽선 색. GatherIconBaker가 읽는다.
+// 아이템 아이콘 굽기 설정(채집 재료·씨앗·농작물·물고기 공용): 아이콘 크기·촬영 각도·조명·축소 기준·색 수·외곽선 색·출력 폴더. ItemIconBaker가 읽는다.
 using UnityEngine;
 
 namespace VoxelMagic.EditorTools
@@ -26,6 +26,8 @@ namespace VoxelMagic.EditorTools
         [Tooltip("외곽선 색 (지팡이 아이콘과 같은 진한 갈색)")]
         [SerializeField] private Color32 _outline = new Color32(43, 29, 34, 255);
         [SerializeField] private string _outputFolder = "Assets/_Project/Art/UI/item_icons/gather";
+        [Tooltip("씨앗·농작물·물고기 아이콘 출력 폴더")]
+        [SerializeField] private string _farmFishOutputFolder = "Assets/_Project/Art/UI/item_icons/farm_fish";
 
         public int IconSize => _iconSize;
         public int Margin => _margin;
@@ -38,6 +40,7 @@ namespace VoxelMagic.EditorTools
         public float Coverage => _coverage;
         public int Colors => _colors;
         public Color32 Outline => _outline;
+        public string FarmFishOutputFolder => _farmFishOutputFolder;
         public string OutputFolder => _outputFolder;
     }
 }
