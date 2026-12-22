@@ -1,5 +1,16 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 FBX 2단계: 작물 단계별 모델 (브랜치 `feature/farm-fishing`)
+- `SeedDefinition`에 FBX 모양 칸 4개(`ItemModel`): 심은 씨앗 `_plantedModel`(인벤토리·획득 창도 이 모양), 물 준 씨앗 `_wateredModel`, 다 자람 `_grownModel`, 뽑는 순간 `_revealModel`(3단계용). 칸이 비면 옛 `_sproutPrefab`/`_grownPrefab`. `SeedDefinition`·`ProduceDefinition`도 `IHasItemModel`(수확물 `_model`)
+- `CropView`: 상태에 맞는 모양(다 자람 → 물 줌 → 심음)을 `Visual` 그릇 아래 바닥 맞춤으로 둠. 자라는 크기 연출은 그릇에만 걸려 모양 크기·회전은 유지. 물 주면(`PlotChanged`) 젖은 씨앗으로 바뀜(연출 없음), 젖은 흙은 기존 `FarmSoilView`
+- 바닥 맞춤 공용 도우미 `Gameplay/Common/ItemModelPlacement`(채집 `GatherPickup`도 이것을 씀)
+- 흙 칸 윗면이 0.125 m라 벼 씨앗(두께 0.03 m)이 묻혀 안 보였음 → `FarmConfig._soilSurfaceHeight`(0.125) 높이에 FBX 모양을 올림(옛 프리팹은 그대로)
+- 데이터: 검은 무 — 심음·물 줌은 옛 공용 새싹(새 작은 씨앗 모델 대기), 다 자람 `Black_Radish` 0.65배·묻힘 0.05 / 벼 — `Straight_Rice_Seed`·`_Wet`, 다 자람 `Straight_Rice` 0.6배 / 괴물 고구마 — `Cutting`·`Cutting_Wet`, 다 자람 `Leaves`, 뽑기 `Monster_Sweet_Potato`(1개짜리 모델 오면 교체). 수확물 획득 창 모양: 무 `Black_Radish`, 벼·고구마는 전체 모델(임시)
+- 이름: `Seed_MonsterSweetPotato` → **괴물 고구마 순**, 설명 "잘라 심으면 아래에 괴물 고구마가 자라는 순. 물을 주면 다음 날 아침에 자란다."
+- 치트 패널 **씨앗** 탭(`Debug/SeedCheats`): 의뢰 없이 세이브 정의 목록의 씨앗을 +1/+5로 받음(칸 수·자라는 시간 함께 표시). 이를 위해 `GameBootstrap.Catalog`(읽기 전용)·`CheatTargets.Catalog` 추가
+- 검은 무 씨앗: 사용자 결정으로 새 FBX(씨앗 **1알**)가 올 때까지 옛 공용 새싹 유지
+- 확인(플레이 모드, FarmPond, 자동 저장 끔): 세 작물 심기·물 주기(젖은 흙 + 젖은 씨앗)·다 자람 모델 화면 확인, 치트 씨앗 탭으로 세 씨앗 받기, 수확물 3종·벼 씨앗·고구마 순 획득 창 모델 표시(무 씨앗은 모델 없어 아이콘). EditMode 333개 통과, 콘솔 오류 없음
+
 ## 2026-12-22 — 물고기·농작물 FBX 1단계: 공용 모델 데이터·획득 창·금붕어 (브랜치 `feature/farm-fishing`, `DESIGN_FISH_FARM_MODELS.md`)
 - 임포트: 물고기 4·농작물 10 FBX와 팔레트 2장을 채집 재료와 같은 규칙으로(`SETUP.md` 임포트 설정), 공용 머티리얼 `Fishing_Items/M_Fishing_Items`·`Farm_Crops/M_Farm_Crops`
 - Core `ItemModel`(메시·머티리얼·크기·회전 X −90·묻힘) + `IHasItemModel`(`DisplayModel`·`DisplayPrefab`). `FishDefinition`에 `_model` 칸, `GatherMaterialDefinition`은 기존 칸을 그대로 두고 인터페이스만 구현(저장된 값 유지)

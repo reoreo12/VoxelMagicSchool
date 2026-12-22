@@ -25,5 +25,29 @@ MonoBehaviour:
   _produce: {fileID: 11400000, guid: f54daa65141edd24fbfce8d988c4135f, type: 2}
   _footprint: {x: 1, y: 2}
   _growHours: 5
+  _plantedModel:
+    _mesh: {fileID: 7490766899732356371, guid: a3c84e6d23f2c4a4dad8831dfd643a20, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _wateredModel:
+    _mesh: {fileID: 4096196877184441224, guid: 597dda10c699dbd458f9287f52d499a5, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _grownModel:
+    _mesh: {fileID: -718742859756592183, guid: 55b45534fa604c641a5474d411e70477, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 0.6, y: 0.6, z: 0.6}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _revealModel:
+    _mesh: {fileID: 0}
+    _material: {fileID: 0}
+    _scale: {x: 0.6, y: 0.6, z: 0.6}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
   _sproutPrefab: {fileID: 8908149154171474695, guid: 9ea3c10ad46b7074ba312cf1258abc4d, type: 3}
   _grownPrefab: {fileID: 8769068875592492608, guid: 4ae0d5c199891b94cb4bbe5de29b58ca, type: 3}

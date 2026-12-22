@@ -42,6 +42,8 @@ namespace VoxelMagic.Gameplay
         [SerializeField] private PlayerInteractor _playerInteractor;
 
         public GameContext Context { get; private set; }
+        /// <summary>세이브가 쓰는 모든 아이템·의뢰 정의 목록 (치트 등 읽기 전용).</summary>
+        public DefinitionCatalog Catalog => _catalog;
 
         private TimeScaleDriver _timeScale;
 

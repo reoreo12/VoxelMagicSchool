@@ -25,3 +25,9 @@ MonoBehaviour:
   _sizeRangeCm:
     _min: 15
     _max: 30
+  _model:
+    _mesh: {fileID: 8324091468176655456, guid: befafd916251bc2429309184fd63ceff, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0

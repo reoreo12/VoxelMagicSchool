@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Seed_MonsterSweetPotato
   m_EditorClassIdentifier: 
   _id: monster_sweet_potato_seed
-  _displayName: "\uAD34\uBB3C \uACE0\uAD6C\uB9C8 \uC528\uC557"
-  _description: "\uAD34\uBB3C \uACE0\uAD6C\uB9C8\uAC00 \uB418\uB294 \uC528\uC557.
-    \uBB3C\uC744 \uC8FC\uBA74 \uB2E4\uC74C \uB0A0 \uC544\uCE68\uC5D0 \uC790\uB780\uB2E4."
+  _displayName: "\uAD34\uBB3C \uACE0\uAD6C\uB9C8 \uC21C"
+  _description: "\uC798\uB77C \uC2EC\uC73C\uBA74 \uC544\uB798\uC5D0 \uAD34\uBB3C
+    \uACE0\uAD6C\uB9C8\uAC00 \uC790\uB77C\uB294 \uC21C. \uBB3C\uC744 \uC8FC\uBA74
+    \uB2E4\uC74C \uB0A0 \uC544\uCE68\uC5D0 \uC790\uB780\uB2E4."
   _iconColor: {r: 0.75, g: 0.6, b: 0.4, a: 1}
   _icon: {fileID: 0}
   _maxStack: 20
@@ -25,5 +26,29 @@ MonoBehaviour:
   _produce: {fileID: 11400000, guid: 02c0b341ee8bc8542850b7fa15453862, type: 2}
   _footprint: {x: 2, y: 2}
   _growHours: 0
+  _plantedModel:
+    _mesh: {fileID: 5296477639327940261, guid: 4ddc3a299ab042540919d54c35dec14a, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _wateredModel:
+    _mesh: {fileID: 3538629927855157941, guid: 656f6fe28216be149a8aed3194a70a75, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _grownModel:
+    _mesh: {fileID: -1121662574167725273, guid: 60722d47a7d994d4b9ef5ef24acd38e6, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _revealModel:
+    _mesh: {fileID: -7238363010062545582, guid: c4d8d476a36dd8e4bae133320e9a58de, type: 3}
+    _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
   _sproutPrefab: {fileID: 8908149154171474695, guid: 9ea3c10ad46b7074ba312cf1258abc4d, type: 3}
   _grownPrefab: {fileID: 1385485634989354750, guid: 217bbd56257952e4a9de24f851581810, type: 3}

@@ -33,14 +33,8 @@ namespace VoxelMagic.Gameplay
 
             var mesh = material.WorldMesh;
             _itemFilter.sharedMesh = mesh;
-            var scale = material.WorldScale;
-            var rotation = material.WorldRotation;
-            var item = _itemFilter.transform;
-            item.localScale = scale;
-            item.localRotation = rotation;
             // 메시 바닥이 슬롯(지면)에 닿게 올린다.
-            float bottom = mesh != null ? LowestY(mesh.bounds, scale, rotation) : -scale.y * 0.5f;
-            item.localPosition = new Vector3(0f, -bottom, 0f);
+            ItemModelPlacement.Place(_itemFilter.transform, mesh, material.WorldScale, material.WorldRotation);
 
             ApplyLook(material);
         }
@@ -61,22 +55,6 @@ namespace VoxelMagic.Gameplay
             _block ??= new MaterialPropertyBlock();
             _block.SetColor(BaseColorId, material.IconColor);
             _itemRenderer.SetPropertyBlock(_block);
-        }
-
-        // 회전·크기를 적용한 메시 경계 상자의 가장 낮은 y (로컬 기준).
-        private static float LowestY(Bounds bounds, Vector3 scale, Quaternion rotation)
-        {
-            float lowest = float.MaxValue;
-            for (int i = 0; i < 8; i++)
-            {
-                var corner = new Vector3(
-                    (i & 1) == 0 ? bounds.min.x : bounds.max.x,
-                    (i & 2) == 0 ? bounds.min.y : bounds.max.y,
-                    (i & 4) == 0 ? bounds.min.z : bounds.max.z);
-                float y = (rotation * Vector3.Scale(corner, scale)).y;
-                if (y < lowest) lowest = y;
-            }
-            return lowest;
         }
 
         public override InteractionPrompt GetPrompt(in InteractionContext context)

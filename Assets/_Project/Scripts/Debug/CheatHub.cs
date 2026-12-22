@@ -13,6 +13,7 @@ namespace VoxelMagic.DebugTools
     public sealed class CheatTargets
     {
         public GameContext Context;
+        public DefinitionCatalog Catalog;
         public GameClock Clock;
         public DayFlow Days;
         public TimePause ScenePause;
@@ -56,6 +57,7 @@ namespace VoxelMagic.DebugTools
             DayStartCheats.Register(Panel, Overlay);
             RequestCheats.Register(Panel, Overlay);
             MapCheats.Register(Panel);
+            SeedCheats.Register(Panel);
             SpellCheats.Register(Panel, Overlay);
             TutoringCheats.Register(Panel, Overlay);
             CorridorCheats.Register(Panel, Overlay);
@@ -97,6 +99,7 @@ namespace VoxelMagic.DebugTools
             var context = _bootstrap != null ? _bootstrap.Context : null;
             var progress = context?.Progress ?? GameSession.Progress;
             _targets.Context = context;
+            _targets.Catalog = _bootstrap != null ? _bootstrap.Catalog : null;
             _targets.Clock = progress?.Clock;
             _targets.Days = progress?.Days;
             _targets.ScenePause = context?.Pause;

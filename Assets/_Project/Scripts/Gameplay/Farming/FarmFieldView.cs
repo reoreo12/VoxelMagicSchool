@@ -14,11 +14,13 @@ namespace VoxelMagic.Gameplay
         private readonly Dictionary<FarmPlot, CropView> _views = new Dictionary<FarmPlot, CropView>();
         private FarmGrid _grid;
         private float _growSeconds;
+        private float _soilHeight;
 
         public void Bind(GameContext context)
         {
             _grid = context.FarmGrid;
             _growSeconds = context.FarmConfig.GrowAnimationSeconds;
+            _soilHeight = context.FarmConfig.SoilSurfaceHeight;
             _grid.PlotAdded += OnPlotAdded;
             _grid.PlotChanged += OnPlotChanged;
             _grid.PlotRemoved += OnPlotRemoved;
@@ -47,14 +49,14 @@ namespace VoxelMagic.Gameplay
             go.transform.position = _field.AreaCenter(plot.Origin, plot.Size);
             go.transform.rotation = Quaternion.Euler(0f, FarmPlacement.Yaw(plot.Facing), 0f); // 심은 방향으로 모양을 돌림
             var view = go.AddComponent<CropView>();
-            view.Show(plot, _growSeconds, animate);
+            view.Show(plot, _growSeconds, animate, _soilHeight);
             _views.Add(plot, view);
         }
 
         private void OnPlotChanged(FarmPlot plot)
         {
             if (this == null) { OnDestroy(); return; }
-            if (_views.TryGetValue(plot, out var view)) view.Show(plot, _growSeconds, animate: plot.IsGrown);
+            if (_views.TryGetValue(plot, out var view)) view.Show(plot, _growSeconds, animate: plot.IsGrown, _soilHeight);
         }
 
         private void OnPlotRemoved(FarmPlot plot)
