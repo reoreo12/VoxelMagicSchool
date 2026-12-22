@@ -40,13 +40,13 @@ MonoBehaviour:
   _grownModel:
     _mesh: {fileID: -718742859756592183, guid: 55b45534fa604c641a5474d411e70477, type: 3}
     _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
-    _scale: {x: 0.6, y: 0.6, z: 0.6}
+    _scale: {x: 1, y: 1, z: 1}
     _rotation: {x: -90, y: 0, z: 0}
     _sink: 0
   _revealModel:
     _mesh: {fileID: 0}
     _material: {fileID: 0}
-    _scale: {x: 0.6, y: 0.6, z: 0.6}
+    _scale: {x: 1, y: 1, z: 1}
     _rotation: {x: -90, y: 0, z: 0}
     _sink: 0
   _sproutPrefab: {fileID: 8908149154171474695, guid: 9ea3c10ad46b7074ba312cf1258abc4d, type: 3}

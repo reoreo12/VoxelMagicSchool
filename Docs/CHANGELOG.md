@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 FBX 6단계: 0.0333 m 농작물 모델 연결 (브랜치 `feature/farm-fishing`, 결정 E)
+- 3D 쪽에서 농작물 FBX 9개를 복셀 한 칸 0.0333 m(맵의 절반)로 다시 내보내 덮어씀(.meta 그대로라 연결 유지) + 새 파일 2개 `Straight_Rice_Bundle`·`Monster_Sweet_Potato_Single`(임포트 설정은 다른 농작물 FBX와 같게: 애니메이션·카메라·조명 끔, 축 굽기 끔)
+- 데이터 크기를 모두 1배로(무 다 자람 0.65 → 1, 벼 다 자람 0.6 → 1). 무 묻힘 0.05는 유지
+- 괴물 고구마 뽑기 모양 → `Monster_Sweet_Potato_Single`(결정 A1). 수확물 획득 창 모양: 벼 → `Straight_Rice_Bundle`, 괴물 고구마 → `Monster_Sweet_Potato_Single`
+- 아이콘 다시 굽기(씨앗 3·농작물 3 바뀜, 물고기는 그대로). 벼·고구마 수확물 임시 아이콘 끝
+- 두 개짜리 `Monster_Sweet_Potato.fbx`(옛 0.0267 m)는 이제 어디서도 쓰지 않음 → 지울지 사용자 결정 대기
+- 확인(플레이 모드, FarmPond, 자동 저장 끔): 세 작물의 마른 씨앗·젖은 씨앗·다 자람 화면 확인, 괴물 고구마 뽑기 때 고구마 1개 표시(표시 시간을 잠시 늘려 확인 후 1.2로 되돌림) → 인벤토리 +1·칸 비움·뽑는 중 해제, 퀵슬롯에 새 고구마 아이콘
+
 ## 2026-12-22 — 물고기·농작물 FBX 4단계: 아이콘 굽기 + 작물 대상 찾기 넓힘 (브랜치 `feature/farm-fishing`)
 - 굽기 도구 `GatherIconBaker` → `Editor/ItemIconBaker`(이름·위치 바꿈): 채집 재료 형 대신 `IHasItemModel`로 모양을 읽음(획득 프리팹 → 아이템 모양 순, 회전·크기 포함). 새 메뉴 `VoxelMagic/농사·낚시/씨앗·농작물·물고기 아이콘 굽기` → `Art/UI/item_icons/farm_fish/item_*.png` 10종(씨앗 3·농작물 3·물고기 4)을 굽고 `Icon`에 연결, 확인 시트 `farm_fish/_preview/`. 채집 재료 메뉴는 그대로. 설정 `GatherIconSettings`에 `_farmFishOutputFolder` 추가(각도·색 등은 공용)
 - 벼·고구마 수확물 아이콘은 지금 전체 모델로 구운 임시 — 3D 쪽 단일 모델이 오면 메뉴로 다시 굽기

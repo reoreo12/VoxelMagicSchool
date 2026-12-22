@@ -45,7 +45,7 @@ MonoBehaviour:
     _rotation: {x: -90, y: 0, z: 0}
     _sink: 0
   _revealModel:
-    _mesh: {fileID: -7238363010062545582, guid: c4d8d476a36dd8e4bae133320e9a58de, type: 3}
+    _mesh: {fileID: 5600602273041879170, guid: 628ae4025c2f2c04fb72fcac080c02b2, type: 3}
     _material: {fileID: 2100000, guid: 02aa634d9a70bda4a90f404e5770319d, type: 2}
     _scale: {x: 1, y: 1, z: 1}
     _rotation: {x: -90, y: 0, z: 0}
