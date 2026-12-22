@@ -40,7 +40,79 @@ namespace VoxelMagic.EditorTools
         public float Coverage => _coverage;
         public int Colors => _colors;
         public Color32 Outline => _outline;
+        [Tooltip("아이템별 조정 (각도·덮임 기준·꼭 남길 색). 목록에 없는 아이템은 위 기본값")]
+        [SerializeField] private IconOverride[] _overrides = new IconOverride[0];
+
         public string FarmFishOutputFolder => _farmFishOutputFolder;
         public string OutputFolder => _outputFolder;
+
+        /// <summary>그 아이템의 조정 (없으면 null).</summary>
+        public IconOverride FindOverride(Object item)
+        {
+            if (item == null || _overrides == null) return null;
+            foreach (var o in _overrides) if (o != null && o.Item == item) return o;
+            return null;
+        }
+    }
+
+    /// <summary>아이템 하나의 아이콘 조정: 납작한 물고기를 옆·대각선으로 찍기, 눈처럼 작은 부분을 1px로라도 남기기, 가는 부분은 숨기고 손으로 덧칠.</summary>
+    [System.Serializable]
+    public sealed class IconOverride
+    {
+        [SerializeField] private Object _item;
+        [SerializeField] private bool _overrideAngle;
+        [SerializeField] private float _pitch = 10f;
+        [SerializeField] private float _yaw = 90f;
+        [Tooltip("화면 안에서 돌리는 각도(도). 길쭉한 것을 대각선으로 눕혀 칸을 더 쓰게")]
+        [SerializeField] private float _roll;
+        [Tooltip("0이면 기본 덮임 기준")]
+        [SerializeField, Range(0f, 0.95f)] private float _coverage;
+        [SerializeField] private KeepColor[] _keepColors = new KeepColor[0];
+        [Tooltip("켜면 모델 메시 공간(FBX 원래 축) 이 범위 안에 중심이 있는 면은 그리지 않는다. 아이콘 크기 맞춤에는 그대로 들어가 자리가 남는다 (그 자리에 덧칠 픽셀로 직접 그림)")]
+        [SerializeField] private bool _hideRegion;
+        [SerializeField] private Vector3 _hideMin = new Vector3(-1f, -1f, -1f);
+        [SerializeField] private Vector3 _hideMax = new Vector3(1f, 1f, 1f);
+        [Tooltip("다 구운 뒤 덧칠할 픽셀 (왼쪽 위가 0,0). 16칸에서 자동으로는 안 살아나는 가는 부분(메기 S자 수염 등)을 손으로 찍는다. 외곽선을 그린 뒤에 얹어 1px 그대로 남는다")]
+        [SerializeField] private PaintPixel[] _paint = new PaintPixel[0];
+
+        public Object Item => _item;
+        public bool OverrideAngle => _overrideAngle;
+        public float Pitch => _pitch;
+        public float Yaw => _yaw;
+        public float Roll => _roll;
+        public float Coverage => _coverage;
+        public KeepColor[] KeepColors => _keepColors ?? new KeepColor[0];
+        public PaintPixel[] Paint => _paint ?? new PaintPixel[0];
+
+        public bool Hides(Vector3 meshPoint)
+            => _hideRegion && meshPoint.x >= _hideMin.x && meshPoint.y >= _hideMin.y && meshPoint.z >= _hideMin.z
+               && meshPoint.x <= _hideMax.x && meshPoint.y <= _hideMax.y && meshPoint.z <= _hideMax.z;
+    }
+
+    /// <summary>아이콘 한 칸 덧칠 (왼쪽 위 기준 좌표).</summary>
+    [System.Serializable]
+    public sealed class PaintPixel
+    {
+        [SerializeField] private Vector2Int _pixel;
+        [SerializeField] private Color32 _color = new Color32(43, 29, 34, 255);
+
+        public Vector2Int Pixel => _pixel;
+        public Color32 Color => _color;
+    }
+
+    /// <summary>모델 팔레트에서 이 색(source)이 칸 안에 조금이라도(minCoverage) 보이면 그 칸을 output 색으로 꼭 칠한다. 색 줄이기에서 빠진다.</summary>
+    [System.Serializable]
+    public sealed class KeepColor
+    {
+        [SerializeField] private Color32 _source = new Color32(85, 60, 43, 255);
+        [SerializeField] private Color32 _output = new Color32(43, 29, 34, 255);
+        [SerializeField, Range(0.01f, 0.95f)] private float _minCoverage = 0.08f;
+        [Tooltip("켜면 가장 많이 덮인 칸 하나만 칠한다 (1px 콩눈)")]
+        [SerializeField] private bool _onePixel = true;
+
+        public Color32 Source => _source;
+        public Color32 Output => _output;
+        public float MinCoverage => _minCoverage;
+        public bool OnePixel => _onePixel;
     }
 }

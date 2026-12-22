@@ -37,7 +37,7 @@ namespace VoxelMagic.EditorTools
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 if (!(item is IHasItemModel model) || !HasShape(model)) continue;
-                baked.Add((item, $"{outputFolder}/item_{item.name}.png", Bake(model, settings)));
+                baked.Add((item, $"{outputFolder}/item_{item.name}.png", Bake(item, model, settings)));
             }
 
             // 2) 파일로 쓰고 3) 한꺼번에 임포트·연결한다.
@@ -64,16 +64,41 @@ namespace VoxelMagic.EditorTools
             public float Emission;
         }
 
-        private static Color32[] Bake(IHasItemModel model, GatherIconSettings s)
+        // 아이템별 조정(GatherIconSettings._overrides): 촬영 각도, 덮임 기준, 꼭 남길 색(눈·수염).
+        private struct Look
+        {
+            public float Pitch, Yaw, Roll, Coverage;
+            public KeepColor[] Keeps;
+            public IconOverride Override; // 숨길 범위·덧칠 (없으면 null)
+        }
+
+        private static Look LookFor(Object item, GatherIconSettings s)
+        {
+            var o = s.FindOverride(item);
+            return new Look
+            {
+                Pitch = o != null && o.OverrideAngle ? o.Pitch : s.Pitch,
+                Yaw = o != null && o.OverrideAngle ? o.Yaw : s.Yaw,
+                Roll = o != null && o.OverrideAngle ? o.Roll : 0f,
+                Coverage = o != null && o.Coverage > 0f ? o.Coverage : s.Coverage,
+                Keeps = o != null ? o.KeepColors : new KeepColor[0],
+                Override = o,
+            };
+        }
+
+        private static Color32[] Bake(Object item, IHasItemModel model, GatherIconSettings s)
         {
             int res = s.IconSize * s.Supersample;
+            var look = LookFor(item, s);
             var parts = CollectParts(model);
             try
             {
                 var alpha = new float[res * res];
                 var color = new Color[res * res];
-                Rasterize(parts, s, res, alpha, color);
-                return Pixelate(alpha, color, res, s);
+                var key = new int[res * res];
+                for (int i = 0; i < key.Length; i++) key[i] = -1;
+                Rasterize(parts, s, look, res, alpha, color, key);
+                return Pixelate(alpha, color, key, res, s, look);
             }
             finally
             {
@@ -126,9 +151,9 @@ namespace VoxelMagic.EditorTools
             return copy;
         }
 
-        private static void Rasterize(List<Part> parts, GatherIconSettings s, int res, float[] alpha, Color[] color)
+        private static void Rasterize(List<Part> parts, GatherIconSettings s, Look look, int res, float[] alpha, Color[] color, int[] key)
         {
-            var view = Quaternion.Inverse(Quaternion.Euler(s.Pitch, s.Yaw, 0f)); // 카메라가 +Z를 본다
+            var view = Quaternion.Inverse(Quaternion.Euler(look.Pitch, look.Yaw, look.Roll)); // 카메라가 +Z를 본다
             var light = -(Quaternion.Euler(s.LightEuler) * Vector3.forward);    // 표면에서 해 쪽
             float ambient = s.Ambient.grayscale;
 
@@ -179,6 +204,10 @@ namespace VoxelMagic.EditorTools
                             part.Matrix.MultiplyVector(raw[i2] - raw[i0])).normalized; // 유니티 RecalculateNormals와 같은 방향(바깥)
                         var uv = uvs.Length > 0 ? (uvs[i0] + uvs[i1] + uvs[i2]) / 3f : Vector2.zero;
                         var baseColor = part.Texture != null ? PalettePixel(part.Texture, uv) : Color.white;
+                        var meshCenter = (raw[i0] + raw[i1] + raw[i2]) / 3f;
+                        // 숨길 면: 그리지 않고 자리만 표시(Hidden) → 아이콘 크기 맞춤에만 들어감
+                        bool hidden = look.Override != null && look.Override.Hides(meshCenter);
+                        int keyId = hidden ? Hidden : KeyIndex(baseColor, look.Keeps);
                         float shade = ambient + s.LightIntensity * Mathf.Max(0f, Vector3.Dot(worldNormal, light));
                         var lit = baseColor * Mathf.Min(shade, 1.25f) + baseColor * part.Emission * 0.5f;
                         lit.r = Mathf.Clamp01(lit.r); lit.g = Mathf.Clamp01(lit.g); lit.b = Mathf.Clamp01(lit.b); lit.a = 1f;
@@ -195,14 +224,34 @@ namespace VoxelMagic.EditorTools
                             if (w0 < 0f || w1 < 0f || w2 < 0f) continue;
                             float z = w0 * a.z + w1 * b.z + w2 * c.z;
                             int index = y * res + x;
+                            if (hidden)
+                            {
+                                if (alpha[index] <= 0f) key[index] = Hidden;
+                                continue;
+                            }
                             if (z >= depth[index]) continue;
                             depth[index] = z;
                             alpha[index] = 1f;
                             color[index] = lit;
+                            key[index] = keyId;
                         }
                     }
                 }
             }
+        }
+
+        private const int Hidden = -2;
+
+        // 팔레트 원래 색이 '꼭 남길 색'과 같으면 그 번호 (없으면 -1). 내보내기 반올림 차이만 봐 준다.
+        private static int KeyIndex(Color c, KeepColor[] keeps)
+        {
+            for (int k = 0; k < keeps.Length; k++)
+            {
+                Color32 src = keeps[k].Source;
+                Color32 cc = c;
+                if (Mathf.Abs(cc.r - src.r) + Mathf.Abs(cc.g - src.g) + Mathf.Abs(cc.b - src.b) <= 9) return k;
+            }
+            return -1;
         }
 
         // 팔레트는 칸 하나가 한 색이라 이웃 칸과 섞지 않고 그 칸만 읽는다.
@@ -220,12 +269,12 @@ namespace VoxelMagic.EditorTools
         private static float Edge(Vector3 a, Vector3 b, Vector3 p) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 
         // ---------- 도트로 ----------
-        private static Color32[] Pixelate(float[] alpha, Color[] color, int res, GatherIconSettings s)
+        private static Color32[] Pixelate(float[] alpha, Color[] color, int[] key, int res, GatherIconSettings s, Look look)
         {
             int minX = res, minY = res, maxX = -1, maxY = -1;
             for (int i = 0; i < alpha.Length; i++)
             {
-                if (alpha[i] < 0.5f) continue;
+                if (alpha[i] < 0.5f && key[i] != Hidden) continue;
                 int x = i % res, y = i / res;
                 if (x < minX) minX = x; if (x > maxX) maxX = x;
                 if (y < minY) minY = y; if (y > maxY) maxY = y;
@@ -235,16 +284,20 @@ namespace VoxelMagic.EditorTools
             int inner = size - s.Margin * 2;
             var cells = new Color[inner * inner];
             var filled = new bool[inner * inner];
+            var kept = new bool[inner * inner]; // 꼭 남길 색으로 칠한 칸 (색 줄이기에서 뺌)
             if (maxX >= 0)
             {
                 // 모델을 감싸는 정사각형을 안쪽 칸 수로 나눠 칸마다 덮인 비율·평균 색
                 float side = Mathf.Max(maxX - minX + 1, maxY - minY + 1);
                 float cx = (minX + maxX + 1) * 0.5f, cy = (minY + maxY + 1) * 0.5f;
                 float x0 = cx - side * 0.5f, y0 = cy - side * 0.5f, step = side / inner;
+                int keys = look.Keeps.Length;
+                var keyFrac = new float[keys * inner * inner]; // 칸마다 꼭 남길 색이 덮은 비율
                 for (int gy = 0; gy < inner; gy++)
                 for (int gx = 0; gx < inner; gx++)
                 {
                     float sumA = 0f; var sumC = Color.clear; int count = 0;
+                    var keyCounts = new int[keys];
                     int sx0 = Mathf.FloorToInt(x0 + gx * step), sx1 = Mathf.CeilToInt(x0 + (gx + 1) * step);
                     int sy0 = Mathf.FloorToInt(y0 + gy * step), sy1 = Mathf.CeilToInt(y0 + (gy + 1) * step);
                     for (int sy = sy0; sy < sy1; sy++)
@@ -255,15 +308,40 @@ namespace VoxelMagic.EditorTools
                         float a = alpha[sy * res + sx];
                         sumA += a;
                         sumC += color[sy * res + sx] * a;
+                        int kid = key[sy * res + sx];
+                        if (a > 0f && kid >= 0) keyCounts[kid]++;
                     }
                     int index = gy * inner + gx;
-                    if (count == 0 || sumA / count < s.Coverage) continue;
+                    if (count == 0) continue;
+                    for (int k = 0; k < keys; k++) keyFrac[k * inner * inner + index] = (float)keyCounts[k] / count;
+                    if (sumA / count < look.Coverage) continue;
                     filled[index] = true;
                     cells[index] = sumC / sumA;
                 }
+
+                // 꼭 남길 색: 기준 이상 덮인 칸을 그 색으로 (앞 번호 우선). '한 칸만'이면 가장 많이 덮인 칸 하나 (1px 눈)
+                for (int k = 0; k < keys; k++)
+                {
+                    var keepColor = look.Keeps[k];
+                    int best = -1; float bestFrac = keepColor.MinCoverage;
+                    for (int index = 0; index < inner * inner; index++)
+                    {
+                        float frac = keyFrac[k * inner * inner + index];
+                        if (kept[index] || frac < keepColor.MinCoverage) continue;
+                        if (keepColor.OnePixel)
+                        {
+                            if (frac >= bestFrac) { bestFrac = frac; best = index; }
+                            continue;
+                        }
+                        filled[index] = true; kept[index] = true; cells[index] = (Color)keepColor.Output;
+                    }
+                    if (best >= 0) { filled[best] = true; kept[best] = true; cells[best] = (Color)keepColor.Output; }
+                }
             }
 
-            Quantize(cells, filled, s.Colors);
+            var quantizable = new bool[filled.Length];
+            for (int i = 0; i < filled.Length; i++) quantizable[i] = filled[i] && !kept[i];
+            Quantize(cells, quantizable, s.Colors);
 
             // 안쪽 칸을 가운데에 놓고, 비어 있는 칸 중 상하좌우에 칠한 칸이 있으면 외곽선
             var output = new Color32[size * size];
@@ -286,6 +364,13 @@ namespace VoxelMagic.EditorTools
                 bool edge = (x > 0 && solid[o - 1]) || (x < size - 1 && solid[o + 1]) || (y > 0 && solid[o - size]) || (y < size - 1 && solid[o + size]);
                 output[o] = edge ? s.Outline : new Color32(0, 0, 0, 0);
             }
+            // 손 덧칠 (왼쪽 위 기준 → 텍스처는 아래가 0). 외곽선 뒤에 얹어 1px 선 그대로 남김, 투명 색이면 지움
+            if (look.Override != null)
+                foreach (var p in look.Override.Paint)
+                {
+                    if (p.Pixel.x < 0 || p.Pixel.y < 0 || p.Pixel.x >= size || p.Pixel.y >= size) continue;
+                    output[(size - 1 - p.Pixel.y) * size + p.Pixel.x] = p.Color;
+                }
             return output;
         }
 

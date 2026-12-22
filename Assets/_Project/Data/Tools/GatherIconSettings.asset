@@ -26,3 +26,125 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4280425771
   _outputFolder: Assets/_Project/Art/UI/item_icons/gather
+  _farmFishOutputFolder: Assets/_Project/Art/UI/item_icons/farm_fish
+  _overrides:
+  - _item: {fileID: 11400000, guid: 2c3a7d50508108c4e954dc1963770b38, type: 2}
+    _overrideAngle: 1
+    _pitch: 35
+    _yaw: 0
+    _roll: -35
+    _coverage: 0
+    _keepColors:
+    - _source:
+        serializedVersion: 2
+        rgba: 4281023573
+      _output:
+        serializedVersion: 2
+        rgba: 4280425771
+      _minCoverage: 0.03
+      _onePixel: 1
+    _hideRegion: 1
+    _hideMin: {x: -1, y: -1, z: -1}
+    _hideMax: {x: -0.21, y: 1, z: 1}
+    _paint:
+    - _pixel: {x: 4, y: 10}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 3, y: 10}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 2, y: 9}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 1, y: 9}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 0, y: 10}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 5, y: 11}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 4, y: 12}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 3, y: 12}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 2, y: 11}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 1, y: 12}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+    - _pixel: {x: 0, y: 13}
+      _color:
+        serializedVersion: 2
+        rgba: 4281876298
+  - _item: {fileID: 11400000, guid: 22a9aaf902f918b46996f13b7ed2ff1b, type: 2}
+    _overrideAngle: 1
+    _pitch: 20
+    _yaw: -25
+    _roll: 0
+    _coverage: 0
+    _keepColors:
+    - _source:
+        serializedVersion: 2
+        rgba: 4281023573
+      _output:
+        serializedVersion: 2
+        rgba: 4280425771
+      _minCoverage: 0.03
+      _onePixel: 1
+    _hideRegion: 0
+    _hideMin: {x: -1, y: -1, z: -1}
+    _hideMax: {x: 1, y: 1, z: 1}
+    _paint: []
+  - _item: {fileID: 11400000, guid: 9f4912725cd0f3646b8270932485d9d5, type: 2}
+    _overrideAngle: 0
+    _pitch: 15
+    _yaw: 0
+    _roll: 0
+    _coverage: 0
+    _keepColors:
+    - _source:
+        serializedVersion: 2
+        rgba: 4281023573
+      _output:
+        serializedVersion: 2
+        rgba: 4280425771
+      _minCoverage: 0.03
+      _onePixel: 1
+    _hideRegion: 0
+    _hideMin: {x: -1, y: -1, z: -1}
+    _hideMax: {x: 1, y: 1, z: 1}
+    _paint: []
+  - _item: {fileID: 11400000, guid: 21ab2dbd710a5ec46bfc60bcd9939171, type: 2}
+    _overrideAngle: 0
+    _pitch: 15
+    _yaw: 0
+    _roll: 0
+    _coverage: 0
+    _keepColors:
+    - _source:
+        serializedVersion: 2
+        rgba: 4282268218
+      _output:
+        serializedVersion: 2
+        rgba: 4280425771
+      _minCoverage: 0.03
+      _onePixel: 1
+    _hideRegion: 0
+    _hideMin: {x: -1, y: -1, z: -1}
+    _hideMax: {x: 1, y: 1, z: 1}
+    _paint: []
