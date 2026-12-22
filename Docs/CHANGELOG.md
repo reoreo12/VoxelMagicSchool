@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2026-12-22 — 입질 물고기 그림자 (DESIGN_LOOKDEV 5-7)
+- `FishShadowView`(Gameplay/Fishing, 새로): 입질·미니게임 동안 찌를 문 물고기 그림자를 수면 위 0.01 m에 눕혀 표시. 머리는 물가 쪽, 꼬리는 입질 초당 6프레임·미니게임 4프레임, 페이드인 0.15초. 낚시 로직·`FishingDriver`·`PondArea`는 그대로
+- `fish_shadow_0~3.png` 임포트: Sprite, Point, 압축 없음, PPU 16, Pivot (0.5, 1)
+- `FarmPond.unity`: `Pond`에 `FishShadowView`, 자식 `FishShadow`(SpriteRenderer, 정렬 순서 1) 추가
+- 사용자 피드백 반영: 아래 물을 어둡게 곱하는 셰이더 `VoxelMagic/Sprite Shadow Multiply`와 `FishShadow.mat`으로 등쪽 줄을 없애고 밤에도 물보다 어둡게, 찌의 떨림은 따라가지 않고 꼬리 속도는 절반으로. 수면 반사를 그릴 때는 그림자를 뺌
+- 확인(플레이 모드): 16시·19시·22시, 물가 두 곳, 입질·미니게임 표시, 결과·취소 뒤 숨김
+
 ## 2026-12-22 — 물고기·농작물 5단계: 씨앗 툴팁에 자라는 시간 (결정 C)
 - `QuickSlotBarView`: 씨앗 칸에 마우스를 올리면 이름 뒤에 물 준 뒤 자라는 시간을 붙임 — `검은 무 씨앗 · 물 주고 3시간`, `꼿꼿한 벼 씨앗 · 물 주고 5시간`, `괴물 고구마 순 · 물 주고 다음 날 아침`. 숫자는 `SeedDefinition.GrowHours`, 0이면 다음 날 문구. 다른 아이템은 이름만(그대로)
 - 문구 키 `ui.slot.seedHours`(`{0} · 물 주고 {1}시간`)·`ui.slot.seedNextDay`(`{0} · 물 주고 다음 날 아침`) → `UiTextKeys`·`Texts_ko`
