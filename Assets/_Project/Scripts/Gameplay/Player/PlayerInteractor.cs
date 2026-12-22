@@ -24,8 +24,8 @@ namespace VoxelMagic.Gameplay
         {
             if (_context == null || _registry == null) return;
 
-            // 창·낚시·물 주기 동작·주문 시전 중에는 주변 상호작용 안내를 끈다.
-            if (_context.Screens.BlocksGameplay || _context.Fishing.IsBusy || _context.Farm.IsWatering || _context.SpellGate.IsCasting)
+            // 창·낚시·물 주기 동작·작물 뽑는 중·주문 시전 중에는 주변 상호작용 안내를 끈다.
+            if (_context.Screens.BlocksGameplay || _context.Fishing.IsBusy || _context.Farm.IsWatering || _context.Farm.IsPulling || _context.SpellGate.IsCasting)
             {
                 Current = null;
                 _context.Prompt.Clear();
@@ -52,7 +52,7 @@ namespace VoxelMagic.Gameplay
                 _context.Fishing.PressInteract();
                 return;
             }
-            if (_context.Farm.IsWatering) return;
+            if (_context.Farm.IsWatering || _context.Farm.IsPulling) return;
             if (Current == null || !Current.CanBeTargeted) return;
 
             var interaction = BuildContext();

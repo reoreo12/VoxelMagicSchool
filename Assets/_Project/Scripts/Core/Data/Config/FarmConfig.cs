@@ -13,8 +13,18 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0f)] private float _growAnimationSeconds = 0.4f;
         [Tooltip("밭 흙 칸 윗면 높이(m). 작물 FBX 모양을 이 높이에 올려 흙 속에 묻히지 않게 한다 (옛 프리팹은 그대로)")]
         [SerializeField, Min(0f)] private float _soilSurfaceHeight = 0.125f;
+        [Header("흙 속 작물 뽑기 (괴물 고구마)")]
+        [Tooltip("뽑힌 모양을 보여 주는 시간(실제 초). 끝나면 인벤토리에 들어가고 칸이 빈다")]
+        [SerializeField, Min(0.1f)] private float _pullRevealSeconds = 1.2f;
+        [Tooltip("뽑힌 모양이 나타날 때 이 크기에서 1로 살짝 튄다 (1이면 튀지 않음)")]
+        [SerializeField, Range(0.1f, 1f)] private float _pullPopStartScale = 0.8f;
+        [Tooltip("튀는 데 걸리는 시간(실제 초)")]
+        [SerializeField, Min(0f)] private float _pullPopSeconds = 0.15f;
 
         public float SoilSurfaceHeight => _soilSurfaceHeight;
+        public float PullRevealSeconds => _pullRevealSeconds;
+        public float PullPopStartScale => _pullPopStartScale;
+        public float PullPopSeconds => _pullPopSeconds;
         public int GridSize => _gridSize;
         public float CellSize => _cellSize;
         public Color PreviewValidColor => _previewValidColor;

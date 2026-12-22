@@ -43,7 +43,7 @@ namespace VoxelMagic.Gameplay
             var config = _context.PlayerConfig;
 
             // 창이 열려 있거나 물 주기 동작·주문 시전 중에는 멈춘다.
-            bool frozen = _context.Screens.BlocksGameplay || _context.Farm.IsWatering || _context.SpellGate.IsCasting;
+            bool frozen = _context.Screens.BlocksGameplay || _context.Farm.IsWatering || _context.Farm.IsPulling || _context.SpellGate.IsCasting;
             Vector2 input = frozen ? Vector2.zero : _input.Move;
             bool moving = input.sqrMagnitude > 0.01f;
             if (moving)

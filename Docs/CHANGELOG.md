@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 FBX 3단계: 괴물 고구마 뽑기 (브랜치 `feature/farm-fishing`)
+- 흙 속 작물(씨앗에 뽑기 모양 `_revealModel`이 있는 것 = 괴물 고구마)은 뽑기 1회 → **뽑는 중**: 잎 대신 뽑힌 고구마가 칸 가운데에 나타나 살짝 튐(0.8 → 1, 0.15초) → 표시 시간(1.2초, 실제 시간)이 지나면 자동으로 인벤토리 +1, 칸 비움, 획득 창. 수확량 1개(사용자 결정)
+- Core `FarmService`: `IsPulling`, `PullStarted`/`PullFinished`, `FinishPull()`. 뽑기 시작 때 인벤토리 자리 확인, 뽑는 중에는 작물이 다 자란 채 칸에 남아 이때 저장돼도 다시 뽑을 수 있음. 일반 작물 수확은 예전처럼 바로
+- Gameplay: `FarmFieldView`가 시간을 재 `FinishPull`(씬이 내려가면 바로 끝냄), `CropView.ShowReveal`. 뽑는 중에는 `PlayerInteractor`(안내·E)·`PlayerMover`(이동)를 물 주기처럼 막음
+- 설정 `FarmConfig`: `_pullRevealSeconds` 1.2, `_pullPopStartScale` 0.8, `_pullPopSeconds` 0.15
+- 뽑힌 모양은 지금 `Monster_Sweet_Potato`(두 개, 임시) — 3D 쪽 1개짜리 모델이 오면 씨앗 데이터만 바꿈
+- 확인(플레이 모드, FarmPond, 자동 저장 끔): 다 자란 괴물 고구마 뽑기 → 뽑는 중 고구마 표시(표시 시간을 잠시 늘려 화면 확인 후 1.2로 되돌림) → 인벤토리 +1·칸 비움·뽑는 중 해제. 옆 검은 무는 그대로. EditMode 333개 통과
+
 ## 2026-12-22 — 검은 무 씨앗 새 FBX 적용
 - 3D 쪽에서 다시 만든 `Black_Radish_Seed.fbx`·`_Wet.fbx`(한 알 6×4×4칸, 0.16 × 0.11 × 0.11 m, 젖은 것은 물방울 2칸 더)를 `Seed_BlackRadish`의 심음·물 줌 모양에 연결 → 공용 새싹 대신 씨앗 한 알, 물 주면 젖은 씨앗. 획득 창도 이 모양. 임포트 설정은 그대로 유지됨
 - 확인(플레이 모드, FarmPond): 마른 씨앗·젖은 씨앗(젖은 흙 위) 화면 확인

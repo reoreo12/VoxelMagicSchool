@@ -1,5 +1,6 @@
 // 텃밭 칸과 선택한 아이템으로 할 수 있는 행동(심기/물 주기/뽑기)을 판단하고 실행한다.
 // 안내 문구 판단과 실행 규칙을 여기 모아, Gameplay는 플레이어 앞 칸 계산만 하면 되게 한다.
+// 흙 속에서 자라는 작물(뽑기 모양이 있는 씨앗)은 뽑기가 바로 끝나지 않고 "뽑는 중"을 거친다 → Gameplay가 시간이 지나면 FinishPull.
 using System;
 using UnityEngine;
 
@@ -59,6 +60,13 @@ namespace VoxelMagic.Core
         public bool UseWateringAction { get; set; }
         /// <summary>물 주기 동작 중 (이동·다른 상호작용 막기).</summary>
         public bool IsWatering { get; private set; }
+
+        /// <summary>뽑는 중 시작: 잎 대신 뽑힌 모양을 잠깐 보여 줄 때. 끝나면 PullFinished(이미 인벤토리에 들어간 뒤).</summary>
+        public event Action<FarmPlot> PullStarted;
+        public event Action<FarmPlot> PullFinished;
+        /// <summary>뽑는 중 (이동·다른 상호작용 막기).</summary>
+        public bool IsPulling => _pulling != null;
+        private FarmPlot _pulling;
 
         public FarmService(FarmGrid grid, Inventory inventory, IRandom random, GameMessages messages)
         {
@@ -155,16 +163,43 @@ namespace VoxelMagic.Core
                     return true;
 
                 case FarmActionType.Harvest:
-                    var produce = action.Plot.Seed.Produce;
-                    if (!_inventory.TryAdd(produce, 1)) return false;
-                    float size = produce.SizeRangeCm.Roll(_random);
-                    Grid.Remove(action.Plot);
-                    _messages.ShowAcquired(new AcquiredInfo(produce, size));
-                    return true;
+                    if (IsPulling) return false;
+                    if (action.Plot.Seed.RevealModel.IsSet)
+                    {
+                        if (!_inventory.CanAdd(action.Plot.Seed.Produce, 1)) return false;
+                        _pulling = action.Plot; // 작물은 다 자란 채 칸에 남는다(이때 저장돼도 다시 뽑을 수 있게)
+                        PullStarted?.Invoke(action.Plot);
+                        return true;
+                    }
+                    return CompleteHarvest(action.Plot);
 
                 default:
                     return false;
             }
+        }
+
+        /// <summary>뽑는 중을 끝낸다: 인벤토리에 넣고 칸을 비운 뒤 획득 창. 뽑는 중이 아니면 아무것도 안 한다.</summary>
+        public void FinishPull()
+        {
+            if (_pulling == null) return;
+            var plot = _pulling;
+            _pulling = null;
+            CompleteHarvest(plot);
+            PullFinished?.Invoke(plot);
+        }
+
+        private bool CompleteHarvest(FarmPlot plot)
+        {
+            var produce = plot.Seed.Produce;
+            if (!_inventory.TryAdd(produce, 1))
+            {
+                _messages.ShowToast(GameTexts.InventoryFull);
+                return false;
+            }
+            float size = produce.SizeRangeCm.Roll(_random);
+            Grid.Remove(plot);
+            _messages.ShowAcquired(new AcquiredInfo(produce, size));
+            return true;
         }
     }
 }
