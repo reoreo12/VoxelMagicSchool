@@ -8,7 +8,7 @@
 | 위치 | 내용 |
 |---|---|
 | `Assets/_Project/Art/Objects/Fishing_Items/fbx/` | 물고기 FBX 4개 + `fish_palette.png` |
-| `Assets/_Project/Art/Objects/Farm_Crops/fbx/` | 농작물 FBX 12개(새 11개 + 옛 `Monster_Sweet_Potato` 1개) + `farm_crops_palette.png` |
+| `Assets/_Project/Art/Objects/Farm_Crops/fbx/` | 농작물 FBX 11개(옛 두 개짜리 `Monster_Sweet_Potato`는 2026-12-22 삭제) + `farm_crops_palette.png` |
 | (원본 보관) Voxel_Magical_Game `Assets/Object/Fishing_Items/3D/Voxel_Fishing_Items/fbx`, `Assets/Object/Farm_Crops/3D/Voxel_Farm_Crops/fbx` | 같은 파일 |
 
 - 원본 vox는 정식 프로젝트에 두지 않는다 (MagicaVoxel `vox` 폴더에 있음).
@@ -84,10 +84,9 @@
 | `Monster_Sweet_Potato_Cutting_Wet.fbx` | 물 준 뒤의 순 | 13×11×11 | 0.43 × 0.37 × 0.37 | 338 | 줄기 아래 끝 |
 | `Monster_Sweet_Potato_Leaves.fbx` | 다 자란 밭 모습(잎만, 두 포기) | 45×39×17 | 1.50 × 1.30 × 0.57 | 2178 | 바닥 중앙 |
 | `Monster_Sweet_Potato_Single.fbx` | **고구마 1개**: 큰 고구마 한 개가 누운 모양. 뽑는 연출·수확물 아이콘·획득 창용 단일 모델 | 27×14×14 | 0.90 × 0.47 × 0.47 | 1548 | 바닥 중앙 |
-| `Monster_Sweet_Potato.fbx` | **옛 두 개짜리**(0.0267 m, 1.50 × 1.23 × 0.69 m). 새로 만들지 않았다 | — | — | — | 바닥 중앙 |
 
 - 잎 모델은 대각선 두 곳에서 줄기 3대씩, 줄기마다 큰 하트 잎 1장(총 6장)이다. 2×2 풋프린트 안에서 "고구마 두 개가 심긴" 느낌이다.
-- 옛 `Monster_Sweet_Potato.fbx`는 0.0267 m 모델이라 폴더에 그대로 남아 있다. 수확량이 1개라서 뽑는 연출을 `Monster_Sweet_Potato_Single`로 바꾸면 쓸 곳이 없어진다(설계 문서 결정 A1). 두 개짜리를 0.0333 m로 다시 만들지는 사용자 결정 대기.
+- 옛 두 개짜리 `Monster_Sweet_Potato.fbx`(0.0267 m)는 뽑는 연출·수확물이 모두 `Monster_Sweet_Potato_Single`로 바뀌어 쓸 곳이 없어져 **2026-12-22 사용자 결정으로 삭제**했다(다시 만들지 않음). 3D 쪽 프로젝트 폴더의 사본도 지워도 된다.
 - 풋프린트 4칸은 심을 때부터 잡고(미리보기도 4칸), 순 모델은 4칸 가운데에 작게 서 있다. 자라면서 이파리 모델로 바뀐다.
 
 ## 5. 연결 제안 (설계 문서에서 확정할 것)
@@ -119,8 +118,8 @@
 - **새 상태 필요**: "뽑는 중(연출 중)" 상태를 두고 그동안 추가 입력을 막는다.
 - **고구마 순(심기 전·물 준 뒤)**은 기존 씨앗 흐름 그대로 쓴다. 심으면 4칸을 차지한다.
 
-### 열린 질문 (사용자 확인 필요)
-1. **옛 두 개짜리 `Monster_Sweet_Potato.fbx`**: 뽑는 연출을 한 개짜리로 바꾸면 안 쓰게 된다. 지우거나 0.0333 m로 다시 만들지 정해야 한다.
+### 열린 질문
+- 없음 (옛 두 개짜리 고구마는 2026-12-22 삭제로 정리).
 
 ## 6. 참고: 팔레트 슬롯 (Claude Code는 보통 건드릴 필요 없음)
 

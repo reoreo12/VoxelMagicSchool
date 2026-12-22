@@ -1,5 +1,8 @@
 # 변경 기록
 
+## 2026-12-22 — 옛 두 개짜리 괴물 고구마 FBX 삭제
+- `Farm_Crops/fbx/Monster_Sweet_Potato.fbx`(0.0267 m, 두 개짜리)를 사용자 결정으로 삭제. 뽑기·수확물 모양이 `Monster_Sweet_Potato_Single`로 바뀌어 프로젝트 안 참조가 없음을 확인(GUID 검색). 인수인계 문서 표·열린 질문 정리
+
 ## 2026-12-22 — 물고기 아이콘 다듬기: 1px 눈, 메기 S자 수염
 - 사용자 지적: 메기는 S자 수염이 안 살아 이름 없이는 모르겠고 붕어도 알아보기 어려움, 모두 1px 콩눈이 있었으면 함
 - 굽기 설정 `GatherIconSettings._overrides`(아이템별 조정) 추가, `ItemIconBaker`가 읽음:
