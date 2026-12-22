@@ -24,6 +24,12 @@ MonoBehaviour:
     \uC18C\uBB38\uC774 \uC788\uC9C0."
   _rarity: 1
   _source: 2
+  _model:
+    _mesh: {fileID: 8783138896988494008, guid: 5fe8d7000535c554891cb4f0f7e4a598, type: 3}
+    _material: {fileID: 2100000, guid: 2edef04b30deb6f48bb7396d52f814fa, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
   _sizeRangeCm:
     _min: 30
     _max: 60

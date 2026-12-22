@@ -23,6 +23,12 @@ MonoBehaviour:
     \uC2DC\uD5D8 \uB0A0 \uB124 \uB208\uB3C4 \uC774\uB798\uC57C \uD574."
   _rarity: 2
   _source: 2
+  _model:
+    _mesh: {fileID: 4145845212329107511, guid: 036df40a3f989964d86ec26b056ddd53, type: 3}
+    _material: {fileID: 2100000, guid: 2edef04b30deb6f48bb7396d52f814fa, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
   _sizeRangeCm:
     _min: 8
     _max: 15

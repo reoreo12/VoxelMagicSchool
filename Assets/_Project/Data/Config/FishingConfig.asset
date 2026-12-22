@@ -35,3 +35,5 @@ MonoBehaviour:
     _weight: 30
   - _fish: {fileID: 11400000, guid: 21ab2dbd710a5ec46bfc60bcd9939171, type: 2}
     _weight: 10
+  - _fish: {fileID: 11400000, guid: 9f4912725cd0f3646b8270932485d9d5, type: 2}
+    _weight: 30

@@ -12,7 +12,7 @@ namespace VoxelMagic.Core
     }
 
     [CreateAssetMenu(menuName = "VoxelMagic/Items/Gather Material", fileName = "Gather_")]
-    public sealed class GatherMaterialDefinition : ItemDefinition, ISizedItem
+    public sealed class GatherMaterialDefinition : ItemDefinition, ISizedItem, IHasItemModel
     {
         [SerializeField] private GatherHabitatKind _habitat;
         [Tooltip("방과후에 나오는지")]
@@ -43,6 +43,10 @@ namespace VoxelMagic.Core
         public Vector3 WorldScale => _worldScale;
         public Quaternion WorldRotation => Quaternion.Euler(_worldRotation);
         public GameObject AcquireModel => _acquireModel;
+
+        // 공용 창구(IHasItemModel): 기존 칸을 그대로 두고 묶어서 내보낸다(저장된 에셋 값 유지).
+        public ItemModel DisplayModel => new ItemModel(_worldMesh, _worldMaterial, _worldScale, WorldRotation);
+        public GameObject DisplayPrefab => _acquireModel;
 
         public bool AppearsAt(TimeOfDay time) => time == TimeOfDay.Night ? _appearsAtNight : _appearsAfterSchool;
     }

@@ -42,7 +42,6 @@ namespace VoxelMagic.EditorTools
         private static readonly MaterialSpec[] Materials =
         {
             M("ShadeMushroom", "그늘버섯", "축축한 그늘에서 자라는 잿빛 버섯.", ShadeHint, GatherHabitatKind.TreeShade, true, false, "Cylinder", new Vector3(0.18f, 0.08f, 0.18f), new Color(0.55f, 0.38f, 0.25f)),
-            M("MossDrop", "이끼방울", "이슬을 머금은 둥근 이끼 덩이.", ShadeHint, GatherHabitatKind.TreeShade, true, false, "Sphere", new Vector3(0.18f, 0.14f, 0.18f), new Color(0.35f, 0.55f, 0.3f)),
             M("MoonMushroom", "달빛버섯", "밤에만 은은하게 빛나는 버섯.", ShadeHint, GatherHabitatKind.TreeShade, false, true, "Cylinder", new Vector3(0.18f, 0.1f, 0.18f), new Color(0.75f, 0.85f, 1f)),
             M("WildBerry", "산딸기", "덤불에 열린 새콤한 빨간 열매.", BushHint, GatherHabitatKind.Bush, true, false, "Sphere", new Vector3(0.14f, 0.14f, 0.14f), new Color(0.85f, 0.15f, 0.2f)),
             M("ThornLeaf", "가시풀잎", "가장자리에 작은 가시가 난 잎.", BushHint, GatherHabitatKind.Bush, true, false, "Cube", new Vector3(0.22f, 0.04f, 0.14f), new Color(0.45f, 0.65f, 0.2f)),

@@ -97,16 +97,17 @@ namespace VoxelMagic.UI
             if (_model != null) _pivot.Rotate(Vector3.up, _values.SpinDegreesPerSecond * Time.unscaledDeltaTime, Space.World);
         }
 
-        // 획득용 모델이 있으면 그것, 없으면 땅에 놓인 FBX 메시·머티리얼. 둘 다 없으면(큐브 자리 등) null.
+        // 모양이 있는 아이템(IHasItemModel)이면 통째 프리팹, 없으면 메시·머티리얼 한 벌. 둘 다 없으면 null(아이콘으로 대신).
         private static GameObject BuildModel(ItemDefinition item)
         {
-            if (!(item is GatherMaterialDefinition gather)) return null;
-            if (gather.AcquireModel != null) return Instantiate(gather.AcquireModel);
-            if (gather.WorldMesh == null || gather.WorldMaterial == null) return null;
-            var go = new GameObject(gather.name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.GetComponent<MeshFilter>().sharedMesh = gather.WorldMesh;
-            go.GetComponent<MeshRenderer>().sharedMaterial = gather.WorldMaterial;
-            go.transform.localRotation = gather.WorldRotation;
+            if (!(item is IHasItemModel source)) return null;
+            if (source.DisplayPrefab != null) return Instantiate(source.DisplayPrefab);
+            var model = source.DisplayModel;
+            if (model == null || !model.IsSet) return null;
+            var go = new GameObject(item.name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.GetComponent<MeshFilter>().sharedMesh = model.Mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = model.Material;
+            go.transform.localRotation = model.Rotation;
             return go;
         }
 

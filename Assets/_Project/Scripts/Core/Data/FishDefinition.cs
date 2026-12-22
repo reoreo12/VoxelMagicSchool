@@ -1,11 +1,13 @@
-// 물고기 정의. 크기 범위와 미니게임에서의 움직임(속도, 변덕, 급이동)을 데이터로 정한다.
+// 물고기 정의. 크기 범위, 미니게임에서의 움직임(속도, 변덕, 급이동), 획득 창에 보일 3D 모양을 데이터로 정한다.
 using UnityEngine;
 
 namespace VoxelMagic.Core
 {
     [CreateAssetMenu(menuName = "VoxelMagic/Items/Fish", fileName = "Fish_")]
-    public sealed class FishDefinition : ItemDefinition, ISizedItem
+    public sealed class FishDefinition : ItemDefinition, ISizedItem, IHasItemModel
     {
+        [Tooltip("획득 창에 보일 모양 (FBX 메시 + 공용 머티리얼)")]
+        [SerializeField] private ItemModel _model = new ItemModel();
         [SerializeField] private FloatRange _sizeRangeCm = new FloatRange(10f, 25f);
         [Tooltip("미니게임 바 높이(0~1) 기준 초당 이동량")]
         [SerializeField, Min(0.01f)] private float _moveSpeed = 0.6f;
@@ -20,5 +22,7 @@ namespace VoxelMagic.Core
         public FloatRange RetargetIntervalSeconds => _retargetIntervalSeconds;
         public float DartChance => _dartChance;
         public float DartSpeedMultiplier => _dartSpeedMultiplier;
+        public ItemModel DisplayModel => _model;
+        public GameObject DisplayPrefab => null;
     }
 }

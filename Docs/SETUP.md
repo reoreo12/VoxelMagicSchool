@@ -72,6 +72,7 @@
 
 | 날짜 | 대상 | 설정 | 바꾸는 법 |
 |---|---|---|---|
+| 2026-12-22 | `Art/Objects/Fishing_Items/fbx/*`(물고기 4), `Art/Objects/Farm_Crops/fbx/*`(농작물 10) + 팔레트 `fish_palette.png`·`farm_crops_palette.png` | FBX: 애니메이션·카메라·라이트 가져오기 끔, Bake Axis Conversion 끔(데이터 회전 X −90으로 세움) / PNG: Point, 압축 없음, Mip Map 끔. 공용 머티리얼 `M_Fishing_Items`·`M_Farm_Crops`(URP Lit + 팔레트, 매끈함 0.1) | 모델·텍스처 임포트 설정 (Inspector) |
 | 2026-11-02 | `Art/Corridor/*.png`, `Art/Backdrop/*.png` | Sprite·Single·Full Rect, PPU 300, Bottom Center, Point, 압축 없음, Mip Map 끔, Alpha Is Transparency, Clamp, 최대 크기 4096 | `Data/SideScroll/CorridorConfig` 값 수정 → 메뉴 `VoxelMagic/복도/이미지 임포트 설정 적용` |
 | 2026-11-04 | `Art/Lights/lamp_floor_glow.png` (복도 씬 생성 도구가 그림, 흰색 + 계단식 알파 원) | Sprite·Single, PPU = 그림 크기(1유닛), 가운데 기준점, Point, Clamp, 압축 없음, Mip Map 끔 | `CorridorConfig` 바닥 빛 도트 크기·단계 수정 → 복도 씬 다시 만들기 |
 | 2026-11-05 | `Art/Map/Tile/**/*.png` (타일 팩 9개 테마 387장, 사용자 결정: 팩 전체) | Sprite·Single·Full Rect, PPU 32, 가운데 기준점, Point, 압축 없음, Mip Map 끔, Alpha Is Transparency, Clamp | `Data/Tiles/TileMapConfig`의 타일 픽셀 수정 → 메뉴 `VoxelMagic/타일 맵/타일 팩 임포트 설정 적용 (전체)` |

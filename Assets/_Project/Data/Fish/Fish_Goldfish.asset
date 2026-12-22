@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10fa6b091a066ca41bb411019a0c4894, type: 3}
+  m_Name: Fish_Goldfish
+  m_EditorClassIdentifier: 
+  _id: goldfish
+  _displayName: "\uAE5C\uBE61 \uAE08\uBD95\uC5B4"
+  _description: "\uC8FC\uD669\uBE5B \uC791\uC740 \uAE08\uBD95\uC5B4. \uBB34\uC5C7\uC744
+    \uD558\uB824 \uD588\uB294\uC9C0 \uC790\uAFB8 \uAE5C\uBE61\uD55C\uB2E4."
+  _iconColor: {r: 1, g: 0.55, b: 0.2, a: 1}
+  _icon: {fileID: 0}
+  _maxStack: 99
+  _creatureNote: "\uAE08\uBD95\uC5B4\uB294 \uBC29\uAE08 \uD55C \uC77C\uB3C4 \uAE5C\uBE61\uD574\u2026
+    \uADF8\uB798\uC11C \uB298 \uCC98\uC74C \uBCF4\uB294 \uAC83\uCC98\uB7FC \uB180\uB77C."
+  _rarity: 1
+  _source: 2
+  _model:
+    _mesh: {fileID: -5157198574958287874, guid: f1b4eba8eb26c3545996a9879959eaf1, type: 3}
+    _material: {fileID: 2100000, guid: 2edef04b30deb6f48bb7396d52f814fa, type: 2}
+    _scale: {x: 1, y: 1, z: 1}
+    _rotation: {x: -90, y: 0, z: 0}
+    _sink: 0
+  _sizeRangeCm:
+    _min: 6
+    _max: 15
+  _moveSpeed: 0.5
+  _retargetIntervalSeconds:
+    _min: 0.4
+    _max: 1.6
+  _dartChance: 0.35
+  _dartSpeedMultiplier: 3.5

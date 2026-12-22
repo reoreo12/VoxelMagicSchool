@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 FBX 1단계: 공용 모델 데이터·획득 창·금붕어 (브랜치 `feature/farm-fishing`, `DESIGN_FISH_FARM_MODELS.md`)
+- 임포트: 물고기 4·농작물 10 FBX와 팔레트 2장을 채집 재료와 같은 규칙으로(`SETUP.md` 임포트 설정), 공용 머티리얼 `Fishing_Items/M_Fishing_Items`·`Farm_Crops/M_Farm_Crops`
+- Core `ItemModel`(메시·머티리얼·크기·회전 X −90·묻힘) + `IHasItemModel`(`DisplayModel`·`DisplayPrefab`). `FishDefinition`에 `_model` 칸, `GatherMaterialDefinition`은 기존 칸을 그대로 두고 인터페이스만 구현(저장된 값 유지)
+- 획득 창 `AcquireModelStage`가 채집 재료 형 확인 대신 `IHasItemModel`로 모델을 고름 → 물고기도 3D로 돎. 모양이 없는 아이템은 아이콘 그대로
+- 물고기 4종(붕어·금붕어·메기·블롭피쉬)에 FBX 연결. 새 데이터 `Fish_Goldfish`(깜빡 금붕어, 보통, 6~15 cm, 속도 0.5·방향 0.4~1.6초·튀기 0.35·3.5배) → 연못 목록 4종. 세이브 정의 목록에 금붕어 추가
+- **모델 없는 항목 삭제**(사용자 원칙: 모델 목록 = 아이템 목록, 따로 유지하라는 말이 없으면 지움): `Fish_ThunderCrucian`(번개 붕어), `Gather_Dandelion`(민들레), `Gather_MossDrop`(이끼방울) 에셋 삭제, 세이브 정의 목록에서 뺌(32개, 빈 칸 없음). 데이터 생성 도구 `PrototypeDataBuilder`(번개 붕어)·`BackMountainGatheringBuilder`(이끼방울) 표에서도 뺌. 다른 데이터·씬·테스트에서 쓰는 곳 없음 확인
+- 같은 원칙으로 **옛 프로토타입 작물·의뢰 삭제**(사용자 확인): `Seed_Radish`·`Seed_GreenOnion`·`Seed_Pumpkin`(무·대파·호박 씨앗), `Produce_Radish`·`Produce_GreenOnion`·`Produce_Pumpkin`, 옛 의뢰 `Data/Requests/` 3개(배고픈 '그것'의 부탁·국물 재료·호박죽, 폴더째). 세이브 정의 목록 아이템 26·의뢰 23. `PrototypeDataBuilder`는 이제 지팡이·붕어·메기·작물 기본 도형 프리팹만 만든다(`Crop_Sprout`·`Crop_Radish`·`Crop_GreenOnion`·`Crop_Pumpkin` 프리팹은 정식 씨앗이 아직 쓰므로 남김, 2단계에서 FBX로 바뀜). 테스트는 메모리 안 가짜 씨앗을 써서 영향 없음
+- 확인(플레이 모드, FarmPond, 자동 저장 끔): 금붕어·블롭피쉬 획득 창에 3D 툰 모델, 붕어·메기도 모델 표시, 산삼(프리팹)·돌이끼(메시)는 예전처럼, FBX 없는 아이템은 아이콘. 삭제 뒤에도 EditMode 333개 통과(마법진 쪽 판단 보류 2개는 기존), 콘솔 오류 없음
+
 ## 2026-12-18 — 렌더링 룩 4단계: 가려짐 A (`DESIGN_LOOKDEV.md` 10-1)
 - 플레이어가 나무·바위 뒤에 가면 그 물체를 화면 도트로 비움(그림자는 남음). `Shaders/Look/LitDither.shader`(URP Lit 복사 + 도트), `OcclusionWatcher`, `DitherOccluder`
 - 환경 머티리얼·FBX는 그대로: 가리는 동안만 실행 중 복사본을 끼움
