@@ -54,7 +54,9 @@ namespace VoxelMagic.UI
         /// <summary>게임 화면 위에 바로 놓이는 HUD 글자 (점수 이름 등). 배경 없이 읽히는 색.</summary>
         HudLabel,
         /// <summary>HudLabel의 굵지 않은 판 (상호작용 안내 글자처럼 얇게 보여야 하는 화면 위 글자).</summary>
-        HudLabelRegular
+        HudLabelRegular,
+        /// <summary>퀵슬롯 아이템 개수 (아이콘 위에 겹쳐도 읽히게 갈무리7 크림색 + 진갈색 외곽선).</summary>
+        SlotCount
     }
 
     [Serializable]

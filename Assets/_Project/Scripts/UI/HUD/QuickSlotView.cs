@@ -1,6 +1,7 @@
 // 퀵슬롯 한 칸(UI_SPEC 7-1): 밝은 칸 배경 + 아이템 아이콘(16×16, 정수 px 가운데). 아이콘이 없는 아이템은 단색 칸 + 첫 글자로 보인다(아이콘 제작 전 임시).
-// 클릭하면 이 칸 선택을, 우클릭하면(연결돼 있을 때, 치트) 이 칸 버리기를 요청한다. 마우스를 올리면 바에 알린다(아이템 이름 툴팁). 개수는 2개 이상일 때만 작은 글씨로 오른쪽 아래에 보인다(표시 방식은 [미정], 임시).
+// 클릭하면 이 칸 선택을, 우클릭하면(연결돼 있을 때, 치트) 이 칸 버리기를 요청한다. 마우스를 올리면 바에 알린다(아이템 이름 툴팁). 개수는 2개 이상일 때만 외곽선 글씨(SlotCount)로 오른쪽 아래에 보인다.
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -23,6 +24,7 @@ namespace VoxelMagic.UI
         private Action<int> _onExit;
         private ItemStack _shown;
         private bool _hasShown;
+        private Vector2Int _countInset;
 
         public RectTransform Rect => (RectTransform)transform;
 
@@ -74,8 +76,19 @@ namespace VoxelMagic.UI
 
             bool showCount = hasItem && stack.Count > 1;
             _count.gameObject.SetActive(showCount);
-            if (showCount) _count.SetText(stack.Count.ToString());
+            if (!showCount) return;
+            _count.SetText(stack.Count.ToString());
+            AlignCount();
         }
+
+        /// <summary>개수 글자 모양의 오른쪽·아래 끝을 칸 모서리에서 얼마나 띄울지 정한다(테두리 + 여백 + 외곽선).</summary>
+        public void SetCountInset(Vector2Int inset)
+        {
+            _countInset = inset;
+            if (_count.gameObject.activeSelf) AlignCount();
+        }
+
+        private void AlignCount() => UiTextInk.AlignBottomRight(_count.GetComponent<TMP_Text>(), _countInset.x, _countInset.y);
 
         /// <summary>칸 크기와 아이콘 크기에 맞춰 안쪽 요소를 정수 px로 배치한다(칸의 평평한 안쪽 영역 가운데).</summary>
         public void Layout(Vector2Int slotSize, int iconSize, int borderSide, int borderTop, int borderBottom)

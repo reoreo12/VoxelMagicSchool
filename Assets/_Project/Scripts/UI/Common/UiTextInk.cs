@@ -26,6 +26,30 @@ namespace VoxelMagic.UI
         }
 
         /// <summary>
+        /// 글자 모양의 오른쪽 끝·아래 끝이 부모 오른쪽 아래 모서리에서 각각 right·bottom만큼 떨어지게 놓는다. 정수 px.
+        /// 글꼴의 빈 여백은 빼고 재므로 숫자가 달라져도 여백이 같다. 글자가 없으면 그대로 둔다.
+        /// </summary>
+        public static void AlignBottomRight(TMP_Text label, int right, int bottom)
+        {
+            label.ForceMeshUpdate(true);
+            if (!TryInkRows(label, out _, out float inkBottom)) return;
+            float inkRight = float.MinValue;
+            var info = label.textInfo;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var ch = info.characterInfo[i];
+                if (!ch.isVisible || ch.textElement == null || ch.textElement.glyph == null) continue;
+                var metrics = ch.textElement.glyph.metrics;
+                inkRight = Mathf.Max(inkRight, ch.origin + (metrics.horizontalBearingX + metrics.width) * ch.scale);
+            }
+            var rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(
+                -right + Mathf.RoundToInt(rect.rect.xMax - inkRight),
+                bottom - Mathf.RoundToInt(inkBottom - rect.rect.yMin));
+        }
+
+        /// <summary>
         /// 글자 칸(PlaceTopLeft로 놓인, 위 끝 = 0)을 세로로 옮겨 글자 모양이 부모 기준 [areaTop, areaTop + areaHeight) 가운데에 오게 한다.
         /// 글자가 없으면 그대로 둔다. 정수 px.
         /// </summary>

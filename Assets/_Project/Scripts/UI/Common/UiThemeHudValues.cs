@@ -16,6 +16,8 @@ namespace VoxelMagic.UI
         [SerializeField] private int _borderBottom = 6;
         [SerializeField, Tooltip("화면 아래에서 바까지")] private int _bottomMargin = 8;
         [SerializeField, Tooltip("아이템 아이콘 크기(px, 16×16 도트)")] private int _iconSize = 16;
+        [SerializeField, Tooltip("칸 그림의 갈색 테두리 두께 (x 오른쪽, y 아래). 개수 숫자 여백을 이 안쪽에서 잰다")] private Vector2Int _slotFrame = new Vector2Int(2, 4);
+        [SerializeField, Min(0), Tooltip("개수 숫자(외곽선 포함)와 테두리 사이 여백. 오른쪽·아래 같게")] private int _countMargin = 1;
         [SerializeField, Tooltip("선택 프레임을 슬롯 바깥으로 내미는 정도")] private int _selectionOutset = 2;
         [SerializeField, Tooltip("칸에 마우스를 올렸을 때 아이템 이름 툴팁 위치: 칸 위 끝 가운데에서 (x +오른쪽, y = 칸 위로 띄우는 거리)")] private Vector2Int _tooltipOffset = new Vector2Int(0, 6);
         [SerializeField, Tooltip("선택 프레임이 다음 칸으로 옮겨 가는 시간(초, 시간 정지와 무관)")] private float _selectionMoveSeconds = 0.08f;
@@ -32,6 +34,8 @@ namespace VoxelMagic.UI
         public int BorderBottom => _borderBottom;
         public int BottomMargin => _bottomMargin;
         public int IconSize => _iconSize;
+        public Vector2Int SlotFrame => _slotFrame;
+        public int CountMargin => _countMargin;
         public int SelectionOutset => _selectionOutset;
         public Vector2Int TooltipOffset => _tooltipOffset;
         public float SelectionMoveSeconds => _selectionMoveSeconds;

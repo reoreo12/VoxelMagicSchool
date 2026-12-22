@@ -213,7 +213,7 @@ GameClock.Minute ──▶ LookTime (실제 시각 또는 촬영 모드의 덮�
 ### 5-7. 입질 물고기 그림자 [완료 2026-12-22]
 찌를 문 물고기 그림자를 수면 바로 위에 눕힌 스프라이트로 보여 준다. 5-4의 [미정] `_FishShadowTex`(셰이더 방식)는 쓰지 않는다.
 
-- **그림**: `Art/Objects/Fishing/fish_shadow_0~3.png` (16×22, 머리가 위). Sprite, Point, 압축 없음, 밉맵 끔, PPU 16, Pivot (0.5, 1). 월드 크기 1.0 × 1.375 m(그려진 몸 너비는 약 0.75 m). 어종과 상관없이 같은 그림이라 무엇이 물었는지는 드러나지 않는다.
+- **그림**: `Art/Objects/Fishing/fish_shadow_0~3.png` (16×22, 머리가 위). Sprite, Point, 압축 없음, 밉맵 끔, PPU 16, Pivot (0.5, 1). 원본 월드 크기 1.0 × 1.375 m인데 커 보여 `FishShadow` 오브젝트를 0.7배로 줄임(약 0.7 × 0.96 m, 사용자 피드백 2026-12-22). 어종과 상관없이 같은 그림이라 무엇이 물었는지는 드러나지 않는다.
 - **`FishShadowView`** (Gameplay/Fishing, 새 컴포넌트, `Pond`에 붙임): `FishingDriver.State`와 `PondArea.CastPoint`만 읽는다. Core 낚시 로직·`FishingDriver`·`PondArea`는 고치지 않는다. 그림자는 자식 `FishShadow`(SpriteRenderer).
   - 보임: `Biting`·`Minigame`만. 그 밖의 상태가 되면 바로 숨긴다.
   - 위치: 입을 찌 착수 지점(`PondArea.CastPoint`)에 두고 높이만 +0.01 m(지금 0.31 m). 처음에는 찌를 따라갔는데 찌의 빠른 떨림(초당 약 6번, 0.05 m)이 몸 전체를 바들거리게 해서 뺐다(사용자 피드백). 찌만 입가에서 떤다.

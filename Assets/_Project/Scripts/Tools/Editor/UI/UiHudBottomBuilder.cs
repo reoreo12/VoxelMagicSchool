@@ -82,7 +82,7 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             var fallback = NewImage(root.transform, "Fallback");
             var icon = NewImage(root.transform, "Icon");
             var letter = Text(root.transform, "Letter", UiTextStyle.Small, TextAlignmentOptions.Center, theme);
-            var count = Text(root.transform, "Count", UiTextStyle.Tiny, TextAlignmentOptions.BottomRight, theme);
+            var count = Text(root.transform, "Count", UiTextStyle.SlotCount, TextAlignmentOptions.BottomRight, theme);
 
             // 빈 칸 상태로 시작한다(편집 화면·연결 전에 흰 사각형이 보이지 않게).
             fallback.enabled = false;

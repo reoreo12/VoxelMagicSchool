@@ -177,6 +177,8 @@ namespace VoxelMagic.UI
 
             PlaceBar(values);
             PixelLayout.Stretch((RectTransform)_background.transform);
+            var countStyle = theme.TextStyle(UiTextStyle.SlotCount);
+            var countInset = values.SlotFrame + Vector2Int.one * (values.CountMargin + (countStyle != null ? countStyle.OutlinePx : 0));
             for (int i = 0; i < _slots.Count; i++)
             {
                 var slot = _slots[i];
@@ -187,6 +189,7 @@ namespace VoxelMagic.UI
                 PixelLayout.PlaceTopLeft(slot.Rect, offset.x, offset.y, values.SlotSize.x, values.SlotSize.y);
                 var border = SlotBorder(theme);
                 slot.Layout(values.SlotSize, values.IconSize, Mathf.RoundToInt(border.x), Mathf.RoundToInt(border.w), Mathf.RoundToInt(border.y));
+                slot.SetCountInset(countInset);
             }
             _selection.Setup(theme, values.SlotSize);
             int selected = _selectedShown >= 0 ? _selectedShown : 0;

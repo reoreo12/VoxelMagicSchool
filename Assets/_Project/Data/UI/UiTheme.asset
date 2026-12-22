@@ -45,6 +45,8 @@ MonoBehaviour:
     _borderBottom: 6
     _bottomMargin: 8
     _iconSize: 24
+    _slotFrame: {x: 2, y: 4}
+    _countMargin: 1
     _selectionOutset: 2
     _tooltipOffset: {x: 0, y: 6}
     _selectionMoveSeconds: 0.08
@@ -471,6 +473,14 @@ MonoBehaviour:
   - _id: 7
     _bold: 0
     _fontOverride: {fileID: 0}
+    _sizeMultiplier: 1
+    _color: {r: 0.95686275, g: 0.9098039, b: 0.8, a: 1}
+    _extraWordSpacingPx: 0
+    _outlinePx: 1
+    _outlineColor: {r: 0.16862746, g: 0.11372549, b: 0.13333334, a: 1}
+  - _id: 8
+    _bold: 0
+    _fontOverride: {fileID: 11400000, guid: e3db84c7608d41e4c90cde92a90f4b58, type: 2}
     _sizeMultiplier: 1
     _color: {r: 0.95686275, g: 0.9098039, b: 0.8, a: 1}
     _extraWordSpacingPx: 0

@@ -367,7 +367,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1002466876796410583, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: _style
-      value: 4
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8169544182944927809, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_Pivot.x
@@ -459,20 +459,32 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_fontSize
-      value: 8
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_fontAsset
       value: 
-      objectReference: {fileID: 11400000, guid: e3db84c7608d41e4c90cde92a90f4b58, type: 2}
+      objectReference: {fileID: 11400000, guid: 58250c39abc89aa4e81cc7157b9ae992, type: 2}
+    - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.9098039
+      objectReference: {fileID: 0}
+    - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.95686275
+      objectReference: {fileID: 0}
     - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_fontSizeBase
-      value: 8
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: -4304600340646779459, guid: e3db84c7608d41e4c90cde92a90f4b58, type: 2}
+      objectReference: {fileID: 3428975701683458500, guid: 58250c39abc89aa4e81cc7157b9ae992, type: 2}
     - target: {fileID: 8943411814880263923, guid: e32e710968439e04f9316684f2f43794, type: 3}
       propertyPath: m_TextWrappingMode
       value: 0

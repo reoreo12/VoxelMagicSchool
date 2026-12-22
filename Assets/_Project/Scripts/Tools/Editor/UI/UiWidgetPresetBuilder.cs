@@ -48,6 +48,8 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
                     new TextStyleValues(UiTextStyle.Tiny, false, 1, TextBrown, PixelFont("Galmuri7")),
                     // 바 제목: 굵게 + 띄어쓰기 2px 더 (사용자 피드백 2026-11-20, "의뢰"와 "(0)" 사이가 붙어 보임)
                     new TextStyleValues(UiTextStyle.HudTitle, true, 1, TextBrown, null, 2),
+                    // 퀵슬롯 개수: 진하게만 하면 어두운 아이콘에 묻혀 크림색 + 외곽선 (사용자 피드백 2026-12-22)
+                    new TextStyleValues(UiTextStyle.SlotCount, false, 1, new Color32(0xF4, 0xE8, 0xCC, 0xFF), PixelFont("Galmuri7")).WithOutline(1, new Color32(0x2B, 0x1D, 0x22, 0xFF)),
                 },
                 new[]
                 {

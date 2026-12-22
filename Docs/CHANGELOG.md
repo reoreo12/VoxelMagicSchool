@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기 그림자 크기·퀵슬롯 개수 글자 (사용자 피드백)
+- 물고기 그림자를 0.7배로(약 0.7 × 0.96 m). `FarmPond.unity`의 `Pond/FishShadow` 크기 값이라 인스펙터에서 바로 조절
+- 퀵슬롯 개수: 갈무리7 갈색 → 새 글자 스타일 `SlotCount`(갈무리7, 크림색 + 진갈색 외곽선 1px, 비교 뒤 사용자 선택). 진하게만 하면 어두운 아이콘 위에서 묻혀 외곽선을 넣음. 색·두께는 테마 `Text Styles`에서 조절
+- 개수 숫자를 칸 오른쪽 아래 모서리로: 외곽선에서 칸의 갈색 테두리까지 오른쪽·아래 모두 1px. 글자 모양 끝을 재서 놓으므로(`UiTextInk.AlignBottomRight`) 숫자가 바뀌어도 같음. 여백은 테마 `Quick Slots › Count Margin`
+
 ## 2026-12-22 — 낚시 미니게임 UI·입질 느낌표 교체 (UI_SPEC 15장)
 - 새 HUD 두 개(`UI_Root › HudDynamic`): `HUD_FishingMinigame`(캐릭터 옆을 따라다니는 패널 + 안내판), `HUD_BiteMark`(머리 위 느낌표, 정수 px로 튐). 그림은 `Art/UI/fishing_ui`, 값은 테마 `Fishing`, 빌더 `UiHudFishingBuilder`
 - Core: 위치 창구 `FishingAnchor`(`GameContext.FishingAnchor`)만 추가. 낚시 규칙(`FishingSession`·`FishingMinigame`)은 그대로. Gameplay `FishingAnchorSource`가 채움
