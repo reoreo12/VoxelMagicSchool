@@ -141,3 +141,7 @@ MonoBehaviour:
     _text: "\uB9C8\uBC95\uC9C4"
   - _key: ui.spell.noCircle
     _text: "\uBC30\uC6B4 \uB9C8\uBC95\uC9C4\uC774 \uC5C6\uC5B4\uC694"
+  - _key: ui.slot.seedHours
+    _text: "{0} \xB7 \uBB3C \uC8FC\uACE0 {1}\uC2DC\uAC04"
+  - _key: ui.slot.seedNextDay
+    _text: "{0} \xB7 \uBB3C \uC8FC\uACE0 \uB2E4\uC74C \uB0A0 \uC544\uCE68"

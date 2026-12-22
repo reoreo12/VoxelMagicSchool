@@ -129,5 +129,9 @@ namespace VoxelMagic.UI
         public const string CirclePick = "ui.circle.pick";
         /// <summary>"배운 마법진이 없어요" — 시전 HUD 안내</summary>
         public const string SpellNoCircle = "ui.spell.noCircle";
+        /// <summary>"{0} · 물 주고 {1}시간" — 퀵슬롯 씨앗 툴팁, {0} 씨앗 이름, {1} 자라는 시간(게임 시간)</summary>
+        public const string SlotSeedHours = "ui.slot.seedHours";
+        /// <summary>"{0} · 물 주고 다음 날 아침" — 다음 날 하루 시작에 자라는 씨앗 툴팁</summary>
+        public const string SlotSeedNextDay = "ui.slot.seedNextDay";
     }
 }

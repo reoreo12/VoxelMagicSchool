@@ -3,7 +3,7 @@
 // 칸 수는 테마 값이라 나중에 확장 인벤토리(7-4)에서 같은 칸 프리팹을 더 늘려 쓸 수 있다.
 // 치트(에디터·개발 빌드만): 칸 우클릭 = 개수와 상관없이 그 칸 통째로 버리기(안내는 조작법 맨 아래 한 줄, ControlsHintView).
 // 마우스가 바 위에 있을 때 휠을 돌리면 칸을 바꾼다(아래로 = 다음 칸, 끝 칸에서는 멈춤). 주문 시전 중에는 클릭·휠로 칸을 바꾸지 않는다. 그동안 게임의 휠 줌은 쉰다(HudState).
-// 아이템이 든 칸에 마우스를 올리면 공용 툴팁(시간대 HUD와 같은 것)으로 아이템 이름을 그 칸 바로 위 가운데에 띄운다(칸 아이콘을 가리지 않게).
+// 아이템이 든 칸에 마우스를 올리면 공용 툴팁(시간대 HUD와 같은 것)으로 아이템 이름을 그 칸 바로 위 가운데에 띄운다(칸 아이콘을 가리지 않게). 씨앗은 자라는 시간도 붙인다.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -129,7 +129,16 @@ namespace VoxelMagic.UI
             var canvas = rect.GetComponentInParent<Canvas>();
             var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             var corner = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(new Vector3(rect.rect.center.x, rect.rect.yMax, 0f)));
-            _tooltip.Show(stack.Item.DisplayName, corner, Theme.QuickSlots.TooltipOffset, above: true, centered: true);
+            _tooltip.Show(TooltipText(stack.Item), corner, Theme.QuickSlots.TooltipOffset, above: true, centered: true);
+        }
+
+        // 씨앗은 이름 뒤에 물 준 뒤 자라는 데 걸리는 시간을 붙인다 (결정 C). 문구 표가 없으면 이름만.
+        private string TooltipText(ItemDefinition item)
+        {
+            if (!(item is SeedDefinition seed) || Theme.Texts == null) return item.DisplayName;
+            return seed.GrowsNextDay
+                ? string.Format(Theme.Texts.Get(UiTextKeys.SlotSeedNextDay), item.DisplayName)
+                : string.Format(Theme.Texts.Get(UiTextKeys.SlotSeedHours), item.DisplayName, seed.GrowHours.ToString("0.#"));
         }
 
         private void OnSelectionChanged(int index)

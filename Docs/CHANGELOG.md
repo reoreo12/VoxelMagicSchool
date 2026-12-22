@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 2026-12-22 — 물고기·농작물 5단계: 씨앗 툴팁에 자라는 시간 (결정 C)
+- `QuickSlotBarView`: 씨앗 칸에 마우스를 올리면 이름 뒤에 물 준 뒤 자라는 시간을 붙임 — `검은 무 씨앗 · 물 주고 3시간`, `꼿꼿한 벼 씨앗 · 물 주고 5시간`, `괴물 고구마 순 · 물 주고 다음 날 아침`. 숫자는 `SeedDefinition.GrowHours`, 0이면 다음 날 문구. 다른 아이템은 이름만(그대로)
+- 문구 키 `ui.slot.seedHours`(`{0} · 물 주고 {1}시간`)·`ui.slot.seedNextDay`(`{0} · 물 주고 다음 날 아침`) → `UiTextKeys`·`Texts_ko`
+- 확인(플레이 모드, FarmPond): 씨앗 3종·검은 무·지팡이 툴팁 문구, 고구마 순 칸 툴팁 화면 확인(한글·가운뎃점 정상). EditMode 334개 통과
+
 ## 2026-12-22 — 옛 두 개짜리 괴물 고구마 FBX 삭제
 - `Farm_Crops/fbx/Monster_Sweet_Potato.fbx`(0.0267 m, 두 개짜리)를 사용자 결정으로 삭제. 뽑기·수확물 모양이 `Monster_Sweet_Potato_Single`로 바뀌어 프로젝트 안 참조가 없음을 확인(GUID 검색). 인수인계 문서 표·열린 질문 정리
 
