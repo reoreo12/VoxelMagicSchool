@@ -122,7 +122,7 @@ namespace VoxelMagic.UI
 
             var root = (RectTransform)transform;
             PixelLayout.PlaceTopLeft(root, barX, barY + barHeight + values.BarGap, width, height);
-            PixelLayout.Stretch((RectTransform)_background.transform);
+            _background.StretchToParent(Theme);
 
             int scrollbarSpace = overflow ? values.ScrollbarWidth + values.ScrollbarGap : 0;
             _itemWidth = width - values.PaddingX * 2 - scrollbarSpace;

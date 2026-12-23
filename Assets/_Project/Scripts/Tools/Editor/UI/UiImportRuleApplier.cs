@@ -53,6 +53,10 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             yield return UiImportRule.Create("bar_ui/bar_frame_vertical.png", 5, 5, 5, 5);
             yield return UiImportRule.Create("bar_ui/bar_frame_vertical_v2.png", 5, 6, 5, 5); // 위 6: 빈 칸 맨 위 그림자 1줄이 늘어나지 않게
             yield return UiImportRule.Create("quest_ui/quest_*_paper.png", 6, 6, 6, 6);
+            // 맨 바깥 검은 선 그림(2026-12-23): 경계 = 원본 + 선 두께.
+            yield return UiImportRule.Create("bar_ui/outline/bar_frame_vertical_outline.png", 6, 7, 6, 6);
+            yield return UiImportRule.Create("quest_ui/outline/quest_*_paper_outline.png", 7, 7, 7, 7);
+            yield return UiImportRule.Create("Sprout Lands (수정본)/inventory/outline/inv_bar_dark_outline.png", 6, 7, 6, 9);
             yield return UiImportRule.Create("quest_ui/scrollbar/scroll_track.png", 0, 4, 0, 4);
             yield return UiImportRule.Create("quest_ui/scrollbar/scroll_handle.png", 0, 3, 0, 3);
             yield return UiImportRule.Grid("score_ui/v2/score_digits_sheet.png", new Vector2Int(11, 12));

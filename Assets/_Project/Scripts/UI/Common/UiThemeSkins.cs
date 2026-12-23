@@ -87,6 +87,7 @@ namespace VoxelMagic.UI
         [SerializeField] private UiPanelSkin _id;
         [SerializeField] private Sprite _sprite;
         [SerializeField, Tooltip("9-slice는 Sliced, 찢어진 종이 패널은 Tiled (UI_SPEC 4장, 10-7)")] private Image.Type _imageType = Image.Type.Sliced;
+        [SerializeField, Min(0), Tooltip("그림 바깥에 더 그린 외곽선 두께(px). 배치 크기는 그대로 두고 그림만 이만큼 밖으로 내민다")] private int _outlinePx;
 
         public PanelSkinValues(UiPanelSkin id, Sprite sprite, Image.Type imageType)
         {
@@ -98,6 +99,7 @@ namespace VoxelMagic.UI
         public UiPanelSkin Id => _id;
         public Sprite Sprite => _sprite;
         public Image.Type ImageType => _imageType;
+        public int OutlinePx => Mathf.Max(0, _outlinePx);
     }
 
     [Serializable]

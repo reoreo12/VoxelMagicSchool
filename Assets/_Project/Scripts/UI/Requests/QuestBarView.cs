@@ -72,7 +72,7 @@ namespace VoxelMagic.UI
             var style = theme.TextStyle(_title.Style);
             int lineHeight = style != null ? style.LineHeightFrom(theme.Fonts) : 16;
 
-            PixelLayout.Stretch((RectTransform)_background.transform);
+            _background.StretchToParent(theme);
             _arrow.ApplyTheme();
             _close.ApplyTheme();
             var arrowSize = Vector2Int.RoundToInt(((RectTransform)_arrow.transform).sizeDelta);

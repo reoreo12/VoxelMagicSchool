@@ -17,6 +17,13 @@ namespace VoxelMagic.UI
             ApplyTheme();
         }
 
+        /// <summary>부모를 꽉 채우고, 그림의 바깥 외곽선은 부모 밖으로 내민다(칸·글자 위치는 그대로).</summary>
+        public void StretchToParent(UiTheme theme)
+        {
+            var values = theme != null ? theme.Panel(_skin) : null;
+            PixelLayout.Stretch((RectTransform)transform, values != null ? values.OutlinePx : 0);
+        }
+
         /// <summary>입력을 받을지 바꾼다(예: 스크롤바 트랙·손잡이는 끌기·누르기를 받아야 한다).</summary>
         public void SetRaycastTarget(bool on)
         {

@@ -74,6 +74,7 @@ namespace VoxelMagic.UI
         [SerializeField, Tooltip("기력 바와 마력 바 프레임 사이 (확대 전 px). 아이콘이 겹치지 않을 만큼은 둔다")] private int _barGap = 4;
         [SerializeField, Tooltip("바와 위 아이콘 사이 (7-2)")] private int _iconGap = 2;
         [SerializeField, Tooltip("프레임 안쪽 여백 (채움은 사방 5px 안쪽)")] private int _fillInset = 5;
+        [SerializeField, Min(0), Tooltip("프레임 그림 바깥에 더 그린 외곽선 두께(px). 프레임 높이·채움 여백에 자동으로 더한다. 원본 v2 = 0")] private int _outlinePx;
         [SerializeField] private Sprite _manaFill;
         [SerializeField] private Sprite _staminaFill;
         [SerializeField] private Sprite _manaCap;
@@ -84,10 +85,13 @@ namespace VoxelMagic.UI
         public int Margin => _margin;
         public float Scale => Mathf.Max(0.5f, Mathf.Round(_scale * 2f) / 2f);
         public float IconScale => Mathf.Max(0.5f, _iconScale);
-        public int BarHeight => Mathf.Max(20, _barHeight);
+        public int OutlinePx => Mathf.Max(0, _outlinePx);
+        /// <summary>바깥 외곽선까지 포함한 프레임 높이.</summary>
+        public int BarHeight => Mathf.Max(20, _barHeight) + OutlinePx * 2;
         public int BarGap => _barGap;
         public int IconGap => _iconGap;
-        public int FillInset => _fillInset;
+        /// <summary>외곽선 바깥 끝에서 채움까지.</summary>
+        public int FillInset => _fillInset + OutlinePx;
         public Sprite ManaFill => _manaFill;
         public Sprite StaminaFill => _staminaFill;
         public Sprite ManaCap => _manaCap;
@@ -121,6 +125,10 @@ namespace VoxelMagic.UI
         [SerializeField, Tooltip("v2 숫자 0~9 (9-2: 숫자는 항상 v2)")] private Sprite[] _digits = new Sprite[10];
         [SerializeField, Tooltip("필기 밑줄 v1: score_underline_1~4")] private Sprite[] _writtenUnderlines = new Sprite[4];
         [SerializeField, Tooltip("실기 밑줄 v2: score_underline_1~4")] private Sprite[] _practicalUnderlines = new Sprite[4];
+        [Header("맨 바깥 검은 선 (비우면 없음)")]
+        [SerializeField, Tooltip("숫자 0~9 뒤에 까는 검은 모양. 숫자 그림보다 사방으로 같은 만큼 크다. 이웃 숫자를 가리지 않게 모든 숫자보다 뒤에 그린다")] private Sprite[] _digitLines = new Sprite[0];
+        [SerializeField, Tooltip("필기 밑줄 뒤 검은 모양 1~4")] private Sprite[] _writtenUnderlineLines = new Sprite[0];
+        [SerializeField, Tooltip("실기 밑줄 뒤 검은 모양 1~4")] private Sprite[] _practicalUnderlineLines = new Sprite[0];
 
         public int TopMargin => _topMargin;
         public int GroupGap => _groupGap;
@@ -133,9 +141,14 @@ namespace VoxelMagic.UI
         public Sprite Digit(int value) => _digits != null && value >= 0 && value < _digits.Length ? _digits[value] : null;
 
         /// <summary>자릿수에 맞는 밑줄(9-2): 1~2자리 → 2번, 3자리 → 3번, 4자리 → 4번(1번은 쓰지 않음).</summary>
-        public Sprite Underline(bool written, int digitCount)
+        public Sprite Underline(bool written, int digitCount) => UnderlineOf(written ? _writtenUnderlines : _practicalUnderlines, digitCount);
+
+        /// <summary>숫자·밑줄 뒤에 까는 검은 선 그림. 없으면 null.</summary>
+        public Sprite DigitLine(int value) => _digitLines != null && value >= 0 && value < _digitLines.Length ? _digitLines[value] : null;
+        public Sprite UnderlineLine(bool written, int digitCount) => UnderlineOf(written ? _writtenUnderlineLines : _practicalUnderlineLines, digitCount);
+
+        private static Sprite UnderlineOf(Sprite[] set, int digitCount)
         {
-            var set = written ? _writtenUnderlines : _practicalUnderlines;
             int index = Mathf.Clamp(Mathf.Max(2, digitCount), 2, 4) - 1;
             return set != null && index < set.Length ? set[index] : null;
         }
@@ -145,6 +158,14 @@ namespace VoxelMagic.UI
             _digits = digits;
             _writtenUnderlines = written;
             _practicalUnderlines = practical;
+        }
+
+        /// <summary>맨 바깥 검은 선 그림을 바꾼다. 빈 배열이면 선 없음.</summary>
+        public void SetLineSprites(Sprite[] digits, Sprite[] written, Sprite[] practical)
+        {
+            _digitLines = digits;
+            _writtenUnderlineLines = written;
+            _practicalUnderlineLines = practical;
         }
     }
 

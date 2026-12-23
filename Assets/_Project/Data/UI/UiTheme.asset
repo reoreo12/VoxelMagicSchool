@@ -79,12 +79,13 @@ MonoBehaviour:
     _barGap: 4
     _iconGap: 2
     _fillInset: 5
+    _outlinePx: 1
     _manaFill: {fileID: 21300000, guid: d43cf81f3763e3c42be55c4fc1a202d6, type: 3}
     _staminaFill: {fileID: 21300000, guid: d6431aa7ff9924d4598a7115a955f7f0, type: 3}
     _manaCap: {fileID: 21300000, guid: 25ea7062e315de0448ca6ff938cf30e6, type: 3}
     _staminaCap: {fileID: 21300000, guid: 9c780b2704ebe31499eecf63f504209e, type: 3}
-    _manaIcon: {fileID: 21300000, guid: 1584675fcd0370349b9559c288edc35b, type: 3}
-    _staminaIcon: {fileID: 21300000, guid: b64f96e79816b874b996322f5bf4eeb8, type: 3}
+    _manaIcon: {fileID: 21300000, guid: cd14776f3f050874384f579379ede039, type: 3}
+    _staminaIcon: {fileID: 21300000, guid: 33e1a0aee0987114689b91dd1f66951b, type: 3}
   _scores:
     _topMargin: 8
     _groupGap: 24
@@ -122,6 +123,27 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 70a98bb66e7108b45bc7366c88e418e7, type: 3}
     - {fileID: 21300000, guid: 2fc7e635c1a9f86479804070dcb462bf, type: 3}
     - {fileID: 21300000, guid: baaa5a0e38da1c6429a23bfdb04a28e4, type: 3}
+    _digitLines:
+    - {fileID: 21300000, guid: 6a566ee65192c6140b93c38082cadc23, type: 3}
+    - {fileID: 21300000, guid: d862c5b579e099f42a00440b53a22c66, type: 3}
+    - {fileID: 21300000, guid: 0021ee6aa45ad9a4590ff61166203f59, type: 3}
+    - {fileID: 21300000, guid: 196dd0f3aea82bd46aec81109231d122, type: 3}
+    - {fileID: 21300000, guid: 50026e213fc7ffe42bc17221474167da, type: 3}
+    - {fileID: 21300000, guid: aca20b61ab15b854d9c5c2acf37e6fb4, type: 3}
+    - {fileID: 21300000, guid: 990083c62fe1cfe40b9156ec2c5bc0ee, type: 3}
+    - {fileID: 21300000, guid: 306a83a5c35803c4cbfee13f55fb4158, type: 3}
+    - {fileID: 21300000, guid: cfc30b2ad431a7f41b432bdc07cc02af, type: 3}
+    - {fileID: 21300000, guid: b28c03747e9996d449d18fdd7f51f0cd, type: 3}
+    _writtenUnderlineLines:
+    - {fileID: 21300000, guid: d872263f45814bb45a205dc29e26b351, type: 3}
+    - {fileID: 21300000, guid: ffe67ce181af4b948b3269f0187fa879, type: 3}
+    - {fileID: 21300000, guid: d0ca5a8897ade5847bf9dd3349876e8b, type: 3}
+    - {fileID: 21300000, guid: 7440207240476bc419a0f2b2b61e3c18, type: 3}
+    _practicalUnderlineLines:
+    - {fileID: 21300000, guid: 1ea17cd91bf83014aaf0675efd0832e6, type: 3}
+    - {fileID: 21300000, guid: db974cea2eb939e40bea0ef664eaa4fb, type: 3}
+    - {fileID: 21300000, guid: 47149cbfb5628ac48afaa7c5d9511e04, type: 3}
+    - {fileID: 21300000, guid: 69d07e42d0621ef4caaecf842f006021, type: 3}
   _time:
     _margin: 8
     _scale: 1.5
@@ -489,13 +511,13 @@ MonoBehaviour:
     _outlineColor: {r: 0.16862746, g: 0.11372549, b: 0.13333334, a: 1}
   _buttons:
   - _id: 0
-    _normal: {fileID: 21300000, guid: c87daf77a58f6ff459e3b45ce80236cc, type: 3}
-    _hover: {fileID: 21300000, guid: 8cc22e469cabcdd4cb97bd01528bdddf, type: 3}
-    _pressed: {fileID: 21300000, guid: 386cade7d7640584cb7e12c26083eed5, type: 3}
+    _normal: {fileID: 21300000, guid: 6bc917c7ca751ea4288db4268e85745e, type: 3}
+    _hover: {fileID: 21300000, guid: 45745e4fde9558d44a8ec8ca218e640f, type: 3}
+    _pressed: {fileID: 21300000, guid: 6bfb5651e8edeba47a2876ccfeef6fff, type: 3}
   - _id: 1
-    _normal: {fileID: 21300000, guid: 59a3f8971a850cd48a23466b5e3c6b8a, type: 3}
-    _hover: {fileID: 21300000, guid: e0e812d6dac225742ab2d3f093b03843, type: 3}
-    _pressed: {fileID: 21300000, guid: b3f7d5ad40949284ab4d276b777e98a0, type: 3}
+    _normal: {fileID: 21300000, guid: cc278e8a9876e764090ab1945a8cb7e3, type: 3}
+    _hover: {fileID: 21300000, guid: 21fb0a8ca92a7d54aaefb8763311f9dd, type: 3}
+    _pressed: {fileID: 21300000, guid: 72c805a1b592931468056c797ff57a42, type: 3}
   - _id: 2
     _normal: {fileID: 21300000, guid: f121cc33184b3f3429e317a5625235f9, type: 3}
     _hover: {fileID: 21300000, guid: b51949cb7a4752e40a645a02c34bc99e, type: 3}
@@ -510,41 +532,54 @@ MonoBehaviour:
     _pressed: {fileID: 21300000, guid: 20e60ae3ef6fd404e95f0c09801618c8, type: 3}
   _panels:
   - _id: 0
-    _sprite: {fileID: 21300000, guid: 5c1af70882c7dd04eabb6073c0faa3d2, type: 3}
+    _sprite: {fileID: 21300000, guid: 4a39c329542c72943829e4e09386cf45, type: 3}
     _imageType: 2
+    _outlinePx: 1
   - _id: 1
-    _sprite: {fileID: 21300000, guid: 2bcc06577a8e9b840a7a53fad3a0eae6, type: 3}
+    _sprite: {fileID: 21300000, guid: 2559da75bb38f0346b798af74eb23384, type: 3}
     _imageType: 2
+    _outlinePx: 1
   - _id: 2
     _sprite: {fileID: 21300000, guid: 0bee9e6cbf0f0994d9eb5633a2ce5635, type: 3}
     _imageType: 2
+    _outlinePx: 0
   - _id: 3
     _sprite: {fileID: 21300000, guid: 6b0596a1eb5f7044983cf44ee482b089, type: 3}
     _imageType: 2
+    _outlinePx: 0
   - _id: 4
     _sprite: {fileID: 21300000, guid: 408558d1ffc3301409390fe8d197b9f3, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 5
     _sprite: {fileID: 21300000, guid: 5c28281b2bc100b49a1e8d87efa28cef, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 6
-    _sprite: {fileID: 1922709061, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
+    _sprite: {fileID: 21300000, guid: 7ab11dfe4247ad34592e84122159f897, type: 3}
     _imageType: 1
+    _outlinePx: 2
   - _id: 7
     _sprite: {fileID: 2008636851, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 8
     _sprite: {fileID: -1514007330, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 9
-    _sprite: {fileID: 21300000, guid: 50d090571ac337d4487753888f3d191a, type: 3}
+    _sprite: {fileID: 21300000, guid: cc3a8d8ce8476c24c8d5f7ab26ddabc0, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 10
     _sprite: {fileID: 21300000, guid: 5c1af70882c7dd04eabb6073c0faa3d2, type: 3}
     _imageType: 2
+    _outlinePx: 0
   - _id: 11
     _sprite: {fileID: 21300000, guid: c75c1ae03f4b99b4f9f9a222456086b2, type: 3}
     _imageType: 1
+    _outlinePx: 0
   - _id: 12
     _sprite: {fileID: 21300000, guid: 63db010cca66b1c4d824af394379e55a, type: 3}
     _imageType: 1
+    _outlinePx: 0

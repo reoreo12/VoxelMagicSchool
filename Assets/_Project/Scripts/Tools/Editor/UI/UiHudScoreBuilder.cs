@@ -91,6 +91,12 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             go.transform.SetParent(parent, false);
             var view = go.AddComponent<ScoreNumberView>();
             var so = new SerializedObject(view);
+            // 검은 선은 숫자보다 먼저(뒤에) 만든다.
+            var lines = so.FindProperty("_lines");
+            lines.arraySize = maxDigits;
+            for (int i = 0; i < maxDigits; i++)
+                lines.GetArrayElementAtIndex(i).objectReferenceValue = NewImage(go.transform, $"DigitLine{i + 1}");
+            so.FindProperty("_underlineLine").objectReferenceValue = NewImage(go.transform, "UnderlineLine");
             var digits = so.FindProperty("_digits");
             digits.arraySize = maxDigits;
             for (int i = 0; i < maxDigits; i++)

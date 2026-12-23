@@ -176,7 +176,7 @@ namespace VoxelMagic.UI
             if (_bar == null || _background == null || _selection == null) return;
 
             PlaceBar(values);
-            PixelLayout.Stretch((RectTransform)_background.transform);
+            _background.StretchToParent(theme);
             var countStyle = theme.TextStyle(UiTextStyle.SlotCount);
             var countInset = values.SlotFrame + Vector2Int.one * (values.CountMargin + (countStyle != null ? countStyle.OutlinePx : 0));
             for (int i = 0; i < _slots.Count; i++)

@@ -171,7 +171,7 @@ namespace VoxelMagic.UI
             int quickLeft = Mathf.FloorToInt((rootWidth - quick.BarSize.x) / 2f); // PixelLayout.PlaceBottomCenter와 같은 계산
             var offset = theme.Skills.Offset;
             PixelLayout.PlaceBottomLeft(_bar, quickLeft + quick.BarSize.x + offset.x, quick.BottomMargin + offset.y, width, quick.BarSize.y);
-            PixelLayout.Stretch((RectTransform)_background.transform);
+            _background.StretchToParent(theme);
 
             var skin = theme.Panel(UiPanelSkin.QuickSlot);
             var border = skin != null && skin.Sprite != null ? skin.Sprite.border : new Vector4(4, 7, 4, 5);

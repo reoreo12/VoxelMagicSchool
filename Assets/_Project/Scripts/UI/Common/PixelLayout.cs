@@ -49,14 +49,14 @@ namespace VoxelMagic.UI
             PlaceBottomLeft(rect, Mathf.FloorToInt((parentWidth - width) / 2f), y, width, height);
         }
 
-        /// <summary>부모를 꽉 채운다.</summary>
-        public static void Stretch(RectTransform rect)
+        /// <summary>부모를 꽉 채운다. outset을 주면 사방으로 그만큼 더 내민다(바깥 외곽선).</summary>
+        public static void Stretch(RectTransform rect, int outset = 0)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            rect.offsetMin = new Vector2(-outset, -outset);
+            rect.offsetMax = new Vector2(outset, outset);
         }
 
         /// <summary>안쪽 칸 높이 inner를 바깥 높이 outer 가운데에 둘 때 위쪽 여백(내림, 정수).</summary>

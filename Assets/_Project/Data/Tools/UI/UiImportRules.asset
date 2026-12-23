@@ -349,3 +349,27 @@ MonoBehaviour:
     _sliceGrid: 0
     _cellSize: {x: 0, y: 0}
     _slices: []
+  - _pathPattern: bar_ui/outline/bar_frame_vertical_outline.png
+    _left: 6
+    _top: 7
+    _right: 6
+    _bottom: 6
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []
+  - _pathPattern: quest_ui/outline/quest_*_paper_outline.png
+    _left: 7
+    _top: 7
+    _right: 7
+    _bottom: 7
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []
+  - _pathPattern: "Sprout Lands (\uC218\uC815\uBCF8)/inventory/outline/inv_bar_dark_outline.png"
+    _left: 6
+    _top: 7
+    _right: 6
+    _bottom: 9
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []
