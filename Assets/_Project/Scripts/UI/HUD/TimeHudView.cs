@@ -120,6 +120,8 @@ namespace VoxelMagic.UI
             var frameSize = SpriteSize(values.Frame);
             PixelLayout.PlaceTopRight(root, values.Margin, values.Margin, frameSize.x, frameSize.y);
             root.localScale = new Vector3(values.Scale, values.Scale, 1f);
+            int line = values.OutlinePx; // 틀에 바깥 외곽선이 있으면 조각을 그만큼 안쪽으로
+            var shift = new Vector2Int(line, line);
 
             if (_backing != null)
             {
@@ -128,11 +130,11 @@ namespace VoxelMagic.UI
                 _backing.color = values.BackingColor;
                 _backing.raycastTarget = false;
                 _backing.enabled = b.width > 0 && b.height > 0;
-                PixelLayout.PlaceTopLeft(_backing.rectTransform, b.x, b.y, b.width, b.height);
+                PixelLayout.PlaceTopLeft(_backing.rectTransform, b.x + line, b.y + line, b.width, b.height);
             }
             SetSprite(_frame, values.Frame, Vector2Int.zero);
             _frame.raycastTarget = true; // 툴팁용 마우스 올리기
-            SetSprite(_roulette, values.Roulette, values.RoulettePosition);
+            SetSprite(_roulette, values.Roulette, values.RoulettePosition + shift);
 
             // 화살표: 꼬리 가운데를 회전 중심으로 두고, 그 점을 틀 안 ArrowPivot에 맞춘다.
             var arrowSize = SpriteSize(values.Arrow);
@@ -145,11 +147,11 @@ namespace VoxelMagic.UI
             arrowRect.pivot = arrowSize.x > 0 && arrowSize.y > 0
                 ? new Vector2(values.ArrowPivotInSprite.x / (float)arrowSize.x, 1f - values.ArrowPivotInSprite.y / (float)arrowSize.y)
                 : new Vector2(0f, 0.5f);
-            arrowRect.anchoredPosition = new Vector2(values.ArrowPivot.x, -values.ArrowPivot.y);
+            arrowRect.anchoredPosition = new Vector2(values.ArrowPivot.x + line, -(values.ArrowPivot.y + line));
 
             if (_date != null && _date.Style != values.DateStyle) _date.SetStyle(values.DateStyle);
-            PlaceText(_date, values.DatePosition, values.DateSize, values.Scale);
-            PlaceText(_paused, values.PausedPosition, new Vector2Int(frameSize.x, values.DateSize.y), values.Scale);
+            PlaceText(_date, values.DatePosition + shift, values.DateSize, values.Scale);
+            PlaceText(_paused, values.PausedPosition + new Vector2Int(0, line * 2), new Vector2Int(frameSize.x, values.DateSize.y), values.Scale);
 
             _shownDay = -1; // 위치·스프라이트가 바뀌었으니 다시 그린다
             _shownAngle = float.NaN;
@@ -169,7 +171,7 @@ namespace VoxelMagic.UI
             _shownNight = night;
 
             var values = Theme.Time;
-            SetSprite(_icon, values.Icon(night), values.IconPosition);
+            SetSprite(_icon, values.Icon(night), values.IconPosition + new Vector2Int(values.OutlinePx, values.OutlinePx));
             ShowArrowAngle(ArrowAngle(values, _time != null ? _time.Minute / 60f : hour));
             if (_date != null && Theme.Texts != null) _date.SetText(DateText(day));
             if (_hovering) ShowTooltip(_pointer); // 시각이 바뀌면 떠 있는 툴팁 글자도 바꾼다

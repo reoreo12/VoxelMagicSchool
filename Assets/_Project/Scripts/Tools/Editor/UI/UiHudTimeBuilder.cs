@@ -31,7 +31,40 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             Debug.Log("[UI] 시간대 HUD와 툴팁을 UI_Root에 넣었습니다.");
         }
 
+        private const string OutlineFolder = Art + "Sprout Lands (수정본)/weather/outline/";
+
         private static void FillTheme(UiTheme theme)
+        {
+            SetTimeSprites(theme, true);
+            theme.AddMissing(System.Array.Empty<TextStyleValues>(), System.Array.Empty<ButtonSkinValues>(),
+                new[] { new PanelSkinValues(UiPanelSkin.Tooltip, AssetDatabase.LoadAssetAtPath<Sprite>(Art + "quest_ui/quest_bar_paper.png"), Image.Type.Tiled) });
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>시간대 조각을 외곽선 그림(2026-12-23) 또는 원본으로 넣는다. 위치 값은 그대로이고 외곽선 두께만 바꾼다.</summary>
+        public static void SetTimeSprites(UiTheme theme, bool outline)
+        {
+            if (outline)
+            {
+                Sprite Load(string name)
+                {
+                    var s = AssetDatabase.LoadAssetAtPath<Sprite>(OutlineFolder + name + "_outline.png");
+                    if (s == null) Debug.LogWarning($"[UI] 스프라이트가 없습니다: {name}_outline (Sprout 폴더는 git에서 빠져 있음)");
+                    return s;
+                }
+                theme.Time.SetSprites(Load("time_frame"), Load("time_roulette"), Load("time_arrow"),
+                    Load("time_icon_after_school"), Load("time_icon_night"));
+            }
+            else SetOriginalSprites(theme);
+
+            var so = new SerializedObject(theme);
+            so.FindProperty("_time._outlinePx").intValue = outline ? 1 : 0;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(theme);
+        }
+
+        private static void SetOriginalSprites(UiTheme theme)
         {
             var frameSheet = Sprites(FrameSheet);
             var sheet = Sprites(Sheet);
@@ -44,12 +77,8 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             }
 
             // 틀 시트를 바꿨을 수 있으므로 시트 조각은 항상 다시 넣는다(위치 값은 그대로).
-                theme.Time.SetSprites(Get(frameSheet, "time_frame"), Get(sheet, "time_roulette"), Get(sheet, "time_arrow"),
-                    Get(icons, "time_icon_after_school"), Get(icons, "time_icon_night"));
-            theme.AddMissing(System.Array.Empty<TextStyleValues>(), System.Array.Empty<ButtonSkinValues>(),
-                new[] { new PanelSkinValues(UiPanelSkin.Tooltip, AssetDatabase.LoadAssetAtPath<Sprite>(Art + "quest_ui/quest_bar_paper.png"), Image.Type.Tiled) });
-            EditorUtility.SetDirty(theme);
-            AssetDatabase.SaveAssets();
+            theme.Time.SetSprites(Get(frameSheet, "time_frame"), Get(sheet, "time_roulette"), Get(sheet, "time_arrow"),
+                Get(icons, "time_icon_after_school"), Get(icons, "time_icon_night"));
         }
 
         private static System.Collections.Generic.Dictionary<string, Sprite> Sprites(string path) =>

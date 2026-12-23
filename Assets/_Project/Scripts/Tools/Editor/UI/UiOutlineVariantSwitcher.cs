@@ -17,6 +17,30 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
         [MenuItem("VoxelMagic/UI/외곽선 버전/원본 쓰기")]
         private static void UseOriginal() => Apply(false);
 
+        [MenuItem("VoxelMagic/UI/외곽선 버전/시간대: 외곽선 쓰기")]
+        private static void UseTimeOutline() => ApplyTime(true);
+
+        [MenuItem("VoxelMagic/UI/외곽선 버전/시간대: 원본 쓰기")]
+        private static void UseTimeOriginal() => ApplyTime(false);
+
+        /// <summary>오른쪽 위 시간대 UI만 외곽선 그림 ↔ 원본으로 바꾼다.</summary>
+        public static void ApplyTime(bool outline)
+        {
+            Debug.Log(UiImportRuleApplier.ApplyAll("Sprout Lands (수정본)/weather"));
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(UiRootPrefabBuilder.ThemePath);
+            UiHudTimeBuilder.SetTimeSprites(theme, outline);
+            AssetDatabase.SaveAssets();
+            RefreshWidgets();
+            Debug.Log($"[UI] 시간대 그림을 {(outline ? "외곽선" : "원본")}으로 바꿨습니다.");
+        }
+
+        // 열린 화면이 바로 따라오게 테마를 쓰는 위젯을 다시 적용한다.
+        private static void RefreshWidgets()
+        {
+            foreach (var widget in Object.FindObjectsByType<ThemedWidget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                widget.ApplyTheme();
+        }
+
         public static void Apply(bool outline)
         {
             Debug.Log(UiImportRuleApplier.ApplyAll()); // 새 PNG도 UI 임포트 규칙(Point·PPU 16)으로
@@ -52,9 +76,7 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();
 
-            // 열린 화면이 바로 따라오게 테마를 쓰는 위젯을 다시 적용한다.
-            foreach (var widget in Object.FindObjectsByType<ThemedWidget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                widget.ApplyTheme();
+            RefreshWidgets();
             Debug.Log($"[UI] 책·가방·점수 그림을 {(outline ? "외곽선 v2" : "원본")}로 바꿨습니다.");
         }
 

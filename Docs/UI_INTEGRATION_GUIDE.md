@@ -44,6 +44,7 @@ GameBootstrap (씬마다, Gameplay)
 |---|---|
 | 지금 (2026-11-24) | **게임 시계 연결됨.** `PlayerProgress.Clock`(`Core/Time/GameClock`)이 `IGameTime`을 구현하고 `GameContext.Create`가 `Time`에 넣는다(바인딩 전). 시계가 없는 씬(복도)에서는 테마 미리보기 값 |
 | UI가 읽는 창구 | `Core/Common/IGameTime`: `Day`, `Hour`(0~24 정시), `Minute`(하루 0시부터의 분, 화살표 보간용·글자로 표시 안 함), `Period`(Day = 방과후, Night = 밤), `DaysUntilExam`(1일째 7 … 시험 날 0), `Warning`(None / NightSoon / DayEndSoon), `IsHeld`(스토리·맵 이동·치트 등 화면 밖 이유로 시계가 잡힘), `PeriodStartHour(period)`·`DayEndHour`(룰렛 각도용 구간 시각), 이벤트 `TimeChanged`·`WarningChanged`·`HeldChanged`. 화면 멈춤은 `context.Pause` |
+| 그림 (2026-12-23) | 외곽선 그림 `Sprout Lands (수정본)/weather/outline/`(git 제외). 틀을 다른 그림으로 바꾸면 테마 `Time › Outline Px`를 바깥 선 두께에 맞춘다(원본 0) |
 | 시간 규칙 | 구간·속도·경고 시각은 `Data/Time/TimeConfig`(방과후 16~20시 210초, 밤 20~24시 150초, 경고 19:40·23:40부터 20분, 2026-11-24 사용자 결정), 날 종류는 `CalendarConfig`. 시계는 `GameClockDriver`가 `unscaledDeltaTime`으로 돌리고, `context.Pause`(화면)나 `Clock.Holds`(스토리 등)에 원인이 하나라도 있으면 멈춘다 |
 | UI 표시 규칙 | 화살표는 `IGameTime.Minute`(소수)로 매 프레임 각도를 구해 따라간다(2026-11-24 사용자 결정, 시계가 멈추면 같이 멈춤, 시계 없는 미리보기는 정시 각도).부드럽게 돈다(원본 한 장 회전. 각도별로 구운 그림도 시험했으나 원본이 작은 둥근 판 모양이라 더 뭉개져 되돌림). 각도 구간은 시계의 구간 시각(방과후 시작·밤 시작·하루 끝)을 쓴다. 툴팁 `방과후 16:00`. 날짜 판 `D-n`, 시험 날은 문구 키 `ui.time.examDay`(`D-Day`). 경고 중에는 화살표가 테마 `Time › Warning Arrow Color`로 바뀌고 `Warning Blink Seconds` 간격으로 깜빡인다(unscaled time, 0이면 색만). 개발 빌드에서 시계가 멈추면(화면 멈춤 또는 `IsHeld`) "멈춰 있음" |
 | 테마에 남은 값 | `Play Days`·`After School Start Hour`·`Night Start Hour`(20)·`Night End Hour`·`Preview *`는 **시계가 없을 때 미리보기용**으로만 쓴다 |

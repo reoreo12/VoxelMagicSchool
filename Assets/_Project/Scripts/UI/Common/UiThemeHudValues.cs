@@ -536,6 +536,7 @@ namespace VoxelMagic.UI
         [SerializeField, Min(0.5f), Tooltip("틀·아이콘·룰렛 확대 배수 (0.5 단위). 그 밖의 값은 도트 폭이 고르지 않고 조각 사이에 틈이 생긴다")] private float _scale = 1.5f;
 
         [Header("조각 위치 (틀 왼쪽 위 기준, 1배 px)")]
+        [SerializeField, Min(0), Tooltip("틀 그림의 바깥 외곽선 두께(px). 외곽선 그림 = 1, 원본 = 0. 아래 조각 위치를 모두 그만큼 밀어 틀 안에 맞춘다")] private int _outlinePx;
         [SerializeField, Tooltip("틀 뒤 받침 칸(틀 구멍 뒤를 채워 조각 사이 틈이 비치지 않게). x, y, 폭, 높이")] private RectInt _backing = new RectInt(8, 8, 41, 18);
         [SerializeField, Tooltip("받침 색 (틀 안쪽 테두리 색)")] private Color _backingColor = new Color32(196, 154, 108, 255);
         [SerializeField, Tooltip("왼쪽 칸 시간대 그림 (틀보다 앞에 그린다)")] private Vector2Int _iconPosition = new Vector2Int(8, 8);
@@ -576,6 +577,7 @@ namespace VoxelMagic.UI
 
         public int Margin => _margin;
         public float Scale => Mathf.Max(0.5f, Mathf.Round(_scale * 2f) / 2f);
+        public int OutlinePx => Mathf.Max(0, _outlinePx);
         public RectInt Backing => _backing;
         public Color BackingColor => _backingColor;
         public Vector2Int IconPosition => _iconPosition;
