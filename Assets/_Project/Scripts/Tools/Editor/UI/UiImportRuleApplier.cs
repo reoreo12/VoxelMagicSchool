@@ -51,6 +51,7 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
             yield return UiImportRule.Create("fishing_ui/fishing_catchbar.png", 4, 4, 4, 4); // 낚시 잡기 바 (UI_SPEC 15-6)
             yield return UiImportRule.Create("fishing_ui/fishing_gauge_fill.png", 2, 2, 2, 2); // 낚시 게이지
             yield return UiImportRule.Create("bar_ui/bar_frame_vertical.png", 5, 5, 5, 5);
+            yield return UiImportRule.Create("bar_ui/bar_frame_vertical_v2.png", 5, 6, 5, 5); // 위 6: 빈 칸 맨 위 그림자 1줄이 늘어나지 않게
             yield return UiImportRule.Create("quest_ui/quest_*_paper.png", 6, 6, 6, 6);
             yield return UiImportRule.Create("quest_ui/scrollbar/scroll_track.png", 0, 4, 0, 4);
             yield return UiImportRule.Create("quest_ui/scrollbar/scroll_handle.png", 0, 3, 0, 3);

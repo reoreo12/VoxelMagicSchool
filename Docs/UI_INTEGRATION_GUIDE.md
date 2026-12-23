@@ -36,6 +36,7 @@ GameBootstrap (씬마다, Gameplay)
 | UI가 읽는 창구 | `Core/Common/IPlayerVitals`: `float ManaRatio`(0~1), `float StaminaRatio`(0~1), `event Action VitalsChanged` |
 | 연결 방법 | 규칙 쪽에서 `IPlayerVitals`를 구현한 클래스를 만들고, `GameBootstrap.Awake`에서 바인딩 전에 `Context.SetVitals(모델)` |
 | UI 코드 | `UI/HUD/StatusBarsView.cs`, `StatusBarView.cs`. 테마 `Status Bars` |
+| 그림 | `Art/UI/bar_ui/*_v2`(기력 노랑·마력 보라, 2026-12-23). 바 배수와 Icon Scale은 1.5로 같게 둔다 |
 | 남은 [미정] | 수치 표시(툴팁 등), 값이 낮을 때 효과, 바뀔 때 연출(UI_SPEC 7-2) |
 
 ### 2-2. 시간대 UI (화면 오른쪽 위)

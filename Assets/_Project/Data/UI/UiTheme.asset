@@ -74,17 +74,17 @@ MonoBehaviour:
   _statusBars:
     _margin: 8
     _scale: 1.5
-    _iconScale: 1.125
+    _iconScale: 1.5
     _barHeight: 80
     _barGap: 4
     _iconGap: 2
     _fillInset: 5
-    _manaFill: {fileID: 21300000, guid: 8eb8728c6ef7ed845a3686edc94ce81b, type: 3}
-    _staminaFill: {fileID: 21300000, guid: b4c8c5395d87c02489ff9087ea6fd1ff, type: 3}
-    _manaCap: {fileID: 21300000, guid: 22ab4b2a77672fe46a89ba8f70902a68, type: 3}
-    _staminaCap: {fileID: 21300000, guid: 6571776816fe7a144afeb5742ec09752, type: 3}
-    _manaIcon: {fileID: 21300000, guid: 926fbb60e88f53e4a85b21b35dbdde87, type: 3}
-    _staminaIcon: {fileID: 21300000, guid: 45b6d1c5a0ba5ea4887ca0444f801b78, type: 3}
+    _manaFill: {fileID: 21300000, guid: d43cf81f3763e3c42be55c4fc1a202d6, type: 3}
+    _staminaFill: {fileID: 21300000, guid: d6431aa7ff9924d4598a7115a955f7f0, type: 3}
+    _manaCap: {fileID: 21300000, guid: 25ea7062e315de0448ca6ff938cf30e6, type: 3}
+    _staminaCap: {fileID: 21300000, guid: 9c780b2704ebe31499eecf63f504209e, type: 3}
+    _manaIcon: {fileID: 21300000, guid: 1584675fcd0370349b9559c288edc35b, type: 3}
+    _staminaIcon: {fileID: 21300000, guid: b64f96e79816b874b996322f5bf4eeb8, type: 3}
   _scores:
     _topMargin: 8
     _groupGap: 24
@@ -536,7 +536,7 @@ MonoBehaviour:
     _sprite: {fileID: -1514007330, guid: 85acf4bfda616c04fbbbea6d820019a9, type: 3}
     _imageType: 1
   - _id: 9
-    _sprite: {fileID: 21300000, guid: d71581965160b4c4fa9eb8aa49425fdb, type: 3}
+    _sprite: {fileID: 21300000, guid: 50d090571ac337d4487753888f3d191a, type: 3}
     _imageType: 1
   - _id: 10
     _sprite: {fileID: 21300000, guid: 5c1af70882c7dd04eabb6073c0faa3d2, type: 3}

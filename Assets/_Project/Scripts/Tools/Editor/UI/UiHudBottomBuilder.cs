@@ -46,12 +46,12 @@ namespace VoxelMagic.Tools.EditorTools.UiWorkbench
                     new PanelSkinValues(UiPanelSkin.QuickSlotBar, Sheet("inv_bar_dark"), Image.Type.Sliced),
                     new PanelSkinValues(UiPanelSkin.QuickSlot, Sheet("inv_slot_light"), Image.Type.Sliced),
                     new PanelSkinValues(UiPanelSkin.QuickSlotAlt, Sheet("inv_slot_mid"), Image.Type.Sliced),
-                    new PanelSkinValues(UiPanelSkin.StatusBarFrame, Load("bar_ui/bar_frame_vertical.png"), Image.Type.Sliced),
+                    new PanelSkinValues(UiPanelSkin.StatusBarFrame, Load("bar_ui/bar_frame_vertical_v2.png"), Image.Type.Sliced),
                 });
             theme.QuickSlots.SetSelectionSprites(Sheet("inv_select_tl"), Sheet("inv_select_tr"), Sheet("inv_select_bl"), Sheet("inv_select_br"));
-            theme.StatusBars.SetSprites(Load("bar_ui/bar_fill_mana.png"), Load("bar_ui/bar_fill_stamina.png"),
-                Load("bar_ui/bar_cap_mana.png"), Load("bar_ui/bar_cap_stamina.png"),
-                Load("Ninja Adventure - Asset Pack/Skill/Alchemy.png"), Load("bar_ui/icons/icon_stamina.png"));
+            theme.StatusBars.SetSprites(Load("bar_ui/bar_fill_mana_v2.png"), Load("bar_ui/bar_fill_stamina_v2.png"),
+                Load("bar_ui/bar_cap_mana_v2.png"), Load("bar_ui/bar_cap_stamina_v2.png"),
+                Load("bar_ui/icons/icon_mana_v2.png"), Load("bar_ui/icons/icon_stamina_v2.png"));
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssets();
         }

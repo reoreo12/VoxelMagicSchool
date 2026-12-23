@@ -69,7 +69,7 @@ namespace VoxelMagic.UI
         [SerializeField, Tooltip("화면 오른쪽·아래 끝에서 바 프레임까지 (같은 값, 13장). 바 사이 간격보다 커야 한다")] private int _margin = 8;
         [SerializeField, Min(0.5f), Tooltip("바 묶음 확대 배수 (0.5 단위). 정수 배가 가장 선명하고, x.5는 1080p·4K에서만 고르게 보인다")] private float _scale = 1.5f;
         [SerializeField, Min(0.5f), Tooltip("아이콘 확대 배수 (바와 따로). 정수·0.5 단위가 아니면 도트 폭이 조금 고르지 않다. 아이콘 크기는 정수 px로 반올림")]
-        private float _iconScale = 1.125f;
+        private float _iconScale = 1.5f;
         [SerializeField, Tooltip("바 프레임 높이 (7-2 예시 80, 가로 16 고정)")] private int _barHeight = 80;
         [SerializeField, Tooltip("기력 바와 마력 바 프레임 사이 (확대 전 px). 아이콘이 겹치지 않을 만큼은 둔다")] private int _barGap = 4;
         [SerializeField, Tooltip("바와 위 아이콘 사이 (7-2)")] private int _iconGap = 2;

@@ -341,3 +341,11 @@ MonoBehaviour:
     _sliceGrid: 0
     _cellSize: {x: 0, y: 0}
     _slices: []
+  - _pathPattern: bar_ui/bar_frame_vertical_v2.png
+    _left: 5
+    _top: 6
+    _right: 5
+    _bottom: 5
+    _sliceGrid: 0
+    _cellSize: {x: 0, y: 0}
+    _slices: []
