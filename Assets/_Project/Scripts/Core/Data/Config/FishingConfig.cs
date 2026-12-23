@@ -34,6 +34,8 @@ namespace VoxelMagic.Core
         [SerializeField] private bool _rewaitOnMissedBite = true;
         [Tooltip("스크롤 한 칸당 잡기 바 이동량 (바 높이 0~1 기준)")]
         [SerializeField, Min(0.001f)] private float _scrollSensitivity = 0.08f;
+        [Tooltip("스크롤한 만큼 잡기 바가 미끄러져 따라가는 시간(초). 클수록 부드럽고 느리다. 이 시간의 3배면 거의 도착, 0이면 바로 이동")]
+        [SerializeField, Range(0f, 0.3f)] private float _barSmoothSeconds = 0.05f;
         [SerializeField, Range(0.05f, 1f)] private float _catchBarSize = 0.25f;
         [SerializeField, Range(0.01f, 0.99f)] private float _gaugeStart = 0.3f;
         [SerializeField, Min(0.01f)] private float _gaugeFillPerSecond = 0.35f;
@@ -49,6 +51,7 @@ namespace VoxelMagic.Core
         public float BiteWindowSeconds => _biteWindowSeconds;
         public bool RewaitOnMissedBite => _rewaitOnMissedBite;
         public float ScrollSensitivity => _scrollSensitivity;
+        public float BarSmoothSeconds => _barSmoothSeconds;
         public float CatchBarSize => _catchBarSize;
         public float GaugeStart => _gaugeStart;
         public float GaugeFillPerSecond => _gaugeFillPerSecond;

@@ -20,6 +20,7 @@ MonoBehaviour:
   _biteWindowSeconds: 1
   _rewaitOnMissedBite: 1
   _scrollSensitivity: 0.08
+  _barSmoothSeconds: 0.05
   _catchBarSize: 0.25
   _gaugeStart: 0.3
   _gaugeFillPerSecond: 0.35

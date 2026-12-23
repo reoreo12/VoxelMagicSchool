@@ -92,6 +92,35 @@ namespace VoxelMagic.Tests
         }
 
         [Test]
+        public void Minigame_Bar_SlidesToScrollTarget()
+        {
+            ReachBite();
+            _session.PressInteract();
+            _session.Scroll(1f); // 0.5 → 0.6
+            Assert.AreEqual(0.5f, _session.Minigame.BarCenter, 0.0001f);
+
+            _session.Tick(0.02f);
+            Assert.That(_session.Minigame.BarCenter, Is.InRange(0.51f, 0.59f));
+
+            _session.Tick(0.3f);
+            Assert.AreEqual(0.6f, _session.Minigame.BarCenter, 0.001f);
+        }
+
+        [Test]
+        public void Minigame_Bar_StopsAtEdge_AndTurnsBackImmediately()
+        {
+            ReachBite();
+            _session.PressInteract();
+            _session.Scroll(10f); // 끝을 넘긴 스크롤은 쌓이지 않는다
+            _session.Tick(0.4f);
+            Assert.AreEqual(0.875f, _session.Minigame.BarCenter, 0.001f);
+
+            _session.Scroll(-1f);
+            _session.Tick(0.3f);
+            Assert.AreEqual(0.775f, _session.Minigame.BarCenter, 0.005f);
+        }
+
+        [Test]
         public void Minigame_BarAwayFromFish_Escapes()
         {
             ReachBite();

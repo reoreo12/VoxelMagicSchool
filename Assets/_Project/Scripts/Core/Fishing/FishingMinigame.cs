@@ -15,6 +15,8 @@ namespace VoxelMagic.Core
         private readonly FishMotion _motion;
         private readonly float _fillPerSecond;
         private readonly float _drainPerSecond;
+        private readonly float _barSmoothSeconds;
+        private float _barTarget;
 
         public FishingMinigame(FishingConfig config, FishDefinition fish, IRandom random, float speedMultiplier = 1f)
             : this(config, fish, random, () => speedMultiplier) { }
@@ -24,7 +26,8 @@ namespace VoxelMagic.Core
         {
             Fish = fish;
             BarSize = config.CatchBarSize;
-            BarCenter = 0.5f;
+            BarCenter = _barTarget = 0.5f;
+            _barSmoothSeconds = config.BarSmoothSeconds;
             Gauge = config.GaugeStart;
             _fillPerSecond = config.GaugeFillPerSecond;
             _drainPerSecond = config.GaugeDrainPerSecond;
@@ -39,15 +42,19 @@ namespace VoxelMagic.Core
         public float Gauge { get; private set; }
         public bool IsFishInBar => Mathf.Abs(FishPosition - BarCenter) <= BarSize * 0.5f;
 
+        /// <summary>바의 목표 위치를 옮긴다. 바는 Tick에서 목표로 미끄러져 가고, 판정은 보이는 위치(BarCenter)로 한다.</summary>
         public void MoveBar(float delta)
         {
             float half = BarSize * 0.5f;
-            BarCenter = Mathf.Clamp(BarCenter + delta, half, 1f - half);
+            _barTarget = Mathf.Clamp(_barTarget + delta, half, 1f - half);
+            if (_barSmoothSeconds <= 0f) BarCenter = _barTarget;
         }
 
         public MinigameStatus Tick(float deltaTime)
         {
             _motion.Tick(deltaTime);
+            if (_barSmoothSeconds > 0f)
+                BarCenter = Mathf.Lerp(BarCenter, _barTarget, 1f - Mathf.Exp(-deltaTime / _barSmoothSeconds)); // 프레임 수와 무관하게 같은 속도
             float rate = IsFishInBar ? _fillPerSecond : -_drainPerSecond;
             Gauge = Mathf.Clamp01(Gauge + rate * deltaTime);
 
