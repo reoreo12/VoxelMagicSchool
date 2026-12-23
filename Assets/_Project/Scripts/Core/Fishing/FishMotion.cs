@@ -10,6 +10,7 @@ namespace VoxelMagic.Core
         private readonly IRandom _random;
         private float _target;
         private float _retargetTimer;
+        private float _restTime;
         private bool _darting;
         private readonly Func<float> _speedMultiplier;
 
@@ -32,8 +33,11 @@ namespace VoxelMagic.Core
         public void Tick(float deltaTime)
         {
             _retargetTimer -= deltaTime;
-            if (_retargetTimer <= 0f)
+            _restTime = Mathf.Approximately(Position, _target) ? _restTime + deltaTime : 0f;
+            bool restedEnough = _fish.MaxRestSeconds > 0f && _restTime >= _fish.MaxRestSeconds;
+            if (_retargetTimer <= 0f || restedEnough)
             {
+                _restTime = 0f;
                 _target = _random.Value;
                 _darting = _random.Value < _fish.DartChance;
                 _retargetTimer = _fish.RetargetIntervalSeconds.Roll(_random);

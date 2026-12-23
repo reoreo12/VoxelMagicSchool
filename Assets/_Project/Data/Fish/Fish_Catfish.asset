@@ -33,9 +33,10 @@ MonoBehaviour:
   _sizeRangeCm:
     _min: 30
     _max: 60
-  _moveSpeed: 0.7
+  _moveSpeed: 0.85
   _retargetIntervalSeconds:
-    _min: 0.7
-    _max: 1.5
-  _dartChance: 0.15
-  _dartSpeedMultiplier: 3
+    _min: 0.5
+    _max: 1.2
+  _maxRestSeconds: 0.6
+  _dartChance: 0.2
+  _dartSpeedMultiplier: 2.5

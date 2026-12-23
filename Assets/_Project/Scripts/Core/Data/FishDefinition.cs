@@ -13,6 +13,8 @@ namespace VoxelMagic.Core
         [SerializeField, Min(0.01f)] private float _moveSpeed = 0.6f;
         [Tooltip("목표 지점을 다시 정하는 간격(초). 짧을수록 변덕스럽다")]
         [SerializeField] private FloatRange _retargetIntervalSeconds = new FloatRange(0.8f, 1.6f);
+        [Tooltip("가만히 있는 시간의 상한(초). 넘으면 간격이 남아도 바로 새 목표로 움직인다. 0이면 상한 없음")]
+        [SerializeField, Min(0f)] private float _maxRestSeconds;
         [Tooltip("목표를 바꿀 때 급히 움직일 확률")]
         [SerializeField, Range(0f, 1f)] private float _dartChance;
         [SerializeField, Min(1f)] private float _dartSpeedMultiplier = 3f;
@@ -20,6 +22,7 @@ namespace VoxelMagic.Core
         public FloatRange SizeRangeCm => _sizeRangeCm;
         public float MoveSpeed => _moveSpeed;
         public FloatRange RetargetIntervalSeconds => _retargetIntervalSeconds;
+        public float MaxRestSeconds => _maxRestSeconds;
         public float DartChance => _dartChance;
         public float DartSpeedMultiplier => _dartSpeedMultiplier;
         public ItemModel DisplayModel => _model;

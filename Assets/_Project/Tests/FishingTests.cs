@@ -91,6 +91,21 @@ namespace VoxelMagic.Tests
             Assert.AreEqual(1, _inventory.Count(_crucian));
         }
 
+        [TestCase(0f, false)] // 상한 없음: 간격(5초)이 끝날 때까지 가만히
+        [TestCase(0.5f, true)] // 0.5초 쉬면 간격이 남아도 움직인다
+        public void FishMotion_MaxRest_LimitsIdleTime(float maxRest, bool moves)
+        {
+            var fish = TestAssets.Create<FishDefinition>(("_moveSpeed", 1f), ("_dartChance", 0f),
+                ("_retargetIntervalSeconds", new FloatRange(5f, 5f)), ("_maxRestSeconds", maxRest));
+            var motion = new FishMotion(fish, new FixedRandom(0.9f), 0.5f);
+
+            for (int i = 0; i < 4; i++) motion.Tick(0.1f);
+            Assert.AreEqual(0.5f, motion.Position, 0.0001f);
+
+            for (int i = 0; i < 10; i++) motion.Tick(0.1f);
+            Assert.AreEqual(moves ? 0.9f : 0.5f, motion.Position, 0.0001f);
+        }
+
         [Test]
         public void Minigame_Bar_SlidesToScrollTarget()
         {

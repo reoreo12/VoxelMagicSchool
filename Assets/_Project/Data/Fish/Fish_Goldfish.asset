@@ -36,5 +36,6 @@ MonoBehaviour:
   _retargetIntervalSeconds:
     _min: 0.4
     _max: 1.6
+  _maxRestSeconds: 0
   _dartChance: 0.35
   _dartSpeedMultiplier: 3.5
